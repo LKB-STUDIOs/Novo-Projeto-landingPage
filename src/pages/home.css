@@ -61,40 +61,37 @@
   content: ""; position: absolute; inset: 0; pointer-events: none;
   background: radial-gradient(42% 38% at 50% 50%, var(--bg) 35%, transparent 100%);
 }
-.home .preloader-marca { position: relative; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
-.home .marca-svg { width: clamp(220px, 46vw, 460px); height: auto; overflow: visible; }
-.home .marca-svg path, .home .marca-svg circle { fill: none; stroke-width: 14; stroke-linejoin: miter; }
-.home .marca-svg path:first-child { stroke-width: 12; }
+.home .marca-svg { position: relative; width: clamp(280px, 62vw, 640px); height: auto; overflow: visible; }
 /* esqueleto da logo */
-.home .marca-fantasma path { stroke: var(--line-2); }
-.home .marca-fantasma circle { fill: var(--line-2); stroke: none; }
-.home .marca-fantasma { animation: esq-pulsar 1.3s ease-in-out infinite; transition: opacity 0.5s; }
-.home .preloader.desenhando .marca-fantasma { animation: none; opacity: 0.35; }
-/* traços de verdade: cada um se desenha com o próprio atraso */
+.home .marca-fantasma { fill: #1c2030; animation: esq-pulsar 1.3s ease-in-out infinite; transition: opacity 0.6s; }
+.home .preloader.desenhando .marca-fantasma { animation: none; opacity: 0.5; }
+/* contornos: cada um se desenha com o próprio atraso */
 .home .marca-tracos path {
-  stroke: var(--text); stroke-dasharray: 1; stroke-dashoffset: 1;
+  fill: none; stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-linejoin: round;
+  stroke-dasharray: 1; stroke-dashoffset: 1;
   transition-property: stroke-dashoffset; transition-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
 }
+.home .marca-tracos .ciano { stroke: #7fe0ff; filter: drop-shadow(0 0 6px rgb(127 224 255 / 0.6)); }
+.home .marca-tracos .branco { stroke: #eef0f6; }
+.home .marca-tracos .cinza { stroke: #9aa3b5; }
 .home .preloader.desenhando .marca-tracos path { stroke-dashoffset: 0; }
-.home .marca-ponto { fill: var(--accent) !important; stroke: none; transform: scale(0); transform-origin: 60px 60px; transition: transform 0.6s cubic-bezier(0.34, 1.8, 0.64, 1) 0.6s; }
-.home .preloader.desenhando .marca-ponto { transform: scale(1); }
-.home .marca-studio {
-  font-style: normal; font-family: var(--font); font-size: clamp(0.8rem, 1.6vw, 1.1rem); color: var(--muted);
-  letter-spacing: 0.4em; text-transform: uppercase;
-  opacity: 0; transform: translateY(8px); filter: blur(4px);
-  transition: opacity 0.6s, transform 0.6s var(--ease-out), filter 0.6s; transition-delay: 1.95s;
-}
-.home .preloader.desenhando .marca-studio { opacity: 1; transform: none; filter: none; }
+/* a logo original entra por cima, com um leve brilho */
+.home .marca-final { opacity: 0; transition: opacity 0.7s ease-out; }
+.home .marca-tracos, .home .preloader .marca-fantasma { transition: opacity 0.5s; }
+.home .preloader.terminando .marca-tracos, .home .preloader.terminando .marca-fantasma { opacity: 0; }
+.home .preloader.desenhando .marca-final { opacity: 1; }
 .home .nav {
   position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; gap: 28px;
   padding: 18px var(--pad); transition: background 0.4s, border-color 0.4s; border-bottom: 1px solid transparent;
 }
 .home .nav.solida { background: rgb(7 8 12 / 0.72); backdrop-filter: blur(14px) saturate(140%); border-color: var(--line); }
-.home .logo { display: inline-flex; align-items: center; gap: 10px; color: var(--text); }
-.home .logo-anel { transform-origin: center; transition: transform 0.8s var(--ease-out); }
-.home .logo:hover .logo-anel { transform: rotate(180deg) scale(0.85); }
-.home .logo-texto { font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; letter-spacing: -0.03em; }
-.home .logo-texto em { font-style: normal; font-family: var(--font); font-weight: 400; font-size: 0.8rem; color: var(--muted); margin-left: 5px; }
+.home .logo { display: inline-flex; align-items: center; }
+.home .logo img {
+  height: 54px; width: auto;
+  filter: drop-shadow(0 2px 10px rgb(0 0 0 / 0.55)); transition: transform 0.5s var(--ease-out), filter 0.5s;
+}
+.home .logo:hover img { transform: scale(1.04); filter: drop-shadow(0 0 14px rgb(127 224 255 / 0.45)); }
+@media (max-width: 600px) { .home .logo img { height: 44px; } }
 .home .nav-links { display: flex; gap: 26px; margin-left: auto; font-size: 0.92rem; }
 .home .nav-links a { position: relative; display: inline-block; overflow: hidden; color: var(--muted); height: 1.5em; }
 .home .nav-links a span { display: inline-block; transition: transform 0.45s var(--ease-out), color 0.3s; }

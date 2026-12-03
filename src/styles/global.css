@@ -76,8 +76,8 @@ img, svg, canvas { display: block; max-width: 100%; }
 @keyframes esq-brilho { from { background-position: 100% 0; } to { background-position: 0 0; } }
 @keyframes esq-pulsar { 50% { opacity: 0.45; } }
 .esq-nav { display: flex; align-items: center; gap: 10px; padding: 18px var(--pad); }
-.esq-logo { width: 28px; height: 28px; border-radius: 50%; }
-.esq-marca { width: 92px; height: 16px; }
+.esq-logo { width: 42px; height: 46px; border-radius: 0; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.esq-marca { width: 120px; height: 14px; }
 .esq-links { display: flex; gap: 26px; margin-left: auto; margin-right: 18px; }
 .esq-links .esq { width: 62px; height: 12px; }
 .esq-cta { width: 128px; height: 40px; border-radius: 99px; }
