@@ -146,10 +146,10 @@
 .home .manifesto-texto { font-family: var(--font-display); font-stretch: 110%; font-weight: 500; font-size: clamp(1.6rem, 4.2vw, 3.7rem); line-height: 1.15; letter-spacing: -0.025em; max-width: 1200px; }
 .home .manifesto .w { display: inline-block; transform-origin: 50% 100%; white-space: pre; }
 .home .manifesto .w.forte { color: var(--accent); }
-.home .servicos { padding: 120px 0 160px; }
-.home .servicos-grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; padding: 0 var(--pad); perspective: 1400px; }
+.home .servicos { padding: 100px 0 120px; }
+.home .servicos-grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; padding: 0 var(--pad); perspective: 1400px; }
 .home .servico {
-  position: relative; overflow: hidden; padding: 34px 30px 38px; min-height: 280px; border-radius: var(--radius);
+  position: relative; overflow: hidden; padding: 20px 22px 22px; border-radius: 16px;
   background: linear-gradient(160deg, rgb(255 255 255 / 0.055), rgb(255 255 255 / 0.012));
   border: 1px solid var(--line); backdrop-filter: blur(10px); transform-style: preserve-3d;
   display: flex; flex-direction: column; transition: border-color 0.4s;
@@ -158,14 +158,14 @@
 .home .servico-brilho { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.4s; }
 .home .servico:hover .servico-brilho { opacity: 1; }
 .home .servico-num { font-family: var(--font-display); font-size: 0.85rem; color: var(--c); transform: translateZ(30px); }
-.home .servico h3 { font-size: 1.5rem; margin-top: auto !important; padding-top: 60px; transform: translateZ(50px); }
-.home .servico p { color: var(--muted); margin-top: 10px !important; transform: translateZ(30px); }
+.home .servico h3 { font-size: 1.15rem; margin-top: 12px !important; transform: translateZ(50px); }
+.home .servico p { color: var(--muted); font-size: 0.9rem; line-height: 1.5; margin-top: 6px !important; transform: translateZ(30px); }
 @media (max-width: 1000px) {
 .home .servicos-grade { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 640px) {
 .home .servicos-grade { grid-template-columns: 1fr; }
-.home .servico { min-height: 220px; }
+.home .servico { padding: 18px 18px 20px; }
 }
 .home .processo-pin { height: 100svh; position: relative; display: flex; align-items: center; padding: 0 var(--pad); }
 .home .processo-eyebrow { position: absolute; top: 110px; left: var(--pad); }
