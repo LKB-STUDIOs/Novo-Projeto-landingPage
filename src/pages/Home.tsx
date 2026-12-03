@@ -66,12 +66,16 @@ export default function Home() {
           morph: 1, camZ: 6.5, camY: 2.2, dim: 0.4, spin: 1.6, ease: "none",
           scrollTrigger: { trigger: ".manifesto", start: "top bottom", end: "bottom top", scrub: 1 },
         });
-        gsap.fromTo(".manifesto .w",
-          { opacity: 0.1, rotateX: -60, z: -80, filter: "blur(6px)" },
-          {
-            opacity: 1, rotateX: 0, z: 0, filter: "blur(0px)", stagger: 0.05, ease: "none",
-            scrollTrigger: { trigger: ".manifesto", start: "top 75%", end: "bottom 65%", scrub: 1 },
-          });
+        // cada palavra entra em foco ao passar do meio da tela para cima:
+        // abaixo do centro fica desfocada; entre 58% e 45% da altura da tela, ganha foco
+        gsap.utils.toArray<HTMLElement>(".manifesto .w").forEach((w) => {
+          gsap.fromTo(w,
+            { opacity: 0.1, rotateX: -60, z: -80, filter: "blur(6px)" },
+            {
+              opacity: 1, rotateX: 0, z: 0, filter: "blur(0px)", ease: "none",
+              scrollTrigger: { trigger: w, start: "top 58%", end: "top 45%", scrub: 0.6 },
+            });
+        });
 
         // serviços: partículas escurecem para não brigar com os cartões
         gsap.to(cena, { dim: 0.25, scrollTrigger: { trigger: ".servicos", start: "top bottom", end: "top 30%", scrub: 1 } });
