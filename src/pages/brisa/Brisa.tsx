@@ -69,8 +69,8 @@ export default function Brisa() {
           <a href="#imoveis">Imóveis</a>
           <a href="#como">Como reservar</a>
           <a href="#proprietario">Seja anfitrião</a>
-          <Link to="/" className="voltar">LBK Studio</Link>
-          <a href={linkWhatsApp("Olá! Vi o projeto Brisa Temporadas no site da LBK Studio e quero um site assim.")} target="_blank" rel="noopener noreferrer" className="btn btn-sm">WhatsApp</a>
+          <Link to="/" className="voltar">LBK System</Link>
+          <a href={linkWhatsApp("Olá! Vi o projeto Brisa Temporadas no site da LBK System e quero um site assim.")} target="_blank" rel="noopener noreferrer" className="btn btn-sm">WhatsApp</a>
         </nav>
       </header>
 
@@ -183,7 +183,7 @@ export default function Brisa() {
 
       <footer className="footer">
         <span className="logo"><span className="sun" aria-hidden="true" />Brisa<em>temporadas</em></span>
-        <span>Projeto de demonstração criado pela <Link to="/">LBK Studio</Link></span>
+        <span>Projeto de demonstração criado pela <Link to="/">LBK System</Link></span>
       </footer>
 
       <dialog ref={dlg} onClose={() => setAberto(null)} onClick={(e) => { if (e.target === dlg.current) setAberto(null); }}>

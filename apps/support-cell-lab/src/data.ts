@@ -364,7 +364,7 @@ export const brl = (v: number, cents = false) =>
     maximumFractionDigits: cents ? 2 : 0,
   }).format(v)
 
-/** Projeto de demonstração da LBK Studio: o contato cai no WhatsApp da LBK. Troque pelo número real da loja. */
+/** Projeto de demonstração da LBK System: o contato cai no WhatsApp da LBK. Troque pelo número real da loja. */
 export const WHATSAPP = '5547999687738'
 export const waLink = (text: string) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`
 

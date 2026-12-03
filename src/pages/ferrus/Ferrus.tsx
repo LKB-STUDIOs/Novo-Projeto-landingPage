@@ -264,7 +264,7 @@ export default function Ferrus() {
                 <footer className="fx-rodape">
                   <span>Ferrus OS · demonstração com dados fictícios, salvos só neste navegador.</span>
                   <button className="fx-link" onClick={restaurar}><Icone n="restaurar" tam={14} />Restaurar dados</button>
-                  <span>© {new Date().getFullYear()} LBK Studio. Todos os direitos reservados.</span>
+                  <span>© {new Date().getFullYear()} LBK System. Todos os direitos reservados.</span>
                 </footer>
               </main>
             </div>
@@ -360,7 +360,7 @@ function Login({ entrar }: { entrar: (e: FormEvent) => void }) {
         <label>Senha<input type="password" defaultValue="demonstracao" required autoComplete="off" /></label>
         <button className="fx-btn primario grande" type="submit">Acessar painel<Icone n="seta" tam={17} /></button>
         <p className="fx-login-aviso"><Icone n="qualidade" tam={15} />Dados fictícios. Nada sai do seu navegador.</p>
-        <Link className="fx-link" to="/"><Icone n="voltar" tam={14} />Voltar ao portfólio LBK Studio</Link>
+        <Link className="fx-link" to="/"><Icone n="voltar" tam={14} />Voltar ao portfólio LBK System</Link>
       </form>
     </motion.section>
   );

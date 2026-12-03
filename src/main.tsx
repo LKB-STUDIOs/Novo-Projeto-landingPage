@@ -26,7 +26,7 @@ function Erro() {
   const pagina = isRouteErrorResponse(erro) && erro.status === 404;
   return (
     <main className="erro-app">
-      <p className="erro-marca">LBK<span>studio</span></p>
+      <p className="erro-marca">LBK<span>system</span></p>
       <h1>{pagina ? "Página não encontrada." : "Algo não carregou direito."}</h1>
       <p>{pagina ? "Confira o endereço ou volte ao início." : "Pode ter sido a conexão. Tente recarregar a página."}</p>
       <div className="erro-acoes">

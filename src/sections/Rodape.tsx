@@ -4,9 +4,9 @@ import { linkWhatsApp, WHATSAPP_EXIBICAO } from "../lib/contato";
 export function Rodape() {
   return (
     <footer className="rodape">
-      <div className="rodape-gigante" aria-hidden="true">LBK<span>studio</span></div>
+      <div className="rodape-gigante" aria-hidden="true">LBK<span>system</span></div>
       <div className="rodape-linha">
-        <span>© {new Date().getFullYear()} LBK Studio · Lahel, Bruno e Kenni</span>
+        <span>© {new Date().getFullYear()} LBK System · Lahel, Bruno e Kenni</span>
         <nav aria-label="Rodapé">
           <Link to="/projetos/ferrus">Ferrus OS</Link>
           <Link to="/projetos/brisa">Brisa Temporadas</Link>

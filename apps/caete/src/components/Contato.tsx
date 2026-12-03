@@ -33,7 +33,7 @@ export function Contato() {
       <footer className="border-t border-papel/15">
         <div className="rotulo mx-auto flex max-w-7xl flex-col justify-between gap-3 px-5 py-7 text-papel/55 md:flex-row md:px-8">
           <span>© Caeté Engenharia Ambiental · empresa fictícia</span>
-          <span>Projeto de demonstração · LBK Studio</span>
+          <span>Projeto de demonstração · LBK System</span>
         </div>
       </footer>
     </section>

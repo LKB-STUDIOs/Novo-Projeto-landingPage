@@ -40,7 +40,7 @@ export default function Home() {
   const [webgl] = useState(temWebGL);
 
   useEffect(() => {
-    document.title = "LBK Studio — Sites e sistemas que fazem seu negócio crescer";
+    document.title = "LBK System — Sites e sistemas que fazem seu negócio crescer";
     Object.assign(cena, { morph: 0, offsetX: 0.22, spin: 0, dim: 1, camZ: 6, camY: 0, tilt: 0 });
     return iniciarScrollSuave();
   }, []);
