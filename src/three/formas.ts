@@ -31,6 +31,11 @@ function pixelsDaLetra(letra: string): [number, number][] {
   ctx.textBaseline = "middle";
   ctx.font = '900 104px "Archivo Variable", "Archivo", "Arial Black", Arial, sans-serif';
   ctx.fillText(letra, T / 2, T / 2 + 4);
+  // contorno grosso por cima do preenchimento: letras com traço mais largo
+  ctx.strokeStyle = "#fff";
+  ctx.lineWidth = 12;
+  ctx.lineJoin = "round";
+  ctx.strokeText(letra, T / 2, T / 2 + 4);
   const dados = ctx.getImageData(0, 0, T, T).data;
   const px: [number, number][] = [];
   for (let y = 0; y < T; y++)
@@ -43,7 +48,7 @@ function letra(ch: string, face: Face, qtd: number, out: number[]) {
   for (let i = 0; i < qtd; i++) {
     if (!px.length) { out.push(...face(rand(-0.4, 0.4), rand(-0.4, 0.4), 0.01)); continue; }
     const [u, v] = px[Math.floor(Math.random() * px.length)]!;
-    out.push(...face(u * 0.8, v * 0.8, 0.012));
+    out.push(...face(u * 0.86, v * 0.86, 0.012));
   }
 }
 
@@ -60,13 +65,13 @@ function linha(face: Face, pts: [number, number][], qtd: number, out: number[]) 
     const ini = i === 0 ? 0 : seg[i - 1]!;
     const t = (alvo - ini) / (seg[i]! - ini || 1);
     const a = pts[i]!, b = pts[i + 1]!;
-    out.push(...face(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, 0.008));
+    out.push(...face(a[0] + (b[0] - a[0]) * t + rand(-0.035, 0.035), a[1] + (b[1] - a[1]) * t + rand(-0.035, 0.035), 0.008));
   }
 }
 
 function pino(face: Face, u: number, v: number, qtd: number, out: number[]) {
   for (let k = 0; k < qtd; k++) {
-    const r = Math.sqrt(Math.random()) * 0.075;
+    const r = Math.sqrt(Math.random()) * 0.095;
     const a = Math.random() * Math.PI * 2;
     out.push(...face(u + Math.cos(a) * r, v + Math.sin(a) * r, 0.01));
   }
@@ -84,7 +89,7 @@ const CIRCUITOS: [Face, [number, number][], [number, number]][] = [
 
 function cuboLogo(n: number): number[] {
   const p: number[] = [];
-  arestas(-LADO, -LADO, -LADO, LADO, LADO, LADO, Math.floor(n * 0.22), p);
+  arestas(-LADO, -LADO, -LADO, LADO, LADO, LADO, Math.floor(n * 0.24), p, 0.03);
   const faces = Math.floor(n * 0.05);
   for (let i = 0; i < faces; i++) p.push(...FACES_TODAS[i % 6]!(rand(-1, 1), rand(-1, 1)));
   const porTrilha = Math.floor((n * 0.09) / CIRCUITOS.length);
@@ -112,7 +117,7 @@ function onda(n: number): number[] {
   return p;
 }
 
-function arestas(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, qtd: number, out: number[]) {
+function arestas(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, qtd: number, out: number[], espessura = 0) {
   const e = [
     [x0, y0, z0, x1, y0, z0], [x0, y1, z0, x1, y1, z0], [x0, y0, z1, x1, y0, z1], [x0, y1, z1, x1, y1, z1],
     [x0, y0, z0, x0, y1, z0], [x1, y0, z0, x1, y1, z0], [x0, y0, z1, x0, y1, z1], [x1, y0, z1, x1, y1, z1],
@@ -121,7 +126,9 @@ function arestas(x0: number, y0: number, z0: number, x1: number, y1: number, z1:
   for (let i = 0; i < qtd; i++) {
     const s = e[i % 12]!;
     const t = Math.random();
-    out.push(s[0]! + (s[3]! - s[0]!) * t, s[1]! + (s[4]! - s[1]!) * t, s[2]! + (s[5]! - s[2]!) * t);
+    // espessura > 0 espalha os pontos num tubo em volta da aresta, deixando o traço mais largo
+    const j = () => (espessura ? rand(-espessura, espessura) : 0);
+    out.push(s[0]! + (s[3]! - s[0]!) * t + j(), s[1]! + (s[4]! - s[1]!) * t + j(), s[2]! + (s[5]! - s[2]!) * t + j());
   }
 }
 
