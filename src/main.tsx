@@ -1,6 +1,7 @@
 import { StrictMode, Suspense, lazy } from "react";
 import { createRoot } from "react-dom/client";
 import { createBrowserRouter, isRouteErrorResponse, Outlet, RouterProvider, ScrollRestoration, useRouteError } from "react-router";
+import { Esqueleto } from "./components/Esqueleto";
 import "./styles/global.css";
 
 /*
@@ -46,7 +47,7 @@ function Layout() {
   return (
     <>
       <ScrollRestoration />
-      <Suspense fallback={<div className="carregando-rota">Carregando…</div>}>
+      <Suspense fallback={<Esqueleto />}>
         <Outlet />
       </Suspense>
     </>

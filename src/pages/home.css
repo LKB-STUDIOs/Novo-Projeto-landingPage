@@ -55,11 +55,36 @@
   position: fixed; inset: 0; z-index: 10000; background: var(--bg);
   display: grid; place-items: center; clip-path: inset(0 0 0 0);
 }
-.home .preloader-marca { font-family: var(--font-display); font-weight: 700; font-size: clamp(2.4rem, 8vw, 5rem); letter-spacing: -0.04em; }
-.home .preloader-marca em { font-style: normal; font-family: var(--font); font-weight: 400; font-size: 0.3em; color: var(--muted); margin-left: 8px; letter-spacing: 0.1em; text-transform: uppercase; }
-.home .preloader-num { position: absolute; right: var(--pad); bottom: 48px; font-family: var(--font-display); font-size: clamp(3rem, 10vw, 7rem); color: var(--accent); font-variant-numeric: tabular-nums; line-height: 1; }
-.home .preloader-barra { position: absolute; left: var(--pad); right: var(--pad); bottom: 28px; height: 2px; background: var(--line); }
-.home .preloader-barra span { display: block; height: 100%; background: var(--accent); transform-origin: 0 50%; }
+.home .preloader-esqueleto { position: absolute; inset: 0; opacity: 0.45; transition: opacity 0.6s; }
+.home .preloader.desenhando .preloader-esqueleto { opacity: 0.12; }
+.home .preloader::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(42% 38% at 50% 50%, var(--bg) 35%, transparent 100%);
+}
+.home .preloader-marca { position: relative; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.home .marca-svg { width: clamp(220px, 46vw, 460px); height: auto; overflow: visible; }
+.home .marca-svg path, .home .marca-svg circle { fill: none; stroke-width: 14; stroke-linejoin: miter; }
+.home .marca-svg path:first-child { stroke-width: 12; }
+/* esqueleto da logo */
+.home .marca-fantasma path { stroke: var(--line-2); }
+.home .marca-fantasma circle { fill: var(--line-2); stroke: none; }
+.home .marca-fantasma { animation: esq-pulsar 1.3s ease-in-out infinite; transition: opacity 0.5s; }
+.home .preloader.desenhando .marca-fantasma { animation: none; opacity: 0.35; }
+/* traços de verdade: cada um se desenha com o próprio atraso */
+.home .marca-tracos path {
+  stroke: var(--text); stroke-dasharray: 1; stroke-dashoffset: 1;
+  transition-property: stroke-dashoffset; transition-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+}
+.home .preloader.desenhando .marca-tracos path { stroke-dashoffset: 0; }
+.home .marca-ponto { fill: var(--accent) !important; stroke: none; transform: scale(0); transform-origin: 60px 60px; transition: transform 0.6s cubic-bezier(0.34, 1.8, 0.64, 1) 0.6s; }
+.home .preloader.desenhando .marca-ponto { transform: scale(1); }
+.home .marca-studio {
+  font-style: normal; font-family: var(--font); font-size: clamp(0.8rem, 1.6vw, 1.1rem); color: var(--muted);
+  letter-spacing: 0.4em; text-transform: uppercase;
+  opacity: 0; transform: translateY(8px); filter: blur(4px);
+  transition: opacity 0.6s, transform 0.6s var(--ease-out), filter 0.6s; transition-delay: 1.95s;
+}
+.home .preloader.desenhando .marca-studio { opacity: 1; transform: none; filter: none; }
 .home .nav {
   position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; gap: 28px;
   padding: 18px var(--pad); transition: background 0.4s, border-color 0.4s; border-bottom: 1px solid transparent;

@@ -66,9 +66,31 @@ img, svg, canvas { display: block; max-width: 100%; }
 
 .noscript { padding: 24px; font-family: sans-serif; color: #eee; background: #07080c; }
 
-.carregando-rota {
-  min-height: 100vh; display: grid; place-items: center; color: var(--muted); font-size: 0.9rem;
+/* ---------- esqueleto de carregamento (index.html, troca de página e abertura) ---------- */
+.esqueleto { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; pointer-events: none; }
+.esq {
+  display: block; border-radius: 8px;
+  background: linear-gradient(100deg, var(--bg-3) 30%, #1f2332 50%, var(--bg-3) 70%) 0 0 / 300% 100%;
+  animation: esq-brilho 1.4s linear infinite;
 }
+@keyframes esq-brilho { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@keyframes esq-pulsar { 50% { opacity: 0.45; } }
+.esq-nav { display: flex; align-items: center; gap: 10px; padding: 18px var(--pad); }
+.esq-logo { width: 28px; height: 28px; border-radius: 50%; }
+.esq-marca { width: 92px; height: 16px; }
+.esq-links { display: flex; gap: 26px; margin-left: auto; margin-right: 18px; }
+.esq-links .esq { width: 62px; height: 12px; }
+.esq-cta { width: 128px; height: 40px; border-radius: 99px; }
+.esq-hero { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 60px var(--pad) 120px; max-width: 1300px; }
+.esq-eyebrow { width: min(380px, 70%); height: 12px; margin-bottom: 14px; }
+.esq-titulo { width: min(900px, 92%); height: clamp(2.4rem, 7.4vw, 7.2rem); border-radius: 14px; }
+.esq-titulo.curto { width: min(680px, 74%); margin-bottom: 18px; }
+.esq-texto { width: min(560px, 90%); height: 14px; }
+.esq-texto.curto { width: min(400px, 64%); margin-bottom: 24px; }
+.esq-botoes { display: flex; gap: 14px; }
+.esq-botoes .esq { width: 200px; height: 54px; border-radius: 99px; }
+.esq-botoes .esq + .esq { width: 160px; }
+@media (max-width: 860px) { .esq-links { display: none; } .esq-cta { margin-left: auto; width: 44px; height: 44px; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
