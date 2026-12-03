@@ -36,7 +36,7 @@ export function Nav() {
       animate={{ y: escondida ? "-110%" : "0%" }}
       transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
     >
-      <a href="#topo" onClick={(e) => { e.preventDefault(); ir("#topo"); }} aria-label="LBK Studio, voltar ao início">
+      <a href="#topo" onClick={(e) => { e.preventDefault(); ir("#topo"); }} aria-label="LBK System, voltar ao início">
         <Logo />
       </a>
       <nav className="nav-links" aria-label="Principal">

@@ -16,7 +16,7 @@ export function Hero({ pronto }: { pronto: boolean }) {
           animate={pronto ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.8, delay: 0.1 }}
         >
-          <span className="ponto-vivo" /> Estúdio digital · Joinville/SC · atendemos todo o Brasil
+          <span className="ponto-vivo" /> Tecnologia sob medida · Joinville/SC · atendemos todo o Brasil
         </motion.p>
         <h1 className="hero-titulo" aria-label={LINHAS.join(" ")}>
           {LINHAS.map((linha, i) => (

@@ -1,4 +1,4 @@
-# Render Blueprint: site estático da LBK Studio
+# Render Blueprint: site estático da LBK System
 # No Render: New → Blueprint → escolha este repositório → Apply.
 services:
   - type: web

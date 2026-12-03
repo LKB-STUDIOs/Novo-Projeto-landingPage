@@ -1,7 +1,7 @@
 /** Contato oficial. O site não coleta nem guarda dados: tudo vira um link para o WhatsApp. */
 export const WHATSAPP_NUMERO = "5547999687738";
 export const WHATSAPP_EXIBICAO = "(47) 9 9968-7738";
-export const EMPRESA = "LBK Studio";
+export const EMPRESA = "LBK System";
 
 const LIMITE = 600;
 
@@ -16,7 +16,7 @@ export function limparTexto(texto: string, limite = LIMITE): string {
 }
 
 /** Link seguro para o WhatsApp com a mensagem já escrita. */
-export function linkWhatsApp(mensagem = "Olá! Vim pelo site da LBK Studio e quero um orçamento."): string {
+export function linkWhatsApp(mensagem = "Olá! Vim pelo site da LBK System e quero um orçamento."): string {
   const url = new URL(`https://wa.me/${WHATSAPP_NUMERO}`);
   url.searchParams.set("text", limparTexto(mensagem));
   return url.toString();

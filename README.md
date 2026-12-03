@@ -1,6 +1,6 @@
-# LBK Studio: site e microsites
+# LBK System: site e microsites
 
-Site da **LBK Studio** (Lahel, Bruno e Kenni) em **React 19 + Vite 8 + TypeScript**, com animações em **GSAP**, **Motion** e **Three.js** (React Three Fiber).
+Site da **LBK System** (Lahel, Bruno e Kenni) em **React 19 + Vite 8 + TypeScript**, com animações em **GSAP**, **Motion** e **Three.js** (React Three Fiber).
 
 ## Rodar
 
@@ -102,7 +102,7 @@ O GitHub Pages não permite configurar cabeçalhos HTTP. Para ter HSTS e anti-cl
 
 ## Direitos autorais
 
-© LBK Studio. Todos os direitos reservados. O código está público para consulta e portfólio; copiar, modificar, redistribuir ou usar comercialmente exige autorização por escrito. Veja `LICENSE`.
+© LBK System. Todos os direitos reservados. O código está público para consulta e portfólio; copiar, modificar, redistribuir ou usar comercialmente exige autorização por escrito. Veja `LICENSE`.
 
 ## Microsites com build próprio
 
