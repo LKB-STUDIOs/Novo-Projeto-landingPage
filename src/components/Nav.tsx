@@ -1,10 +1,13 @@
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
+import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { linkWhatsApp } from "../lib/contato";
 import { rolarPara, travarPagina } from "../lib/scroll";
 import { IconeWhats } from "./Icones";
-import { Logo } from "./Logo";
+import { Logo, MARCA_CUBO } from "./Logo";
+
+/** Tamanho do cubo quando vai para a margem, em relação ao da logo no topo. */
+const ESCALA_CUBO = 0.85;
 
 const LINKS = [
   ["#servicos", "Serviços"],
@@ -21,6 +24,30 @@ export function Nav({ pronto = true }: { pronto?: boolean }) {
   const [aberto, setAberto] = useState(false);
   // ao destravar a página, o salto de volta à posição não conta como "rolou para baixo"
   const ignorarAte = useRef(0);
+
+  // logo ao rolar: o nome some e o cubo vai para a margem esquerda, fora do conteúdo,
+  // e fica ali mesmo quando o cabeçalho se esconde (só onde a margem tem espaço)
+  const cabecalho = useRef<HTMLElement>(null);
+  const marca = useRef<HTMLAnchorElement>(null);
+  const [lateral, setLateral] = useState<{ x: number; altura: number } | null>(null);
+  useEffect(() => {
+    const medir = () => {
+      const a = marca.current, h = cabecalho.current;
+      if (!a || !h) return;
+      const svg = a.querySelector("svg");
+      const margem = a.offsetLeft; // = --pad
+      const cubo = (svg?.getBoundingClientRect().width ?? 0) * MARCA_CUBO * ESCALA_CUBO;
+      const sobra = margem - cubo;
+      setLateral(sobra >= 24 ? { x: sobra / 2 - margem, altura: h.offsetHeight } : null);
+    };
+    medir();
+    window.addEventListener("resize", medir);
+    return () => window.removeEventListener("resize", medir);
+  }, []);
+  const avanco = useTransform(scrollY, [0, 320], [0, 1]);
+  const nomeOpacidade = useTransform(avanco, [0, 0.7], [1, 0]);
+  const marcaX = useTransform(avanco, (p) => (lateral ? p * lateral.x : 0));
+  const marcaEscala = useTransform(avanco, (p) => (lateral ? 1 - p * (1 - ESCALA_CUBO) : 1));
 
   useMotionValueEvent(scrollY, "change", (y) => {
     const ant = scrollY.getPrevious() ?? 0;
@@ -53,13 +80,24 @@ export function Nav({ pronto = true }: { pronto?: boolean }) {
 
   return (
     <motion.header
+      ref={cabecalho}
       className={`nav ${solida ? "solida" : ""}`}
       animate={{ y: escondida ? "-110%" : "0%" }}
       transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
     >
-      <a href="#topo" onClick={(e) => { e.preventDefault(); ir("#topo"); }} aria-label="LBK System, voltar ao início">
+      <motion.a
+        ref={marca}
+        className="nav-marca"
+        href="#topo"
+        onClick={(e) => { e.preventDefault(); ir("#topo"); }}
+        aria-label="LBK System, voltar ao início"
+        style={{ x: marcaX, scale: marcaEscala, "--nome": nomeOpacidade } as never}
+        // anula o recuo do cabeçalho escondido: o cubo continua visível na margem
+        animate={{ y: escondida && lateral ? lateral.altura * 1.1 : 0 }}
+        transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+      >
         <Logo desenhar={pronto} />
-      </a>
+      </motion.a>
       <nav className="nav-links" aria-label="Principal">
         {LINKS.map(([href, label]) => (
           <a key={href} href={href} onClick={(e) => { e.preventDefault(); ir(href); }}>

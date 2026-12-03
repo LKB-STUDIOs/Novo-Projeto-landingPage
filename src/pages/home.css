@@ -64,6 +64,10 @@
 }
 .home .nav.solida { background: rgb(5 10 18 / 0.72); backdrop-filter: blur(14px) saturate(140%); border-color: var(--line); }
 .home .logo { display: inline-flex; align-items: center; }
+.home .nav-marca { display: inline-flex; transform-origin: 0 50%; pointer-events: none; }
+.home .nav-marca .logo svg { pointer-events: none; }
+.home .nav-marca .logo-cubo { pointer-events: auto; cursor: pointer; }
+.home .logo-nome { opacity: var(--nome, 1); }
 .home .logo svg { display: block; height: 54px; width: auto; aspect-ratio: 1867 / 473; overflow: visible; transition: transform 0.5s var(--ease-out), filter 0.5s; }
 .home .logo-pronta svg { filter: drop-shadow(0 2px 10px rgb(0 0 0 / 0.55)); }
 .home .logo-pronta:hover svg { transform: scale(1.04); filter: drop-shadow(0 0 14px rgb(127 224 255 / 0.45)); }
