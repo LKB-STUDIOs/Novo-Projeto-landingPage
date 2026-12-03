@@ -210,7 +210,7 @@
 .home .nicho::before, .home .nicho-tag { z-index: 2; }
 .home .nicho-num { font-family: var(--font-display); color: var(--c); font-size: 2.6rem; font-stretch: var(--display-largura); font-weight: 700; line-height: 1; transform: translateZ(40px); }
 .home .nicho-tag { position: absolute; top: 32px; right: 32px; font-size: 0.72rem; font-weight: 700; padding: 5px 11px; border-radius: 99px; background: var(--c); color: #0b0b0b; }
-.home .nicho-tag.breve { background: transparent; border: 1px solid var(--line-2); color: var(--muted); }
+.home .nicho-tag.breve { background: rgb(5 10 18 / 0.78); border: 1px solid var(--line-2); color: var(--text); backdrop-filter: blur(6px); }
 .home .nicho h3 { font-size: 1.65rem; margin-top: auto !important; padding-top: 50px; transform: translateZ(40px); }
 .home .nicho p { color: var(--muted); margin-top: 10px !important; font-size: 0.95rem; }
 .home .nicho-link { margin-top: 20px; color: var(--c); font-weight: 600; font-size: 0.92rem; }

@@ -3,6 +3,7 @@ import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { cena } from "../lib/cena";
 import { gerarFormas } from "./formas";
+import { objetosFlutuantes } from "./objetos";
 
 const PALETA = [0x38c8f5, 0x2f7be6, 0x8fe6ff, 0x1d5fa8, 0x38c8f5].map((c) => new THREE.Color(c));
 
@@ -127,26 +128,22 @@ function Estrelas({ n }: { n: number }) {
   );
 }
 
-const FLUTUANTES: [THREE.BufferGeometry, number, [number, number, number]][] = [
-  [new THREE.IcosahedronGeometry(0.6, 0), 0x2f7be6, [-4.2, 2.2, -4]],
-  [new THREE.OctahedronGeometry(0.45, 0), 0x38c8f5, [4.5, -2.4, -3]],
-  [new THREE.TorusGeometry(0.5, 0.14, 8, 24), 0x8fe6ff, [-3.6, -3.2, -7]],
-  [new THREE.TetrahedronGeometry(0.5, 0), 0x5aa9ff, [3.4, 3.4, -9]],
-  [new THREE.DodecahedronGeometry(0.55, 0), 0x8fb4ff, [-5.5, 0.4, -12]],
-  [new THREE.IcosahedronGeometry(0.9, 1), 0x2f7be6, [6, 1, -16]],
-  [new THREE.BoxGeometry(0.7, 0.7, 0.7), 0xff8fab, [-2.5, 4.2, -18]],
-  [new THREE.TorusKnotGeometry(0.45, 0.12, 64, 8), 0x38c8f5, [2.2, -4.5, -22]],
-];
+/** Objetos de indústria e tecnologia (engrenagem, chip, código, servidor...). */
+const FLUTUANTES = objetosFlutuantes();
 
-function Flutuante({ geo, cor, pos, i }: { geo: THREE.BufferGeometry; cor: number; pos: [number, number, number]; i: number }) {
+function Flutuante({ geo, cor, pos, i, gira }: { geo: THREE.BufferGeometry; cor: number; pos: [number, number, number]; i: number; gira?: boolean }) {
   const ref = useRef<THREE.LineSegments>(null);
-  const bordas = useMemo(() => new THREE.EdgesGeometry(geo), [geo]);
+  const bordas = useMemo(() => new THREE.EdgesGeometry(geo, 18), [geo]);
   const vel = 0.2 + (i % 4) * 0.08;
   useFrame((s, dt) => {
     const o = ref.current;
     if (!o) return;
-    o.rotation.x += dt * vel;
-    o.rotation.y += dt * vel * 0.7;
+    // sempre de frente: balança de leve para mostrar a profundidade;
+    // engrenagens e porcas também giram no próprio eixo, como peça de máquina
+    const t = s.clock.elapsedTime;
+    o.rotation.y = Math.sin(t * vel * 0.7 + i) * 0.55;
+    o.rotation.x = 0.25 + Math.sin(t * vel * 0.5 + i * 2) * 0.2;
+    if (gira) o.rotation.z += dt * vel * 0.9;
     o.position.y = pos[1] + Math.sin(s.clock.elapsedTime * vel + i) * 0.35;
     (o.material as THREE.LineBasicMaterial).opacity = 0.25 + 0.35 * Math.min(1, cena.dim + 0.3);
   });
@@ -197,8 +194,8 @@ export default function Cena3D() {
       <Camera />
       <Particulas n={pequeno ? 3600 : 8000} pequeno={pequeno} />
       <Estrelas n={pequeno ? 700 : 1600} />
-      {FLUTUANTES.filter((_, i) => !pequeno || i % 2 === 0).map(([g, c, p], i) => (
-        <Flutuante key={i} geo={g} cor={c} pos={p} i={i} />
+      {FLUTUANTES.filter((_, i) => !pequeno || i % 2 === 0).map(([g, c, p, gira], i) => (
+        <Flutuante key={i} geo={g} cor={c} pos={p} i={i} gira={gira} />
       ))}
       <Grade />
     </Canvas>
