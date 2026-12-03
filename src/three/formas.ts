@@ -29,7 +29,7 @@ function pixelsDaLetra(letra: string): [number, number][] {
   ctx.fillStyle = "#fff";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.font = '900 104px "Archivo Variable", "Archivo", "Arial Black", Arial, sans-serif';
+  ctx.font = '900 104px "Arial Black", Arial, sans-serif';
   ctx.fillText(letra, T / 2, T / 2 + 4);
   // contorno grosso por cima do preenchimento: letras com traço mais largo
   ctx.strokeStyle = "#fff";
