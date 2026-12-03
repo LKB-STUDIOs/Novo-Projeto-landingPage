@@ -192,7 +192,7 @@ export default function Home() {
         <div className="cena-fallback" aria-hidden="true" />
       )}
       <div className="grao" aria-hidden="true" />
-      <Nav />
+      <Nav pronto={pronto} />
       <main id="conteudo">
         <Hero pronto={pronto} />
         <Letreiro itens={["Sites", "Landing pages", "Sistemas", "E-commerce", "Automação", "Identidade digital", "SEO"]} />

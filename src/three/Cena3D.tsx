@@ -64,10 +64,11 @@ function Particulas({ n, pequeno }: { n: number; pequeno: boolean }) {
     return [g, m];
   }, [n, pequeno, gl]);
 
+  const giro = useRef(0);
   const colA = useMemo(() => new THREE.Color(), []);
   const colB = useMemo(() => new THREE.Color(), []);
 
-  useFrame((state) => {
+  useFrame((state, dt) => {
     const t = state.clock.elapsedTime;
     const m = Math.max(0, Math.min(4, cena.morph));
     const i0 = Math.floor(m);
@@ -87,9 +88,13 @@ function Particulas({ n, pequeno }: { n: number; pequeno: boolean }) {
     const cam = state.camera as THREE.PerspectiveCamera;
     const largura = 2 * Math.tan((cam.fov * Math.PI) / 360) * Math.max(1, cam.position.z) * cam.aspect;
     g.position.x += ((pequeno ? 0 : cena.offsetX) * largura - g.position.x) * 0.08;
-    g.rotation.y = t * 0.12 + cena.spin + state.pointer.x * 0.35;
-    g.rotation.x = -0.25 + cena.tilt - state.pointer.y * 0.2;
-    g.scale.setScalar(pequeno ? 1.25 : 1.6);
+    // no cubo da logo (forma 0) o grupo fica na pose isométrica, balançando de leve;
+    // nas outras formas volta a girar continuamente
+    const naLogo = Math.max(0, 1 - m);
+    giro.current += dt * 0.12 * (1 - naLogo);
+    g.rotation.y = giro.current + cena.spin + state.pointer.x * 0.35 + naLogo * (-Math.PI / 4 + Math.sin(t * 0.45) * 0.22);
+    g.rotation.x = -0.25 + cena.tilt - state.pointer.y * 0.2 + naLogo * (0.25 + 0.56 + Math.sin(t * 0.3) * 0.06);
+    g.scale.setScalar((pequeno ? 1.25 : 1.6) * (1 - naLogo * 0.22));
   });
 
   return (
@@ -190,7 +195,7 @@ export default function Cena3D() {
     >
       <fogExp2 attach="fog" args={[0x050a12, 0.045]} />
       <Camera />
-      <Particulas n={pequeno ? 2600 : 6000} pequeno={pequeno} />
+      <Particulas n={pequeno ? 3600 : 8000} pequeno={pequeno} />
       <Estrelas n={pequeno ? 700 : 1600} />
       {FLUTUANTES.filter((_, i) => !pequeno || i % 2 === 0).map(([g, c, p], i) => (
         <Flutuante key={i} geo={g} cor={c} pos={p} i={i} />

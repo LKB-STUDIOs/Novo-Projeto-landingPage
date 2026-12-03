@@ -2,15 +2,107 @@
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
-function esfera(n: number): number[] {
-  const p: number[] = [];
-  const g = Math.PI * (3 - Math.sqrt(5));
-  for (let i = 0; i < n; i++) {
-    const y = 1 - (i / (n - 1)) * 2;
-    const r = Math.sqrt(1 - y * y);
-    const casca = i % 5 === 0 ? rand(0.55, 0.95) : 1;
-    p.push(Math.cos(g * i) * r * casca, y * casca, Math.sin(g * i) * r * casca);
+/*
+ * Holograma da logo: o cubo LBK em partículas. Arestas marcadas, faces translúcidas,
+ * circuitos com os "pinos" nas pontas e as letras L (frente), K (direita) e B (topo),
+ * na mesma disposição da logo. Com o grupo girado ~45° e inclinado, fica na pose isométrica dela.
+ */
+const LADO = 0.72;
+type Face = (u: number, v: number, d?: number) => [number, number, number];
+const FRENTE: Face = (u, v, d = 0) => [u * LADO, v * LADO, LADO + d];
+const DIREITA: Face = (u, v, d = 0) => [LADO + d, v * LADO, -u * LADO];
+const TOPO: Face = (u, v, d = 0) => [u * LADO, LADO + d, -v * LADO];
+const FACES_TODAS: Face[] = [
+  FRENTE, DIREITA, TOPO,
+  (u, v) => [u * LADO, v * LADO, -LADO],
+  (u, v) => [-LADO, v * LADO, u * LADO],
+  (u, v) => [u * LADO, -LADO, v * LADO],
+];
+
+/** Pixels preenchidos de uma letra desenhada num canvas, em coordenadas de -1 a 1 (v para cima). */
+function pixelsDaLetra(letra: string): [number, number][] {
+  const T = 128;
+  const c = typeof document !== "undefined" ? document.createElement("canvas") : null;
+  const ctx = c?.getContext("2d", { willReadFrequently: true });
+  if (!c || !ctx) return [];
+  c.width = c.height = T;
+  ctx.fillStyle = "#fff";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = '900 104px "Arial Black", Arial, sans-serif';
+  ctx.fillText(letra, T / 2, T / 2 + 4);
+  // contorno grosso por cima do preenchimento: letras com traço mais largo
+  ctx.strokeStyle = "#fff";
+  ctx.lineWidth = 12;
+  ctx.lineJoin = "round";
+  ctx.strokeText(letra, T / 2, T / 2 + 4);
+  const dados = ctx.getImageData(0, 0, T, T).data;
+  const px: [number, number][] = [];
+  for (let y = 0; y < T; y++)
+    for (let x = 0; x < T; x++) if (dados[(y * T + x) * 4 + 3]! > 140) px.push([(x / T) * 2 - 1, 1 - (y / T) * 2]);
+  return px;
+}
+
+function letra(ch: string, face: Face, qtd: number, out: number[]) {
+  const px = pixelsDaLetra(ch);
+  for (let i = 0; i < qtd; i++) {
+    if (!px.length) { out.push(...face(rand(-0.4, 0.4), rand(-0.4, 0.4), 0.01)); continue; }
+    const [u, v] = px[Math.floor(Math.random() * px.length)]!;
+    out.push(...face(u * 0.86, v * 0.86, 0.012));
   }
+}
+
+function linha(face: Face, pts: [number, number][], qtd: number, out: number[]) {
+  const seg: number[] = [];
+  let total = 0;
+  for (let i = 1; i < pts.length; i++) {
+    total += Math.hypot(pts[i]![0] - pts[i - 1]![0], pts[i]![1] - pts[i - 1]![1]);
+    seg.push(total);
+  }
+  for (let k = 0; k < qtd; k++) {
+    const alvo = Math.random() * total;
+    const i = seg.findIndex((s) => s >= alvo);
+    const ini = i === 0 ? 0 : seg[i - 1]!;
+    const t = (alvo - ini) / (seg[i]! - ini || 1);
+    const a = pts[i]!, b = pts[i + 1]!;
+    out.push(...face(a[0] + (b[0] - a[0]) * t + rand(-0.035, 0.035), a[1] + (b[1] - a[1]) * t + rand(-0.035, 0.035), 0.008));
+  }
+}
+
+function pino(face: Face, u: number, v: number, qtd: number, out: number[]) {
+  for (let k = 0; k < qtd; k++) {
+    const r = Math.sqrt(Math.random()) * 0.095;
+    const a = Math.random() * Math.PI * 2;
+    out.push(...face(u + Math.cos(a) * r, v + Math.sin(a) * r, 0.01));
+  }
+}
+
+// circuitos de cada face: [face, trilha, ponta com pino]
+const CIRCUITOS: [Face, [number, number][], [number, number]][] = [
+  [FRENTE, [[-0.82, 0.55], [-0.82, -0.5], [-0.5, -0.8]], [-0.5, -0.8]],
+  [FRENTE, [[-0.35, 0.82], [0.62, 0.5], [0.62, -0.35]], [-0.35, 0.82]],
+  [DIREITA, [[0.82, -0.45], [0.82, 0.6], [0.45, 0.82]], [0.45, 0.82]],
+  [DIREITA, [[-0.78, 0.15], [-0.78, -0.78], [0.05, -0.82]], [0.05, -0.82]],
+  [TOPO, [[-0.82, 0.3], [-0.35, 0.82], [0.5, 0.82]], [-0.82, 0.3]],
+  [TOPO, [[0.82, -0.3], [0.35, -0.82], [-0.5, -0.82]], [-0.5, -0.82]],
+];
+
+function cuboLogo(n: number): number[] {
+  const p: number[] = [];
+  arestas(-LADO, -LADO, -LADO, LADO, LADO, LADO, Math.floor(n * 0.24), p, 0.03);
+  const faces = Math.floor(n * 0.05);
+  for (let i = 0; i < faces; i++) p.push(...FACES_TODAS[i % 6]!(rand(-1, 1), rand(-1, 1)));
+  const porTrilha = Math.floor((n * 0.09) / CIRCUITOS.length);
+  const porPino = Math.floor((n * 0.04) / CIRCUITOS.length);
+  for (const [face, trilha, [u, v]] of CIRCUITOS) {
+    linha(face, trilha, porTrilha, p);
+    pino(face, u, v, porPino, p);
+  }
+  const resto = n - p.length / 3;
+  const cada = Math.floor(resto / 3);
+  letra("L", FRENTE, cada, p);
+  letra("K", DIREITA, cada, p);
+  letra("B", TOPO, resto - cada * 2, p);
   return p;
 }
 
@@ -25,7 +117,7 @@ function onda(n: number): number[] {
   return p;
 }
 
-function arestas(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, qtd: number, out: number[]) {
+function arestas(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, qtd: number, out: number[], espessura = 0) {
   const e = [
     [x0, y0, z0, x1, y0, z0], [x0, y1, z0, x1, y1, z0], [x0, y0, z1, x1, y0, z1], [x0, y1, z1, x1, y1, z1],
     [x0, y0, z0, x0, y1, z0], [x1, y0, z0, x1, y1, z0], [x0, y0, z1, x0, y1, z1], [x1, y0, z1, x1, y1, z1],
@@ -34,7 +126,9 @@ function arestas(x0: number, y0: number, z0: number, x1: number, y1: number, z1:
   for (let i = 0; i < qtd; i++) {
     const s = e[i % 12]!;
     const t = Math.random();
-    out.push(s[0]! + (s[3]! - s[0]!) * t, s[1]! + (s[4]! - s[1]!) * t, s[2]! + (s[5]! - s[2]!) * t);
+    // espessura > 0 espalha os pontos num tubo em volta da aresta, deixando o traço mais largo
+    const j = () => (espessura ? rand(-espessura, espessura) : 0);
+    out.push(s[0]! + (s[3]! - s[0]!) * t + j(), s[1]! + (s[4]! - s[1]!) * t + j(), s[2]! + (s[5]! - s[2]!) * t + j());
   }
 }
 
@@ -97,7 +191,7 @@ function embaralhar(arr: number[]): number[] {
 }
 
 export function gerarFormas(n: number): Float32Array[] {
-  return [esfera(n), embaralhar(onda(n)), embaralhar(barras(n)), embaralhar(casa(n)), embaralhar(anel(n))].map(
+  return [cuboLogo(n), embaralhar(onda(n)), embaralhar(barras(n)), embaralhar(casa(n)), embaralhar(anel(n))].map(
     (f) => new Float32Array(f),
   );
 }

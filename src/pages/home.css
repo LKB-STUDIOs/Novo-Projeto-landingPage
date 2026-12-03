@@ -55,43 +55,35 @@
   position: fixed; inset: 0; z-index: 10000; background: var(--bg);
   display: grid; place-items: center; clip-path: inset(0 0 0 0);
 }
-.home .preloader-esqueleto { position: absolute; inset: 0; opacity: 0.45; transition: opacity 0.6s; }
-.home .preloader.desenhando .preloader-esqueleto { opacity: 0.12; }
-.home .preloader::before {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(42% 38% at 50% 50%, var(--bg) 35%, transparent 100%);
-}
-.home .marca-svg { position: relative; width: clamp(280px, 62vw, 640px); height: auto; overflow: visible; }
-/* esqueleto da logo */
-.home .marca-fantasma { fill: #12233a; animation: esq-pulsar 1.3s ease-in-out infinite; transition: opacity 0.6s; }
-.home .preloader.desenhando .marca-fantasma { animation: none; opacity: 0.5; }
-/* contornos: cada um se desenha com o próprio atraso */
-.home .marca-tracos path {
-  fill: none; stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-linejoin: round;
-  stroke-dasharray: 1; stroke-dashoffset: 1;
-  transition-property: stroke-dashoffset; transition-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-}
-.home .marca-tracos .ciano { stroke: #7fe0ff; filter: drop-shadow(0 0 6px rgb(127 224 255 / 0.6)); }
-.home .marca-tracos .branco { stroke: #eef0f6; }
-.home .marca-tracos .cinza { stroke: #9aa3b5; }
-.home .preloader.desenhando .marca-tracos path { stroke-dashoffset: 0; }
-/* a logo original entra por cima, com um leve brilho */
-.home .marca-final { opacity: 0; transition: opacity 0.7s ease-out; }
-.home .marca-tracos, .home .preloader .marca-fantasma { transition: opacity 0.5s; }
-.home .preloader.terminando .marca-tracos, .home .preloader.terminando .marca-fantasma { opacity: 0; }
-.home .preloader.desenhando .marca-final { opacity: 1; }
+.home .preloader-esqueleto { position: absolute; inset: 0; }
 .home .nav {
   position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; gap: 28px;
   padding: 18px var(--pad); transition: background 0.4s, border-color 0.4s; border-bottom: 1px solid transparent;
 }
 .home .nav.solida { background: rgb(5 10 18 / 0.72); backdrop-filter: blur(14px) saturate(140%); border-color: var(--line); }
 .home .logo { display: inline-flex; align-items: center; }
-.home .logo img {
-  height: 54px; width: auto;
-  filter: drop-shadow(0 2px 10px rgb(0 0 0 / 0.55)); transition: transform 0.5s var(--ease-out), filter 0.5s;
+.home .logo svg { display: block; height: 54px; width: auto; aspect-ratio: 1867 / 473; overflow: visible; transition: transform 0.5s var(--ease-out), filter 0.5s; }
+.home .logo-pronta svg { filter: drop-shadow(0 2px 10px rgb(0 0 0 / 0.55)); }
+.home .logo-pronta:hover svg { transform: scale(1.04); filter: drop-shadow(0 0 14px rgb(127 224 255 / 0.45)); }
+@media (max-width: 600px) { .home .logo svg { height: 44px; } }
+/* esqueleto: silhueta pulsando até a página carregar */
+.home .logo-fantasma { fill: #12233a; animation: esq-pulsar 1.3s ease-in-out infinite; transition: opacity 0.6s; }
+.home .logo:not(.logo-esperando) .logo-fantasma { animation: none; opacity: 0.45; }
+.home .logo-pronta .logo-fantasma { opacity: 0; }
+/* traço a traço: cada contorno se desenha com o próprio atraso */
+.home .logo-tracos { transition: opacity 0.6s; }
+.home .logo-tracos path {
+  fill: none; stroke-width: 1.1; vector-effect: non-scaling-stroke; stroke-linejoin: round;
+  stroke-dasharray: 1; stroke-dashoffset: 1;
+  transition-property: stroke-dashoffset; transition-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
 }
-.home .logo:hover img { transform: scale(1.04); filter: drop-shadow(0 0 14px rgb(127 224 255 / 0.45)); }
-@media (max-width: 600px) { .home .logo img { height: 44px; } }
+.home .logo-tracos .ciano { stroke: #7fe0ff; filter: drop-shadow(0 0 3px rgb(127 224 255 / 0.8)); }
+.home .logo-tracos .branco { stroke: #eef0f6; }
+.home .logo:not(.logo-esperando) .logo-tracos path { stroke-dashoffset: 0; }
+.home .logo-pronta .logo-tracos { opacity: 0; }
+/* a imagem original aparece por cima quando o desenho termina */
+.home .logo-imagem { opacity: 0; transition: opacity 0.7s ease-out; }
+.home .logo:not(.logo-esperando) .logo-imagem { opacity: 1; }
 .home .nav-links { display: flex; gap: 26px; margin-left: auto; font-size: 0.92rem; }
 .home .nav-links a { position: relative; display: inline-block; overflow: hidden; color: var(--muted); height: 1.5em; }
 .home .nav-links a span { display: inline-block; transition: transform 0.45s var(--ease-out), color 0.3s; }

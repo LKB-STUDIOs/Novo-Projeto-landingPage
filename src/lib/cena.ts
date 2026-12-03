@@ -3,7 +3,7 @@
  * sem passar pelo React, para não renderizar componentes 60 vezes por segundo.
  */
 export const cena = {
-  morph: 0, // 0 esfera · 1 onda · 2 barras · 3 casa · 4 anel
+  morph: 0, // 0 cubo da logo · 1 onda · 2 barras · 3 casa · 4 anel
   offsetX: 0.22,
   spin: 0,
   dim: 1,
