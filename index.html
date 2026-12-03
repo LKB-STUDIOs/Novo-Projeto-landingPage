@@ -13,10 +13,27 @@
     <meta property="og:description" content="Do pequeno comércio à indústria: sites que vendem e sistemas que organizam a operação." />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="pt_BR" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" as="image" href="/marca/lbk-system.webp" type="image/webp" />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- esqueleto exibido até o JavaScript assumir (mesma marcação de src/components/Esqueleto.tsx) -->
+      <div class="esqueleto" aria-hidden="true">
+        <div class="esq-nav">
+          <span class="esq esq-logo"></span><span class="esq esq-marca"></span>
+          <span class="esq-links"><span class="esq"></span><span class="esq"></span><span class="esq"></span><span class="esq"></span></span>
+          <span class="esq esq-cta"></span>
+        </div>
+        <div class="esq-hero">
+          <span class="esq esq-eyebrow"></span>
+          <span class="esq esq-titulo"></span><span class="esq esq-titulo"></span><span class="esq esq-titulo curto"></span>
+          <span class="esq esq-texto"></span><span class="esq esq-texto curto"></span>
+          <span class="esq-botoes"><span class="esq"></span><span class="esq"></span></span>
+        </div>
+      </div>
+    </div>
     <noscript>
       <p class="noscript">
         Ative o JavaScript para ver o site, ou fale com a gente no WhatsApp: (47) 9 9968-7738.
