@@ -1,6 +1,6 @@
 import { useGSAP } from "@gsap/react";
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
-import "@fontsource-variable/space-grotesk";
+import "@fontsource-variable/archivo/wdth.css";
 import "@fontsource-variable/jetbrains-mono";
 import { Letreiro } from "../components/Letreiro";
 import { Nav } from "../components/Nav";

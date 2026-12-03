@@ -16,8 +16,10 @@
   --amber: #5aa9ff;
   --zap: #25d366;
 
-  --font-display: "Space Grotesk Variable", "Space Grotesk", system-ui, sans-serif;
-  --font: "Space Grotesk Variable", "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Archivo expandida: alternativa livre (SIL OFL) com o mesmo desenho da Techead */
+  --font-display: "Archivo Variable", "Archivo", system-ui, sans-serif;
+  --font: "Archivo Variable", "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display-largura: 125%;
   --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
 
   --pad: clamp(18px, 5vw, 80px);
