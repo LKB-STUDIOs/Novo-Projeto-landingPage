@@ -41,6 +41,7 @@ function Erro() {
 const Home = lazy(() => import("./pages/Home"));
 const Ferrus = lazy(() => import("./pages/ferrus/Ferrus"));
 const Brisa = lazy(() => import("./pages/brisa/Brisa"));
+const TodosProjetos = lazy(() => import("./pages/TodosProjetos"));
 const NaoEncontrada = lazy(() => import("./pages/NaoEncontrada"));
 
 function Layout() {
@@ -62,6 +63,7 @@ const router = createBrowserRouter(
       errorElement: <Erro />,
       children: [
         { index: true, element: <Home /> },
+        { path: "projetos", element: <TodosProjetos /> },
         { path: "projetos/ferrus/:modulo?/:aba?", element: <Ferrus /> },
         { path: "projetos/brisa", element: <Brisa /> },
         { path: "*", element: <NaoEncontrada /> },

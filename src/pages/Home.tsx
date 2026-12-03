@@ -138,14 +138,10 @@ export default function Home() {
         curvar();
         ScrollTrigger.addEventListener("refresh", curvar);
 
-        // projetos: telas entram girando
-        gsap.utils.toArray<HTMLElement>(".projeto").forEach((p) => {
-          const rev = p.classList.contains("reverso");
-          const tl = gsap.timeline({ scrollTrigger: { trigger: p, start: "top 85%", end: "top 25%", scrub: 1 } });
-          tl.from(p.querySelector(".mock"), { y: 140, rotateX: 40, rotateY: rev ? -35 : 35, z: -300, opacity: 0, ease: "power2.out" }, 0)
-            .from(p.querySelectorAll(".projeto-info > *"), { y: 40, opacity: 0, stagger: 0.08, ease: "power2.out" }, 0.1);
-          const barras = p.querySelectorAll(".mock-grafico i");
-          if (barras.length) tl.from(barras, { scaleY: 0, stagger: 0.04, ease: "back.out(2)" }, 0.2);
+        // projetos: as três janelas entram girando, uma depois da outra
+        gsap.from(".projetos .cartao-projeto", {
+          y: 120, rotateX: 35, z: -200, opacity: 0, stagger: 0.12, ease: "power2.out",
+          scrollTrigger: { trigger: ".grade-projetos", start: "top 90%", end: "top 45%", scrub: 1 },
         });
         gsap.to(cena, { dim: 0.18, camZ: 9, scrollTrigger: { trigger: ".projetos", start: "top bottom", end: "top center", scrub: 1 } });
 

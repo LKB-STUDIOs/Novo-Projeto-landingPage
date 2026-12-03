@@ -15,6 +15,10 @@
   --mint: #8fe6ff;
   --amber: #5aa9ff;
   --zap: #25d366;
+  /* regra 60-30-10: fundo azul-marinho (60%), azul/ciano da marca (30%), laranja de impacto (10%) só nos botões principais */
+  --impacto: #ff7a1a;
+  --impacto-ink: #1f0c00;
+  --impacto-brilho: rgb(255 122 26 / 0.55);
 
   /* Saira expandida: alternativa livre (SIL OFL) com o desenho da Techead
      (letras quadradas de cantos arredondados, largas e de x-height alta) */
