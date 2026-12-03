@@ -4,7 +4,7 @@ import { IconeWhats, Seta } from "../components/Icones";
 import { linkWhatsApp } from "../lib/contato";
 import { rolarPara } from "../lib/scroll";
 
-const LINHAS = ["Sites e sistemas", "que fazem seu", "negócio crescer."];
+const LINHAS = ["Sites e sistemas", "que levam sua", "empresa adiante."];
 
 export function Hero({ pronto }: { pronto: boolean }) {
   return (
