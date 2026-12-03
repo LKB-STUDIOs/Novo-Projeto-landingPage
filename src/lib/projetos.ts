@@ -11,7 +11,7 @@ export type Projeto = {
   rota?: string;
   href?: string;
   extra?: { rotulo: string; href: string };
-  /** telas da demonstração em public/projetos/<id>/ */
+  /** telas da demonstração em public/telas-projetos/<id>/ */
   telas: number;
 };
 
@@ -94,4 +94,4 @@ export const PROJETOS: Projeto[] = [
 ];
 
 export const telasDo = (p: Projeto) =>
-  Array.from({ length: p.telas }, (_, i) => `${BASE}projetos/${p.id}/${i + 1}.webp`);
+  Array.from({ length: p.telas }, (_, i) => `${BASE}telas-projetos/${p.id}/${i + 1}.webp`);
