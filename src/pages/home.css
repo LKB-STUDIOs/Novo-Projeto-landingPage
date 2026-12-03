@@ -25,7 +25,7 @@
 .home .ponto-vivo { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0 rgb(56 200 245 / 0.7); animation: hm-vivo 2s infinite; }
 @keyframes hm-vivo { 70% { box-shadow: 0 0 0 10px rgb(56 200 245 / 0); } 100% { box-shadow: 0 0 0 0 rgb(56 200 245 / 0); } }
 .home h2 {
-  font-family: var(--font-display); font-stretch: var(--display-largura); font-weight: 800; letter-spacing: -0.02em; line-height: 1.02;
+  font-family: var(--font-display); font-stretch: var(--display-largura); font-weight: 700; letter-spacing: 0; line-height: 1.02;
   font-size: clamp(2.2rem, 5.6vw, 5rem); margin: 0;
 }
 .home h3 { font-family: var(--font-display); font-stretch: 112%; font-weight: 700; letter-spacing: -0.02em; margin: 0; }
@@ -102,7 +102,7 @@
   position: fixed; inset: 0; background: var(--bg-2); display: flex; flex-direction: column; justify-content: center;
   gap: 18px; padding: 0 var(--pad);
 }
-.home .menu-movel a:not(.btn) { font-family: var(--font-display); font-size: clamp(2rem, 9vw, 3rem); font-stretch: var(--display-largura); font-weight: 800; letter-spacing: -0.03em; }
+.home .menu-movel a:not(.btn) { font-family: var(--font-display); font-size: clamp(2rem, 9vw, 3rem); font-stretch: var(--display-largura); font-weight: 700; letter-spacing: 0; }
 .home .menu-movel .btn { margin-top: 20px; background: var(--zap); color: #04210f; align-self: flex-start; }
 @media (max-width: 900px) {
 .home .nav { gap: 12px; }
@@ -116,7 +116,7 @@
 .home .hero { min-height: 100svh; display: flex; align-items: center; padding: 130px var(--pad) 120px; position: relative; perspective: 1200px; }
 .home .hero-inner { transform-origin: 50% 100%; will-change: transform, opacity; max-width: 1300px; }
 .home .hero-titulo {
-  font-family: var(--font-display); font-stretch: var(--display-largura); font-weight: 900; letter-spacing: -0.035em; line-height: 0.98;
+  font-family: var(--font-display); font-stretch: var(--display-largura); font-weight: 700; letter-spacing: 0; line-height: 0.98;
   font-size: clamp(2.1rem, 6.9vw, 6.8rem); margin: 0 0 1.8rem; perspective: 900px;
 }
 .home .hero-titulo .linha { display: block; overflow: hidden; padding-bottom: 0.08em; }
@@ -134,7 +134,7 @@
 .home .letreiro.reverso { transform: rotate(1.5deg) scale(1.03); }
 .home .letreiro-trilho { display: flex; width: max-content; animation: hm-letreiro 38s linear infinite; }
 .home .letreiro.reverso .letreiro-trilho { animation-direction: reverse; }
-.home .letreiro span { display: inline-flex; align-items: center; gap: 34px; padding-right: 34px; font-family: var(--font-display); font-size: clamp(1.4rem, 3.4vw, 2.6rem); font-stretch: var(--display-largura); font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+.home .letreiro span { display: inline-flex; align-items: center; gap: 34px; padding-right: 34px; font-family: var(--font-display); font-size: clamp(1.4rem, 3.4vw, 2.6rem); font-stretch: var(--display-largura); font-weight: 700; letter-spacing: 0; white-space: nowrap; }
 .home .letreiro span:nth-child(even) { color: transparent; -webkit-text-stroke: 1px var(--muted); }
 .home .letreiro i { font-style: normal; color: var(--accent); font-size: 0.6em; }
 @keyframes hm-letreiro { to { transform: translateX(-50%); } }
@@ -185,7 +185,7 @@
 }
 .home .nicho::before { content: ""; position: absolute; top: 0; left: 32px; right: 32px; height: 2px; background: var(--c); border-radius: 2px; }
 .home .nicho.ativo:hover { border-color: var(--c); }
-.home .nicho-num { font-family: var(--font-display); color: var(--c); font-size: 2.6rem; font-stretch: var(--display-largura); font-weight: 900; line-height: 1; transform: translateZ(40px); }
+.home .nicho-num { font-family: var(--font-display); color: var(--c); font-size: 2.6rem; font-stretch: var(--display-largura); font-weight: 700; line-height: 1; transform: translateZ(40px); }
 .home .nicho-tag { position: absolute; top: 32px; right: 32px; font-size: 0.72rem; font-weight: 700; padding: 5px 11px; border-radius: 99px; background: var(--c); color: #0b0b0b; }
 .home .nicho-tag.breve { background: transparent; border: 1px solid var(--line-2); color: var(--muted); }
 .home .nicho h3 { font-size: 1.65rem; margin-top: auto !important; padding-top: 50px; transform: translateZ(40px); }
@@ -229,7 +229,7 @@
 .home .mock-cards span { border-radius: 8px; background: linear-gradient(#e8d6c4 60%, #fff 60%); border: 1px solid #f0e2d4; }
 .home .numeros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; margin: 0 var(--pad) 160px; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--line); }
 .home .numero { background: rgb(13 15 22 / 0.92); padding: 42px 30px; backdrop-filter: blur(8px); }
-.home .numero strong { display: block; font-family: var(--font-display); font-stretch: var(--display-largura); font-weight: 900; font-size: clamp(2.4rem, 5vw, 4.2rem); color: var(--accent); line-height: 1; margin-bottom: 12px; font-variant-numeric: tabular-nums; }
+.home .numero strong { display: block; font-family: var(--font-display); font-stretch: var(--display-largura); font-weight: 700; font-size: clamp(2.4rem, 5vw, 4.2rem); color: var(--accent); line-height: 1; margin-bottom: 12px; font-variant-numeric: tabular-nums; }
 .home .numero span { color: var(--muted); font-size: 0.92rem; }
 @media (max-width: 800px) {
 .home .numeros { grid-template-columns: 1fr 1fr; }
@@ -275,7 +275,7 @@
 .home .holo-canto.c3 { bottom: 12px; left: 12px; border-bottom-width: 2px; border-left-width: 2px; }
 .home .holo-canto.c4 { bottom: 12px; right: 12px; border-bottom-width: 2px; border-right-width: 2px; }
 .home .holo-id { position: absolute; z-index: 4; left: 16px; bottom: 16px; font-family: var(--font-mono, monospace); font-size: .68rem; letter-spacing: .16em; color: var(--accent); text-shadow: 0 0 12px rgb(56 200 245 / .7); }
-.home .holo-inicial { width: 100%; height: 100%; display: grid; place-items: center; font-family: var(--font-display); font-size: 6rem; font-stretch: var(--display-largura); font-weight: 900; color: var(--accent); background: radial-gradient(80% 60% at 50% 40%, rgb(56 200 245 / .22), transparent), #061222; }
+.home .holo-inicial { width: 100%; height: 100%; display: grid; place-items: center; font-family: var(--font-display); font-size: 6rem; font-stretch: var(--display-largura); font-weight: 700; color: var(--accent); background: radial-gradient(80% 60% at 50% 40%, rgb(56 200 245 / .22), transparent), #061222; }
 @media (prefers-reduced-motion: reduce) { .home .holo-varre { animation: none; opacity: 0; } }
 @media (max-width: 800px) {
 .home .equipe-grade { grid-template-columns: 1fr; }
@@ -305,7 +305,7 @@
 .home .balao { position: relative; background: #0b3d2e; color: #e8fff4; border-radius: 18px 18px 4px 18px; padding: 18px 20px; min-height: 120px; margin: 4px 0 26px; }
 .home .balao pre { margin: 0; white-space: pre-wrap; word-break: break-word; font: inherit; font-size: 0.95rem; }
 .home .contato-direto { color: var(--muted); display: flex; flex-direction: column; gap: 8px; }
-.home .contato-numero { font-family: var(--font-display); font-size: clamp(1.4rem, 3vw, 2rem); color: var(--text); font-stretch: var(--display-largura); font-weight: 800; align-self: flex-start; }
+.home .contato-numero { font-family: var(--font-display); font-size: clamp(1.4rem, 3vw, 2rem); color: var(--text); font-stretch: var(--display-largura); font-weight: 700; align-self: flex-start; }
 .home .contato-numero:hover { color: var(--accent); }
 @media (max-width: 900px) {
 .home .contato-grade { grid-template-columns: 1fr; }
@@ -315,7 +315,7 @@
 }
 .home .rodape { padding: 40px var(--pad) 28px; border-top: 1px solid var(--line); overflow: hidden; background: linear-gradient(transparent, rgb(56 200 245 / 0.04)); }
 .home .rodape-gigante {
-  font-family: var(--font-display); font-stretch: var(--display-largura); font-weight: 900; letter-spacing: -0.05em; line-height: 0.8;
+  font-family: var(--font-display); font-stretch: var(--display-largura); font-weight: 700; letter-spacing: 0; line-height: 0.8;
   font-size: clamp(5rem, 24vw, 22rem); color: transparent; -webkit-text-stroke: 1px var(--line-2);
   text-align: center; margin: 20px 0 40px;
 }

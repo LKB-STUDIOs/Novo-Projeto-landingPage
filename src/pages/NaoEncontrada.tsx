@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import "@fontsource-variable/archivo/wdth.css";
+import "@fontsource-variable/saira/wdth.css";
 import "@fontsource-variable/jetbrains-mono";
 import "./home.css";
 

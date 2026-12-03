@@ -16,9 +16,11 @@
   --amber: #5aa9ff;
   --zap: #25d366;
 
-  /* Archivo expandida: alternativa livre (SIL OFL) com o mesmo desenho da Techead */
-  --font-display: "Archivo Variable", "Archivo", system-ui, sans-serif;
-  --font: "Archivo Variable", "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Saira expandida: alternativa livre (SIL OFL) com o desenho da Techead
+     (letras quadradas de cantos arredondados, largas e de x-height alta) */
+  --font-display: "Saira Variable", "Saira", system-ui, sans-serif;
+  --font: "Saira Variable", "Saira", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --texto-largura: 108%;
   --display-largura: 125%;
   --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
 
@@ -42,6 +44,7 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font);
+  font-stretch: var(--texto-largura);
   font-size: 16px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
