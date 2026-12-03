@@ -2,7 +2,6 @@ import { useGSAP } from "@gsap/react";
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import "@fontsource-variable/saira/wdth.css";
 import "@fontsource-variable/jetbrains-mono";
-import { Letreiro } from "../components/Letreiro";
 import { Nav } from "../components/Nav";
 import { Preloader } from "../components/Preloader";
 import { Progresso } from "../components/Progresso";
@@ -80,64 +79,39 @@ export default function Home() {
         // serviços: partículas escurecem para não brigar com os cartões
         gsap.to(cena, { dim: 0.25, scrollTrigger: { trigger: ".servicos", start: "top bottom", end: "top 30%", scrub: 1 } });
 
-        // processo: cena fixada, etapas viram como cartas e as partículas viram um gráfico 3D
-        const etapas = gsap.utils.toArray<HTMLElement>(".etapa");
-        const contador = document.querySelector(".pc-atual");
-        gsap.set(etapas, { autoAlpha: 0, rotateX: -70, z: -200, y: 60 });
-        gsap.set(etapas[0]!, { autoAlpha: 1, rotateX: 0, z: 0, y: 0 });
-        const proc = gsap.timeline({
-          scrollTrigger: {
-            trigger: ".processo",
-            start: "top top",
-            // ~350 px por etapa: cerca de 3 a 4 giros da rodinha do mouse para cada passo
-            end: () => "+=" + 350 * etapas.length,
-            pin: ".processo-pin",
-            scrub: 1,
-            invalidateOnRefresh: true,
-            onUpdate: (st) => {
-              const i = Math.min(etapas.length - 1, Math.floor(st.progress * etapas.length));
-              if (contador) contador.textContent = String(i + 1).padStart(2, "0");
-            },
-          },
+        // processo: as etapas descem com a página; cada uma entra em foco ao chegar
+        // na tela e a linha do tempo à esquerda vai enchendo
+        gsap.to(cena, {
+          morph: 2, camY: 0.3, camZ: 6.8, dim: 0.7, offsetX: 0.2, tilt: 0.15, spin: 3.4, ease: "none",
+          scrollTrigger: { trigger: ".processo", start: "top bottom", end: "bottom top", scrub: 1 },
         });
-        proc
-          .to(".processo-barra span", { scaleX: 1, ease: "none", duration: 3 }, 0)
-          .to(cena, { morph: 2, camY: 0.3, camZ: 6.8, dim: 0.7, offsetX: 0.2, tilt: 0.15, ease: "power1.out", duration: 0.8 }, 0)
-          .to(cena, { spin: 3.4, ease: "none", duration: 3 }, 0);
-        etapas.forEach((el, i) => {
-          if (i === 0) return;
-          proc
-            .to(etapas[i - 1]!, { autoAlpha: 0, rotateX: 70, z: -200, y: -60, duration: 0.4 }, i - 0.3)
-            .to(el, { autoAlpha: 1, rotateX: 0, z: 0, y: 0, duration: 0.4 }, i - 0.1);
+        gsap.fromTo(".processo-barra span", { scaleY: 0 }, {
+          scaleY: 1, ease: "none",
+          scrollTrigger: { trigger: ".processo-trilha", start: "top 75%", end: "bottom 55%", scrub: 0.6 },
+        });
+        gsap.utils.toArray<HTMLElement>(".etapa").forEach((el) => {
+          gsap.fromTo(el,
+            { opacity: 0.12, y: 90, rotateX: -28, filter: "blur(4px)" },
+            {
+              opacity: 1, y: 0, rotateX: 0, filter: "blur(0px)", ease: "power2.out",
+              scrollTrigger: { trigger: el, start: "top 92%", end: "top 55%", scrub: 0.8 },
+            });
         });
 
-        // nichos: carrossel horizontal curvo em 3D; partículas viram uma casa
-        const trilho = document.querySelector<HTMLElement>(".nichos-trilho")!;
-        const cartoes = gsap.utils.toArray<HTMLElement>(".nicho");
-        const distancia = () => trilho.scrollWidth - window.innerWidth;
-        const curvar = () => {
-          const vw = window.innerWidth;
-          cartoes.forEach((c) => {
-            const r = c.getBoundingClientRect();
-            const d = (r.left + r.width / 2 - vw / 2) / vw;
-            gsap.set(c, { rotateY: d * -38, z: -Math.abs(d) * 260, opacity: 1 - Math.min(0.6, Math.abs(d) * 0.5) });
-          });
-        };
-        gsap.timeline({
-          scrollTrigger: {
-            trigger: ".nichos",
-            start: "top top",
-            end: () => "+=" + distancia(),
-            pin: ".nichos-pin",
-            scrub: 1,
-            invalidateOnRefresh: true,
-          },
-          onUpdate: curvar,
-        })
-          .to(trilho, { x: () => -distancia(), ease: "none" }, 0)
-          .to(cena, { morph: 3, camY: 0.6, camZ: 7, dim: 0.35, offsetX: 0, tilt: 0.1, spin: 5.5, ease: "none" }, 0);
-        curvar();
-        ScrollTrigger.addEventListener("refresh", curvar);
+        // vitrine: cartões em grade que descem com a página e entram girando de leve;
+        // as partículas viram uma casa enquanto a seção passa
+        gsap.to(cena, {
+          morph: 3, camY: 0.6, camZ: 7, dim: 0.35, offsetX: 0, tilt: 0.1, spin: 5.5, ease: "none",
+          scrollTrigger: { trigger: ".nichos", start: "top bottom", end: "bottom top", scrub: 1 },
+        });
+        gsap.utils.toArray<HTMLElement>(".nicho").forEach((el, i) => {
+          gsap.fromTo(el,
+            { opacity: 0, y: 110, rotateX: 22, z: -120 },
+            {
+              opacity: 1, y: 0, rotateX: 0, z: 0, ease: "power2.out",
+              scrollTrigger: { trigger: el, start: `top ${96 - (i % 4) * 3}%`, end: "top 60%", scrub: 0.8 },
+            });
+        });
 
         // projetos: as três janelas entram girando, uma depois da outra
         gsap.from(".projetos .cartao-projeto", {
@@ -162,7 +136,6 @@ export default function Home() {
           scrollTrigger: { trigger: ".rodape", start: "top bottom", end: "bottom bottom", scrub: 1 },
         });
 
-        return () => ScrollTrigger.removeEventListener("refresh", curvar);
       });
 
       mm.add("(prefers-reduced-motion: reduce)", () => {
@@ -204,7 +177,6 @@ export default function Home() {
         <Numeros />
         <Seguranca />
         <Equipe />
-        <Letreiro reverso itens={["Vamos conversar", "Orçamento sem compromisso", "Resposta em até 24h"]} />
         <Contato />
       </main>
       <Rodape />

@@ -1,7 +1,6 @@
 import { motion } from "motion/react";
 import { Magnetico } from "../components/Magnetico";
-import { IconeWhats, Seta } from "../components/Icones";
-import { linkWhatsApp } from "../lib/contato";
+import { Seta } from "../components/Icones";
 import { rolarPara } from "../lib/scroll";
 
 const LINHAS = ["Sites e sistemas", "que levam sua", "empresa adiante."];
@@ -47,9 +46,6 @@ export function Hero({ pronto }: { pronto: boolean }) {
           animate={pronto ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.9, delay: 0.75 }}
         >
-          <Magnetico className="btn btn-primario" href={linkWhatsApp()} target="_blank" rel="noopener noreferrer">
-            <IconeWhats /> Quero meu projeto
-          </Magnetico>
           <Magnetico
             className="btn btn-fantasma"
             href="#projetos"

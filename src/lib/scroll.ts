@@ -33,4 +33,30 @@ export function pausarScroll(pausar: boolean) {
   else lenis.start();
 }
 
+/**
+ * Trava a página por baixo de um menu ou modal, sem mudar a posição dela:
+ * pausa a rolagem suave, esconde a barra de rolagem e bloqueia roda do mouse e
+ * arrasto com o dedo (o Safari do iPhone ignora só o overflow: hidden ao arrastar).
+ * Devolve a função que destrava.
+ */
+export function travarPagina(): () => void {
+  const html = document.documentElement.style;
+  const body = document.body.style;
+  const antes = [html.overflow, body.overflow, html.overscrollBehavior];
+  const bloquear = (e: Event) => e.preventDefault();
+  const opcoes: AddEventListenerOptions = { passive: false };
+  lenis?.stop();
+  html.overflow = "hidden";
+  body.overflow = "hidden";
+  html.overscrollBehavior = "none";
+  window.addEventListener("wheel", bloquear, opcoes);
+  window.addEventListener("touchmove", bloquear, opcoes);
+  return () => {
+    window.removeEventListener("wheel", bloquear);
+    window.removeEventListener("touchmove", bloquear);
+    [html.overflow, body.overflow, html.overscrollBehavior] = antes as [string, string, string];
+    lenis?.start();
+  };
+}
+
 export { gsap, ScrollTrigger };

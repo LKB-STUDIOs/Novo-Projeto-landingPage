@@ -103,7 +103,7 @@
 .home .nav-menu[aria-expanded="true"] i:first-of-type { transform: translateY(3.25px) rotate(45deg); }
 .home .nav-menu[aria-expanded="true"] i:last-of-type { transform: translateY(-3.25px) rotate(-45deg); }
 .home .menu-movel {
-  position: fixed; inset: 0; background: var(--bg-2); display: flex; flex-direction: column; justify-content: center;
+  position: fixed; inset: 0; z-index: 99; overscroll-behavior: contain; background: var(--bg-2); display: flex; flex-direction: column; justify-content: center;
   gap: 18px; padding: 0 var(--pad);
 }
 .home .menu-movel a:not(.btn) { font-family: var(--font-display); font-size: clamp(2rem, 9vw, 3rem); font-stretch: var(--display-largura); font-weight: 700; letter-spacing: 0; }
@@ -167,28 +167,47 @@
 .home .servicos-grade { grid-template-columns: 1fr; }
 .home .servico { padding: 18px 18px 20px; }
 }
-.home .processo-pin { height: 100svh; position: relative; display: flex; align-items: center; padding: 0 var(--pad); }
-.home .processo-eyebrow { position: absolute; top: 110px; left: var(--pad); }
-.home .processo-contador { position: absolute; top: 150px; left: var(--pad); font-family: var(--font-display); color: var(--muted); }
-.home .pc-atual { color: var(--accent); font-size: 3rem; font-weight: 700; margin-right: 8px; }
-.home .processo-etapas { list-style: none; margin: 0; padding: 0; position: relative; width: 100%; max-width: 760px; height: 340px; perspective: 1000px; }
-.home .etapa { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; transform-origin: 50% 50% -120px; backface-visibility: hidden; }
+/* processo: linha do tempo vertical que desce junto com a página */
+.home .processo-pin { position: relative; padding: 140px var(--pad) 120px; }
+.home .processo-eyebrow { margin-bottom: clamp(40px, 7vh, 70px) !important; }
+.home .processo-trilha { --recuo: clamp(30px, 5vw, 70px); position: relative; max-width: 900px; padding-left: var(--recuo); }
+.home .processo-etapas { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(70px, 14vh, 140px); perspective: 1000px; }
+.home .etapa { position: relative; transform-origin: 0 50%; }
+.home .etapa::before {
+  content: ""; position: absolute; left: calc(-1 * var(--recuo) - 6px); top: 0.15em; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--bg); border: 2px solid var(--accent); box-shadow: 0 0 14px rgb(56 200 245 / 0.6);
+}
 .home .etapa h2 { margin-bottom: 1rem !important; }
 .home .etapa > p:last-child { color: var(--muted); font-size: clamp(1rem, 1.7vw, 1.25rem); max-width: 500px; }
-.home .processo-barra { position: absolute; left: var(--pad); right: var(--pad); bottom: 60px; height: 2px; background: var(--line); }
-.home .processo-barra span { display: block; height: 100%; background: var(--accent); transform-origin: 0 50%; transform: scaleX(0); }
-.home .nichos-pin { height: 100svh; display: flex; flex-direction: column; justify-content: center; overflow: hidden; perspective: 1400px; }
+.home .processo-barra { position: absolute; left: 0; top: 0.4em; bottom: 0; width: 2px; background: var(--line); }
+.home .processo-barra span { display: block; width: 100%; height: 100%; background: linear-gradient(var(--accent), var(--mint)); transform-origin: 50% 0; }
+/* vitrine: grade que desce junto com a página */
+.home .nichos-pin { padding: 140px 0 100px; perspective: 1400px; }
 .home .nichos .cabeca { margin-bottom: 44px; }
 .home .nichos .cabeca h2 { font-size: clamp(2rem, 4.6vw, 3.8rem); }
-.home .nichos-trilho { display: flex; gap: 22px; padding: 0 var(--pad); width: max-content; transform-style: preserve-3d; }
+.home .nichos-trilho { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; padding: 0 var(--pad); transform-style: preserve-3d; }
+@media (max-width: 1100px) { .home .nichos-trilho { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .home .nichos-trilho { grid-template-columns: 1fr; } }
 .home .nicho {
-  position: relative; width: min(78vw, 390px); min-height: 350px; flex-shrink: 0; padding: 32px; border-radius: var(--radius);
+  position: relative; min-height: 380px; padding: 32px; overflow: hidden; isolation: isolate; border-radius: var(--radius);
   background: linear-gradient(160deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.015));
   border: 1px solid var(--line); backdrop-filter: blur(8px); display: flex; flex-direction: column;
   transform-style: preserve-3d; will-change: transform; transition: border-color 0.3s;
 }
 .home .nicho::before { content: ""; position: absolute; top: 0; left: 32px; right: 32px; height: 2px; background: var(--c); border-radius: 2px; }
 .home .nicho.ativo:hover { border-color: var(--c); }
+/* foto do produto ao fundo, escurecida embaixo para o texto continuar legível */
+.home .nicho-foto {
+  position: absolute; left: 0; right: 0; top: 0; width: 100%; height: 62%; object-fit: cover; object-position: top center; z-index: 0;
+  opacity: 0.85; transform-origin: 50% 0; transition: transform 0.8s var(--ease-out), opacity 0.5s;
+  -webkit-mask-image: linear-gradient(180deg, #000 35%, transparent 100%); mask-image: linear-gradient(180deg, #000 35%, transparent 100%);
+}
+.home .nicho.com-foto::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgb(5 10 18 / 0.45), rgb(5 10 18 / 0) 30%); pointer-events: none; }
+.home .nicho.com-foto:hover .nicho-foto { transform: scale(1.06); opacity: 1; }
+.home .nicho.com-foto .nicho-num { text-shadow: 0 2px 18px rgb(5 10 18 / 0.9); }
+.home .nicho.com-foto h3 { padding-top: 190px; }
+.home .nicho > :not(.nicho-foto):not(.nicho-tag) { position: relative; z-index: 2; }
+.home .nicho::before, .home .nicho-tag { z-index: 2; }
 .home .nicho-num { font-family: var(--font-display); color: var(--c); font-size: 2.6rem; font-stretch: var(--display-largura); font-weight: 700; line-height: 1; transform: translateZ(40px); }
 .home .nicho-tag { position: absolute; top: 32px; right: 32px; font-size: 0.72rem; font-weight: 700; padding: 5px 11px; border-radius: 99px; background: var(--c); color: #0b0b0b; }
 .home .nicho-tag.breve { background: transparent; border: 1px solid var(--line-2); color: var(--muted); }
@@ -280,7 +299,7 @@
 .home .membro-chips li { font-size: 0.72rem; padding: 5px 11px; }
 
 /* foto em formato de projeção holográfica */
-.home .holo { position: relative; aspect-ratio: 4 / 5; border-radius: 18px; overflow: hidden; background: #061222; transform: translateZ(20px); isolation: isolate; }
+.home .holo { position: relative; width: 50%; margin: 0 auto; aspect-ratio: 4 / 5; border-radius: 18px; overflow: hidden; background: #061222; transform: translateZ(20px); isolation: isolate; }
 .home .holo img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; display: block; filter: grayscale(1) contrast(1.1) brightness(.9); transition: filter .6s; }
 .home .holo::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgb(56 200 245 / .35), rgb(143 230 255 / .18) 60%, rgb(5 10 18 / .55)); mix-blend-mode: color; pointer-events: none; transition: opacity .6s; }
 .home .holo::after { content: ""; position: absolute; inset: 0; z-index: 2; background: radial-gradient(120% 80% at 50% 0%, transparent 40%, rgb(5 10 18 / .65)); pointer-events: none; }
@@ -353,13 +372,6 @@
 .home .whats-pulso { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--zap); animation: hm-pulso 2.2s var(--ease-out) infinite; }
 @keyframes hm-pulso { from { transform: scale(1); opacity: 0.8; } to { transform: scale(1.7); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
-.home .nichos-pin { height: auto; padding: 120px 0; }
-.home .nichos-trilho { flex-wrap: wrap; width: auto; }
-.home .processo-pin { height: auto; padding: 120px var(--pad); display: block; }
-.home .processo-eyebrow, .home .processo-contador { position: static; }
-.home .processo-etapas { height: auto; display: grid; gap: 40px; }
-.home .etapa { position: static; }
-.home .processo-barra { display: none; }
 .home .letreiro-trilho { animation: none; }
 }
 .home .nao-encontrada { min-height: 100svh; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 28px; padding: 0 var(--pad); }

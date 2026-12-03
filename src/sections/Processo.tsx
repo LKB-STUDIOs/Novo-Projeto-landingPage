@@ -9,10 +9,8 @@ export function Processo() {
     <section className="processo" aria-label="Como trabalhamos">
       <div className="processo-pin">
         <p className="eyebrow processo-eyebrow">Como trabalhamos</p>
-        <div className="processo-contador" aria-hidden="true">
-          <span className="pc-atual">01</span>
-          <span className="pc-total">/ 03</span>
-        </div>
+        <div className="processo-trilha">
+        <div className="processo-barra" aria-hidden="true"><span /></div>
         <ol className="processo-etapas">
           {ETAPAS.map(([t, d], i) => (
             <li className="etapa" key={t}>
@@ -22,7 +20,7 @@ export function Processo() {
             </li>
           ))}
         </ol>
-        <div className="processo-barra" aria-hidden="true"><span /></div>
+        </div>
       </div>
     </section>
   );
