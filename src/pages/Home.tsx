@@ -96,6 +96,15 @@ export default function Home() {
               opacity: 1, y: 0, rotateX: 0, filter: "blur(0px)", ease: "power2.out",
               scrollTrigger: { trigger: el, start: "top 92%", end: "top 55%", scrub: 0.8 },
             });
+          // ilustração: os elementos entram um a um enquanto a etapa sobe na tela
+          const visual = el.querySelector(".etapa-visual");
+          if (!visual) return;
+          const tl = gsap.timeline({ scrollTrigger: { trigger: visual, start: "top 85%", end: "center 45%", scrub: 0.8 } });
+          tl.from(visual.querySelectorAll(".rv:not(.selo)"), { opacity: 0, y: 18, scale: 0.94, stagger: 0.25, ease: "power2.out" }, 0);
+          const cor = visual.querySelector(".tela-cor");
+          if (cor) tl.fromTo(cor, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", ease: "none", duration: 1.2 }, 0.1);
+          const selo = visual.querySelector(".selo");
+          if (selo) tl.from(selo, { opacity: 0, scale: 0.6, ease: "back.out(2)", duration: 0.4 }, ">");
         });
 
         // vitrine: cartões em grade que descem com a página e entram girando de leve;
