@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { cena } from "../lib/cena";
 import { gerarFormas } from "./formas";
 
-const PALETA = [0xc6ff4a, 0x7c5cff, 0x7cf2c4, 0xffb86b, 0xc6ff4a].map((c) => new THREE.Color(c));
+const PALETA = [0x38c8f5, 0x2f7be6, 0x8fe6ff, 0x1d5fa8, 0x38c8f5].map((c) => new THREE.Color(c));
 
 const vertex = /* glsl */ `
   attribute vec3 p1; attribute vec3 p2; attribute vec3 p3; attribute vec3 p4;
@@ -123,14 +123,14 @@ function Estrelas({ n }: { n: number }) {
 }
 
 const FLUTUANTES: [THREE.BufferGeometry, number, [number, number, number]][] = [
-  [new THREE.IcosahedronGeometry(0.6, 0), 0x7c5cff, [-4.2, 2.2, -4]],
-  [new THREE.OctahedronGeometry(0.45, 0), 0xc6ff4a, [4.5, -2.4, -3]],
-  [new THREE.TorusGeometry(0.5, 0.14, 8, 24), 0x7cf2c4, [-3.6, -3.2, -7]],
-  [new THREE.TetrahedronGeometry(0.5, 0), 0xffb86b, [3.4, 3.4, -9]],
+  [new THREE.IcosahedronGeometry(0.6, 0), 0x2f7be6, [-4.2, 2.2, -4]],
+  [new THREE.OctahedronGeometry(0.45, 0), 0x38c8f5, [4.5, -2.4, -3]],
+  [new THREE.TorusGeometry(0.5, 0.14, 8, 24), 0x8fe6ff, [-3.6, -3.2, -7]],
+  [new THREE.TetrahedronGeometry(0.5, 0), 0x5aa9ff, [3.4, 3.4, -9]],
   [new THREE.DodecahedronGeometry(0.55, 0), 0x8fb4ff, [-5.5, 0.4, -12]],
-  [new THREE.IcosahedronGeometry(0.9, 1), 0x7c5cff, [6, 1, -16]],
+  [new THREE.IcosahedronGeometry(0.9, 1), 0x2f7be6, [6, 1, -16]],
   [new THREE.BoxGeometry(0.7, 0.7, 0.7), 0xff8fab, [-2.5, 4.2, -18]],
-  [new THREE.TorusKnotGeometry(0.45, 0.12, 64, 8), 0xc6ff4a, [2.2, -4.5, -22]],
+  [new THREE.TorusKnotGeometry(0.45, 0.12, 64, 8), 0x38c8f5, [2.2, -4.5, -22]],
 ];
 
 function Flutuante({ geo, cor, pos, i }: { geo: THREE.BufferGeometry; cor: number; pos: [number, number, number]; i: number }) {
@@ -162,7 +162,7 @@ function Grade() {
     m.opacity = Math.max(0, 1 - Math.abs(cena.morph - 1)) * 0.35 * cena.dim;
     g.position.z = (s.clock.elapsedTime * 0.6) % (40 / 60);
   });
-  return <gridHelper ref={ref} args={[40, 60, 0x7c5cff, 0x2a2350]} position={[0, -2.6, 0]} />;
+  return <gridHelper ref={ref} args={[40, 60, 0x2f7be6, 0x12305a]} position={[0, -2.6, 0]} />;
 }
 
 function Camera() {
@@ -188,7 +188,7 @@ export default function Cena3D() {
       eventPrefix="client"
       aria-hidden="true"
     >
-      <fogExp2 attach="fog" args={[0x07080c, 0.045]} />
+      <fogExp2 attach="fog" args={[0x050a12, 0.045]} />
       <Camera />
       <Particulas n={pequeno ? 2600 : 6000} pequeno={pequeno} />
       <Estrelas n={pequeno ? 700 : 1600} />

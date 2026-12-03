@@ -1,6 +1,6 @@
 import { Link } from "react-router";
-import "@fontsource-variable/unbounded";
-import "@fontsource-variable/inter-tight";
+import "@fontsource-variable/space-grotesk";
+import "@fontsource-variable/jetbrains-mono";
 import "./home.css";
 
 export default function NaoEncontrada() {

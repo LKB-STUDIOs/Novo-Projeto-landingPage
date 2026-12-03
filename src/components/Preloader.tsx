@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { pausarScroll } from "../lib/scroll";
+import { Cubo } from "./Logo";
 
 /** Abertura curta (≈1,6 s): contador + marca. Pulada para quem prefere menos movimento. */
 export function Preloader({ aoTerminar }: { aoTerminar: () => void }) {
@@ -48,7 +49,8 @@ export function Preloader({ aoTerminar }: { aoTerminar: () => void }) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
           >
-            LBK<em>studio</em>
+            <Cubo tamanho={64} />
+            <span>LBK<em>system</em></span>
           </motion.div>
           <div className="preloader-num">{String(n).padStart(3, "0")}</div>
           <div className="preloader-barra">
