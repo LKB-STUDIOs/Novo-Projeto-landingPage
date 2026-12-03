@@ -13,7 +13,7 @@ const LINKS = [
   ["#contato", "Contato"],
 ] as const;
 
-export function Nav() {
+export function Nav({ pronto = true }: { pronto?: boolean }) {
   const { scrollY } = useScroll();
   const [escondida, setEscondida] = useState(false);
   const [solida, setSolida] = useState(false);
@@ -37,7 +37,7 @@ export function Nav() {
       transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
     >
       <a href="#topo" onClick={(e) => { e.preventDefault(); ir("#topo"); }} aria-label="LBK System, voltar ao início">
-        <Logo />
+        <Logo desenhar={pronto} />
       </a>
       <nav className="nav-links" aria-label="Principal">
         {LINKS.map(([href, label]) => (

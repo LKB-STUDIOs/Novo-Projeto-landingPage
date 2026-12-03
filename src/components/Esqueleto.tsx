@@ -1,3 +1,5 @@
+import { LogoSilhueta } from "./Logo";
+
 /**
  * Esqueleto da página (menu + hero) mostrado enquanto o conteúdo carrega.
  * A mesma marcação está copiada em index.html, para aparecer antes mesmo do JavaScript.
@@ -6,8 +8,7 @@ export function Esqueleto({ className = "" }: { className?: string }) {
   return (
     <div className={`esqueleto ${className}`} aria-hidden="true">
       <div className="esq-nav">
-        <span className="esq esq-logo" />
-        <span className="esq esq-marca" />
+        <LogoSilhueta className="esq-logo-svg" />
         <span className="esq-links">
           <span className="esq" />
           <span className="esq" />
