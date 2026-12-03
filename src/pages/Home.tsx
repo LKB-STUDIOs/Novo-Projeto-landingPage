@@ -89,7 +89,8 @@ export default function Home() {
           scrollTrigger: {
             trigger: ".processo",
             start: "top top",
-            end: () => "+=" + window.innerHeight * 3,
+            // ~350 px por etapa: cerca de 3 a 4 giros da rodinha do mouse para cada passo
+            end: () => "+=" + 350 * etapas.length,
             pin: ".processo-pin",
             scrub: 1,
             invalidateOnRefresh: true,
