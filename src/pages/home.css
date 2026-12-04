@@ -13,10 +13,8 @@
     radial-gradient(ellipse at 50% -20%, rgb(47 123 230 / 0.16), transparent 60%),
     radial-gradient(ellipse at 100% 120%, rgb(56 200 245 / 0.07), transparent 55%);
 }
-.home .destaque {
-  background: linear-gradient(100deg, var(--accent) 10%, #c9f2ff 45%, var(--mint) 90%);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-}
+/* palavras em destaque: o mesmo azul do "SYSTEM" da logo, sem degradê */
+.home .destaque { color: #4eccff; }
 .home .eyebrow {
   display: inline-flex; align-items: center; gap: 10px;
   font-family: var(--font-mono); font-size: 0.72rem; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase;
