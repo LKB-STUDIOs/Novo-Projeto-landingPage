@@ -9,12 +9,12 @@ const ETAPAS = [
  * Os elementos com a classe "rv" entram em sequência conforme a página rola (Home.tsx).
  */
 
-/** 01 · Descoberta: quadro com o fluxo do processo do cliente e as anotações da reunião. */
+/** 01 · Descoberta: mapa das telas do sistema e as anotações da reunião com o cliente. */
 function Mapeamento() {
-  const passos = ["Pedido", "Produção", "Estoque", "Entrega"];
+  const passos = ["Login", "Cadastros", "Painel", "Relatórios"];
   return (
     <div className="ilus quadro" aria-hidden="true">
-      <div className="ilus-topo"><span>Mapa do processo</span><i>reunião 01</i></div>
+      <div className="ilus-topo"><span>Mapa do sistema</span><i>reunião 01</i></div>
       <div className="fluxo">
         {passos.map((p, i) => (
           <div className="fluxo-item rv" key={p}>
@@ -24,14 +24,14 @@ function Mapeamento() {
         ))}
       </div>
       <div className="postits">
-        <div className="postit dor rv"><small>Dor</small>Retrabalho na produção</div>
-        <div className="postit obj rv"><small>Objetivo</small>Pedidos em tempo real</div>
-        <div className="postit ideia rv"><small>Ideia</small>Painel com indicadores</div>
+        <div className="postit dor rv"><small>Dor</small>Planilhas soltas e retrabalho</div>
+        <div className="postit obj rv"><small>Objetivo</small>Sistema web integrado</div>
+        <div className="postit ideia rv"><small>Ideia</small>Dashboard com indicadores</div>
       </div>
       <ul className="checklist">
-        <li className="rv">Clientes e concorrentes</li>
-        <li className="rv">Gargalos do processo</li>
-        <li className="rv">Escopo e proposta</li>
+        <li className="rv">Usuários e permissões</li>
+        <li className="rv">Integrações (ERP, WhatsApp, API)</li>
+        <li className="rv">Escopo, prazo e proposta</li>
       </ul>
     </div>
   );

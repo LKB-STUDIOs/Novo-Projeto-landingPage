@@ -99,7 +99,7 @@ export default function Home() {
           // ilustração: os elementos entram um a um enquanto a etapa sobe na tela
           const visual = el.querySelector(".etapa-visual");
           if (!visual) return;
-          const tl = gsap.timeline({ scrollTrigger: { trigger: visual, start: "top 85%", end: "center 45%", scrub: 0.8 } });
+          const tl = gsap.timeline({ scrollTrigger: { trigger: visual, start: "top 85%", end: "bottom 85%", scrub: 0.8 } });
           tl.from(visual.querySelectorAll(".rv:not(.selo)"), { opacity: 0, y: 18, scale: 0.94, stagger: 0.25, ease: "power2.out" }, 0);
           const cor = visual.querySelector(".tela-cor");
           if (cor) tl.fromTo(cor, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", ease: "none", duration: 1.2 }, 0.1);
