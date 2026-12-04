@@ -9,12 +9,12 @@ const ETAPAS = [
  * Os elementos com a classe "rv" entram em sequência conforme a página rola (Home.tsx).
  */
 
-/** 01 · Descoberta: mapa das telas do sistema e as anotações da reunião com o cliente. */
+/** 01 · Descoberta: a jornada do projeto, das dores do cliente até a entrega, e as anotações da reunião. */
 function Mapeamento() {
-  const passos = ["Login", "Cadastros", "Painel", "Relatórios"];
+  const passos = ["Dores", "Requisitos", "Software", "Entrega"];
   return (
     <div className="ilus quadro" aria-hidden="true">
-      <div className="ilus-topo"><span>Mapa do sistema</span><i>reunião 01</i></div>
+      <div className="ilus-topo"><span>Jornada do projeto</span><i>reunião 01</i></div>
       <div className="fluxo">
         {passos.map((p, i) => (
           <div className="fluxo-item rv" key={p}>
@@ -29,9 +29,9 @@ function Mapeamento() {
         <div className="postit ideia rv"><small>Ideia</small>Dashboard com indicadores</div>
       </div>
       <ul className="checklist">
-        <li className="rv">Usuários e permissões</li>
-        <li className="rv">Integrações (ERP, WhatsApp, API)</li>
-        <li className="rv">Escopo, prazo e proposta</li>
+        <li className="rv">Dores e objetivos mapeados</li>
+        <li className="rv">Requisitos e integrações</li>
+        <li className="rv">Escopo, prazo e entrega definidos</li>
       </ul>
     </div>
   );

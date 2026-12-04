@@ -206,7 +206,8 @@
 .home .postit.obj { background: rgb(56 200 245 / 0.14); border-left: 3px solid var(--accent); }
 .home .postit.ideia { background: rgb(143 230 255 / 0.1); border-left: 3px solid var(--mint); }
 .home .checklist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 0.76rem; color: var(--muted); }
-.home .checklist li::before { content: "✓"; display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: 10px; border-radius: 5px; background: rgb(56 200 245 / 0.16); color: var(--accent); font-size: 0.7rem; }
+.home .checklist li { display: flex; align-items: flex-start; }
+.home .checklist li::before { flex: none; content: "✓"; display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: 10px; border-radius: 5px; background: rgb(56 200 245 / 0.16); color: var(--accent); font-size: 0.7rem; }
 /* 02 protótipo */
 .home .tela { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 0 0 16px 16px; }
 .home .tela-wire, .home .tela-cor { position: absolute; inset: 0; padding: 18px 22px; display: flex; flex-direction: column; gap: 10px; }
