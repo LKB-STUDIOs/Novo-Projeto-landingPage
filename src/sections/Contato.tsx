@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import { useId, useState, type FormEvent } from "react";
 import { Magnetico } from "../components/Magnetico";
 import { IconeWhats } from "../components/Icones";
@@ -62,11 +62,10 @@ export function Contato() {
         <aside className="contato-previa" aria-live="polite">
           <p className="eyebrow">Prévia da mensagem</p>
           <div className="balao">
-            <AnimatePresence mode="popLayout">
-              <motion.pre key={mensagem} initial={{ opacity: 0.4 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                {mensagem}
-              </motion.pre>
-            </AnimatePresence>
+            {/* troca o texto no lugar (sem empilhar a versão antiga), só com um leve brilho */}
+            <motion.pre key={mensagem} initial={{ opacity: 0.4 }} animate={{ opacity: 1 }}>
+              {mensagem}
+            </motion.pre>
           </div>
           <p className="contato-direto">
             Prefere ligar ou chamar direto?
