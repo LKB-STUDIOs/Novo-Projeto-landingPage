@@ -157,9 +157,9 @@
 .home .hv-barra i { width: 7px; height: 7px; border-radius: 50%; background: #ff5f57; }
 .home .hv-barra i:nth-child(2) { background: #febc2e; } .home .hv-barra i:nth-child(3) { background: #28c840; }
 .home .hv-barra span { margin-left: 8px; }
-.home .hv-celular { position: absolute; left: -4%; bottom: -2%; width: 23%; aspect-ratio: 9 / 19; padding: 3.5% 3%; border-radius: 26px; background: #05080d; border: 2px solid rgb(127 223 255 / 0.3); box-shadow: 0 40px 70px -20px rgb(0 0 0 / 0.9), 0 0 40px -10px rgb(56 200 245 / 0.5); transform: translateZ(80px); }
+.home .hv-celular { position: absolute; left: -4%; bottom: -2%; width: 23%; aspect-ratio: 9 / 19; padding: 8px 6px; border-radius: 24px; background: #05080d; border: 2px solid rgb(127 223 255 / 0.3); box-shadow: 0 40px 70px -20px rgb(0 0 0 / 0.9), 0 0 40px -10px rgb(56 200 245 / 0.5); transform: translateZ(80px); }
 .home .hv-cel-tela { height: 100%; border-radius: 18px; overflow: hidden; }
-.home .hv-cel-tela img { object-position: 22% 50%; }
+.home .hv-cel-tela img { object-fit: cover; object-position: 50% 0; } /* versão de celular do site: largura inteira, sem cortar as laterais */
 .home .hv-selo { position: absolute; right: 4%; bottom: 6%; display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 99px; background: rgb(7 17 31 / 0.85); border: 1px solid var(--line-2); backdrop-filter: blur(8px); font-family: var(--font-mono); font-size: 0.72rem; color: var(--text); transform: translateZ(120px); box-shadow: 0 16px 40px -14px rgb(0 0 0 / 0.8); }
 .home .hero-rodape {
   position: absolute; left: var(--pad); right: var(--pad); bottom: 30px;

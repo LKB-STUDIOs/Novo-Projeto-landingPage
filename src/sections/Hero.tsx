@@ -77,7 +77,7 @@ export function Hero({ pronto }: { pronto: boolean }) {
             <div className="hv-base" />
           </div>
           <div className="hv-celular">
-            <div className="hv-cel-tela"><img src={TELA("brisa")} alt="" loading="eager" decoding="async" /></div>
+            <div className="hv-cel-tela"><img src={`${import.meta.env.BASE_URL}telas-projetos/brisa/celular.webp`} alt="" loading="eager" decoding="async" /></div>
           </div>
           <div className="hv-selo"><span className="ponto-vivo" /> Projetos no ar</div>
         </div>
