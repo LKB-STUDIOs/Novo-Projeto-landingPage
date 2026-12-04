@@ -44,11 +44,11 @@ export function Contato() {
               <input value={nome} onChange={(e) => setNome(e.target.value)} maxLength={80} autoComplete="name" placeholder="Como podemos te chamar?" />
             </label>
             <label>
-              Empresa <small>(opcional)</small>
+              <span>Empresa <small>(opcional)</small></span>
               <input value={empresa} onChange={(e) => setEmpresa(e.target.value)} maxLength={100} autoComplete="organization" placeholder="Nome do negócio" />
             </label>
             <label className="inteiro">
-              Conte um pouco <small>(opcional)</small>
+              <span>Conte um pouco <small>(opcional)</small></span>
               <textarea value={detalhes} onChange={(e) => setDetalhes(e.target.value)} maxLength={400} rows={3} placeholder="Ex.: quero um site para minha clínica com agendamento" />
             </label>
           </div>

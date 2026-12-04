@@ -2,6 +2,7 @@ import { useGSAP } from "@gsap/react";
 import { useEffect, useRef, useState } from "react";
 import "@fontsource-variable/saira/wdth.css";
 import "@fontsource-variable/jetbrains-mono";
+import { FundoCircuito } from "../components/FundoCircuito";
 import { Nav } from "../components/Nav";
 import { Preloader } from "../components/Preloader";
 import { Progresso } from "../components/Progresso";
@@ -110,6 +111,7 @@ export default function Home() {
       <Progresso />
       <Nav pronto={pronto} />
       <main id="conteudo">
+        <FundoCircuito />
         <Hero pronto={pronto} />
         <Manifesto />
         <Servicos />
