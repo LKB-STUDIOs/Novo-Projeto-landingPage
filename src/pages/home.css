@@ -75,7 +75,7 @@
 /* esqueleto: silhueta pulsando até a página carregar */
 .home .logo-fantasma { fill: #12233a; animation: esq-pulsar 1.3s ease-in-out infinite; transition: opacity 0.6s; }
 .home .logo:not(.logo-esperando) .logo-fantasma { animation: none; opacity: 0.45; }
-.home .logo-pronta .logo-fantasma { opacity: 0; }
+.home .logo.logo-pronta .logo-fantasma { opacity: 0; }
 /* traço a traço: cada contorno se desenha com o próprio atraso */
 .home .logo-tracos { transition: opacity 0.6s; }
 .home .logo-tracos path {
