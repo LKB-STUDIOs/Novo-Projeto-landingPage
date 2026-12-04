@@ -172,11 +172,12 @@
 .home .hv-selo { position: absolute; right: 4%; bottom: 6%; display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 99px; background: rgb(7 17 31 / 0.85); border: 1px solid var(--line-2); backdrop-filter: blur(8px); font-family: var(--font-mono); font-size: 0.72rem; color: var(--text); transform: translateZ(120px); box-shadow: 0 16px 40px -14px rgb(0 0 0 / 0.8); }
 .home .hero-rodape {
   position: absolute; left: var(--pad); right: var(--pad); bottom: 30px;
-  display: flex; align-items: center; gap: 18px; color: var(--muted); font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase;
+  display: flex; align-items: center; justify-content: space-between; gap: 18px; color: var(--muted); font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase;
 }
-.home .rolar-linha { flex: 1; margin-inline: 5vw 9.5vw; height: 1px; background: var(--line-2); position: relative; overflow: hidden; }
+/* a linha fica no meio da tela, longe das faixas laterais onde passam os circuitos do fundo */
+.home .rolar-linha { position: absolute; left: calc(30vw - var(--pad)); right: calc(30vw - var(--pad)); top: 50%; height: 1px; background: var(--line-2); overflow: hidden; }
 .home .rolar-linha::after { content: ""; position: absolute; inset: 0; width: 30%; background: var(--accent); animation: hm-varrer 2.4s var(--ease-out) infinite; }
-@media (max-width: 720px) { .home .rolar-linha { margin-inline: 0; } }
+@media (max-width: 720px) { .home .rolar-linha { position: relative; left: auto; right: auto; top: auto; flex: 1; } }
 @keyframes hm-varrer { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
 .home .letreiro { overflow: hidden; border-block: 1px solid var(--line); background: rgb(5 10 18 / 0.55); backdrop-filter: blur(6px); padding: 22px 0; transform: rotate(-1.5deg) scale(1.03); }
 .home .letreiro.reverso { transform: rotate(1.5deg) scale(1.03); }
