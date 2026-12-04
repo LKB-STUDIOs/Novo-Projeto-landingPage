@@ -3,8 +3,6 @@ import { CartaoProjeto } from "../components/CartaoProjeto";
 import { Seta } from "../components/Icones";
 import { PROJETOS } from "../lib/projetos";
 
-const NICHOS = ["Indústria", "Imobiliário e temporada", "Assistência técnica", "Saúde e clínicas", "Restaurantes", "Varejo e e-commerce", "Serviços"];
-
 export function Projetos() {
   return (
     <section className="projetos" id="projetos">
@@ -19,10 +17,6 @@ export function Projetos() {
           Mais projetos <Seta />
         </Link>
       </div>
-      <ul className="nichos-atendidos" aria-label="Nichos que atendemos">
-        <li aria-hidden="true">Atendemos</li>
-        {NICHOS.map((n) => <li key={n}>{n}</li>)}
-      </ul>
       <div className="grade-projetos">
         {PROJETOS.slice(0, 3).map((p) => <CartaoProjeto key={p.id} p={p} />)}
       </div>
