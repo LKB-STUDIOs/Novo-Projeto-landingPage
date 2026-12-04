@@ -88,16 +88,9 @@ export function Hero({ pronto }: { pronto: boolean }) {
         animate={pronto ? { opacity: 1 } : {}}
         transition={{ delay: 1.1, duration: 1 }}
       >
-        {/* indicador de rolagem: mouse com a rodinha descendo e uma seta logo abaixo */}
-        <a
-          className="rolar-indicador"
-          href="#conteudo"
-          onClick={(e) => { e.preventDefault(); rolarPara(".manifesto"); }}
-        >
-          <span className="rolar-mouse" aria-hidden="true"><i /></span>
-          <span>Role para explorar</span>
-          <svg className="rolar-seta" viewBox="0 0 16 10" aria-hidden="true"><path d="M1 1l7 7 7-7" /></svg>
-        </a>
+        <span>Role para explorar</span>
+        <i className="rolar-linha" aria-hidden="true" />
+        <span>2026 ©</span>
       </motion.div>
     </section>
   );
