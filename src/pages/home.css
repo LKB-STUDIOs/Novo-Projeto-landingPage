@@ -94,12 +94,15 @@
 .home .nav-links a span::after { content: attr(data-texto); position: absolute; left: 0; top: 100%; color: var(--text); }
 .home .nav-links a:hover span { transform: translateY(-100%); }
 .home .nav-cta {
-  display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 99px;
+  --cta: 1;
+  display: inline-flex; align-items: center; gap: calc(8px * var(--cta)); padding: 12px calc(12px + 6px * var(--cta)); border-radius: 99px;
+  position: relative; z-index: 3; line-height: 18px;
   background: var(--impacto); color: var(--impacto-ink); font-weight: 700; font-size: 0.88rem; transition: transform 0.3s var(--ease-out), background 0.3s;
   box-shadow: 0 8px 24px -10px var(--impacto-brilho);
 }
 .home .nav-cta:hover { background: #ff9440; }
-.home .nav-cta:hover { transform: translateY(-2px); }
+/* o texto encolhe até sumir ao rolar a página, sobrando só o ícone */
+.home .nav-cta span { display: inline-block; overflow: hidden; white-space: nowrap; max-width: calc(7em * var(--cta)); opacity: var(--cta); }
 .home .nav-menu { display: none; background: none; border: 1px solid var(--line-2); width: 44px; height: 44px; border-radius: 50%; flex-direction: column; align-items: center; justify-content: center; gap: 5px; position: relative; z-index: 2; }
 .home .nav-menu i { display: block; width: 16px; height: 1.5px; background: var(--text); transition: transform 0.4s var(--ease-out); }
 .home .nav-menu[aria-expanded="true"] i:first-of-type { transform: translateY(3.25px) rotate(45deg); }
@@ -115,7 +118,7 @@
 .home .nav-links { display: none; }
 .home .nav-cta { margin-left: auto; }
 .home .nav-cta span { display: none; }
-.home .nav-cta { padding: 12px; }
+.home .nav-cta { padding: 12px; gap: 0; }
 .home .nav-menu { display: flex; }
 }
 .home .progresso { position: fixed; top: 0; left: 0; right: 0; height: 2px; background: var(--accent); transform-origin: 0 50%; z-index: 101; }
@@ -428,13 +431,6 @@
 .home .rodape-linha { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; color: var(--muted); font-size: 0.86rem; }
 .home .rodape-linha nav { display: flex; gap: 22px; flex-wrap: wrap; }
 .home .rodape-linha a:hover { color: var(--text); }
-.home .whats-flutuante {
-  position: fixed; right: max(18px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); z-index: 90;
-  width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center;
-  background: var(--zap); color: #fff; box-shadow: 0 18px 40px -10px rgb(37 211 102 / 0.6);
-}
-.home .whats-pulso { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--zap); animation: hm-pulso 2.2s var(--ease-out) infinite; }
-@keyframes hm-pulso { from { transform: scale(1); opacity: 0.8; } to { transform: scale(1.7); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
 .home .letreiro-trilho { animation: none; }
 }

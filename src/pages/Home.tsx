@@ -5,7 +5,6 @@ import "@fontsource-variable/jetbrains-mono";
 import { Nav } from "../components/Nav";
 import { Preloader } from "../components/Preloader";
 import { Progresso } from "../components/Progresso";
-import { WhatsFlutuante } from "../components/WhatsFlutuante";
 import { cena } from "../lib/cena";
 import { gsap, iniciarScrollSuave, ScrollTrigger } from "../lib/scroll";
 import { Contato } from "../sections/Contato";
@@ -184,7 +183,6 @@ export default function Home() {
         <Contato />
       </main>
       <Rodape />
-      <WhatsFlutuante />
     </div>
   );
 }

@@ -8,6 +8,8 @@ import { Logo, MARCA_CUBO } from "./Logo";
 
 /** Tamanho do cubo quando vai para a margem, em relação ao da logo no topo. */
 const ESCALA_CUBO = 0.85;
+/** Largura do botão do WhatsApp só com o ícone (18px + 12px de cada lado). */
+const ICONE_CTA = 42;
 
 const LINKS = [
   ["#servicos", "Serviços"],
@@ -26,28 +28,42 @@ export function Nav({ pronto = true }: { pronto?: boolean }) {
   const ignorarAte = useRef(0);
 
   // logo ao rolar: o nome some e o cubo vai para a margem esquerda, fora do conteúdo,
-  // e fica ali mesmo quando o cabeçalho se esconde (só onde a margem tem espaço)
+  // e fica ali mesmo quando o cabeçalho se esconde (só onde a margem tem espaço).
+  // O botão do WhatsApp faz o mesmo do outro lado: o texto some e o ícone laranja
+  // vai para a margem direita, sempre visível no canto de cima.
   const cabecalho = useRef<HTMLElement>(null);
   const marca = useRef<HTMLAnchorElement>(null);
-  const [lateral, setLateral] = useState<{ x: number; altura: number } | null>(null);
+  const cta = useRef<HTMLAnchorElement>(null);
+  const [medidas, setMedidas] = useState({ marcaX: 0, ctaX: 0, altura: 0 });
   useEffect(() => {
     const medir = () => {
-      const a = marca.current, h = cabecalho.current;
-      if (!a || !h) return;
+      const a = marca.current, c = cta.current, h = cabecalho.current;
+      if (!a || !c || !h) return;
       const svg = a.querySelector("svg");
       const margem = a.offsetLeft; // = --pad
       const cubo = (svg?.getBoundingClientRect().width ?? 0) * MARCA_CUBO * ESCALA_CUBO;
       const sobra = margem - cubo;
-      setLateral(sobra >= 24 ? { x: sobra / 2 - margem, altura: h.offsetHeight } : null);
+      const margemDir = h.clientWidth - (c.offsetLeft + c.offsetWidth);
+      const sobraDir = margemDir - ICONE_CTA;
+      setMedidas({
+        marcaX: sobra >= 24 ? sobra / 2 - margem : 0,
+        ctaX: sobraDir >= 24 ? margemDir - sobraDir / 2 : 0,
+        altura: h.offsetHeight,
+      });
     };
     medir();
     window.addEventListener("resize", medir);
     return () => window.removeEventListener("resize", medir);
   }, []);
+  const lateral = medidas.marcaX !== 0;
   const avanco = useTransform(scrollY, [0, 320], [0, 1]);
   const nomeOpacidade = useTransform(avanco, [0, 0.7], [1, 0]);
-  const marcaX = useTransform(avanco, (p) => (lateral ? p * lateral.x : 0));
+  const marcaX = useTransform(avanco, (p) => p * medidas.marcaX);
   const marcaEscala = useTransform(avanco, (p) => (lateral ? 1 - p * (1 - ESCALA_CUBO) : 1));
+  const ctaX = useTransform(avanco, (p) => p * medidas.ctaX);
+  const fixar = { duration: 0.45, ease: [0.16, 1, 0.3, 1] as const };
+  // anula o recuo do cabeçalho escondido
+  const descer = escondida ? medidas.altura * 1.1 : 0;
 
   useMotionValueEvent(scrollY, "change", (y) => {
     const ant = scrollY.getPrevious() ?? 0;
@@ -92,9 +108,8 @@ export function Nav({ pronto = true }: { pronto?: boolean }) {
         onClick={(e) => { e.preventDefault(); ir("#topo"); }}
         aria-label="LBK System, voltar ao início"
         style={{ x: marcaX, scale: marcaEscala, "--nome": nomeOpacidade } as never}
-        // anula o recuo do cabeçalho escondido: o cubo continua visível na margem
-        animate={{ y: escondida && lateral ? lateral.altura * 1.1 : 0 }}
-        transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+        animate={{ y: lateral ? descer : 0 }}
+        transition={fixar}
       >
         <Logo desenhar={pronto} />
       </motion.a>
@@ -105,9 +120,19 @@ export function Nav({ pronto = true }: { pronto?: boolean }) {
           </a>
         ))}
       </nav>
-      <a className="nav-cta" href={linkWhatsApp()} target="_blank" rel="noopener noreferrer">
-        <IconeWhats size={18} /> <span>Falar agora</span>
-      </a>
+      <motion.a
+        ref={cta}
+        className="nav-cta"
+        href={linkWhatsApp()}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Falar agora pelo WhatsApp"
+        style={{ x: ctaX, "--cta": nomeOpacidade } as never}
+        animate={{ y: descer }}
+        transition={fixar}
+      >
+        <IconeWhats size={18} /><span>Falar agora</span>
+      </motion.a>
       <button className="nav-menu" aria-expanded={aberto} aria-controls="menu-movel" onClick={() => setAberto((v) => !v)}>
         <span className="sr-only">{aberto ? "Fechar menu" : "Abrir menu"}</span>
         <i /><i />

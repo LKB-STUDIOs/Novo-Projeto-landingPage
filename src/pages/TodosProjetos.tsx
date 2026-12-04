@@ -5,7 +5,6 @@ import "@fontsource-variable/jetbrains-mono";
 import { CartaoProjeto } from "../components/CartaoProjeto";
 import { IconeWhats, Seta } from "../components/Icones";
 import { Logo } from "../components/Logo";
-import { WhatsFlutuante } from "../components/WhatsFlutuante";
 import { linkWhatsApp } from "../lib/contato";
 import { PROJETOS } from "../lib/projetos";
 import "./home.css";
@@ -42,7 +41,6 @@ export default function TodosProjetos() {
           </a>
         </div>
       </main>
-      <WhatsFlutuante />
     </div>
   );
 }
