@@ -9,19 +9,19 @@ const FOTO = (arquivo: string) => `${import.meta.env.BASE_URL}equipe/${arquivo}`
 
 const TIME = [
   {
-    i: "L", n: "Lahel", foto: "lahel.jpg", papel: "Back-end, sistemas e dados",
-    texto: "Arquitetura de sistemas, APIs e bancos de dados. É quem transforma informação bagunçada em painéis e decisões.",
-    chips: ["Back-end", "Sistemas", "Dados", "Arquitetura"],
+    i: "L", n: "Lahel", foto: "lahel.jpg", papel: "CTO · tecnologia, arquitetura e produção",
+    texto: "Define a direção tecnológica e os padrões do time. Coordena a arquitetura e as decisões técnicas, e põe a mão no código quando o projeto pede.",
+    chips: ["Arquitetura", "Decisões técnicas", "Padrões", "Desenvolvimento"],
   },
   {
-    i: "B", n: "Bruno", foto: "bruno.jpg", papel: "Design, front-end e segurança",
-    texto: "Desenha a interface, programa a experiência e garante que tudo saia seguro por padrão, do primeiro commit ao deploy.",
-    chips: ["UI/UX", "Front-end", "Segurança", "Animação"],
+    i: "B", n: "Bruno", foto: "bruno.jpg", papel: "Financeiro e segurança",
+    texto: "Cuida do caixa, dos controles financeiros e das práticas de segurança da empresa, e também participa das entregas.",
+    chips: ["Financeiro", "Controles", "Segurança", "Entregas"],
   },
   {
-    i: "K", n: "Kenni", foto: "kenni.jpg", papel: "Infraestrutura e gestão de risco",
-    texto: "Engenheiro de produção. Cuida da infraestrutura, dos processos críticos e do risco de cada projeto, e é a voz do time com o cliente.",
-    chips: ["Infraestrutura", "Gestão de risco", "Processos", "Atendimento"],
+    i: "K", n: "Kenni", foto: "kenni.jpg", papel: "Comercial e relacionamento com clientes",
+    texto: "Lidera a prospecção, as propostas e a negociação, acompanha cada cliente do primeiro contato à entrega e também participa das entregas.",
+    chips: ["Prospecção", "Propostas", "Negociação", "Relacionamento"],
   },
 ];
 
