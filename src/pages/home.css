@@ -425,12 +425,6 @@
 .home .contato-campos { grid-template-columns: 1fr; }
 }
 .home .rodape { padding: 40px var(--pad) 28px; border-top: 1px solid var(--line); overflow: hidden; background: linear-gradient(transparent, rgb(56 200 245 / 0.04)); }
-.home .rodape-gigante {
-  font-family: var(--font-display); font-stretch: var(--display-largura); font-weight: 700; letter-spacing: 0; line-height: 0.8;
-  font-size: clamp(5rem, 24vw, 22rem); color: transparent; -webkit-text-stroke: 1px var(--line-2);
-  text-align: center; margin: 20px 0 40px;
-}
-.home .rodape-gigante span { font-family: var(--font); font-weight: 300; font-size: 0.18em; letter-spacing: 0.1em; -webkit-text-stroke: 0; color: var(--muted); margin-left: 0.3em; vertical-align: top; }
 .home .rodape-linha { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; color: var(--muted); font-size: 0.86rem; }
 .home .rodape-linha nav { display: flex; gap: 22px; flex-wrap: wrap; }
 .home .rodape-linha a:hover { color: var(--text); }

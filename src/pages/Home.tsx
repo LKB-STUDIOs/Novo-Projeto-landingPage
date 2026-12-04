@@ -129,21 +129,16 @@ export default function Home() {
         });
         gsap.to(cena, { dim: 0.18, camZ: 9, scrollTrigger: { trigger: ".projetos", start: "top bottom", end: "top center", scrub: 1 } });
 
-        // contato: casa vira anel em volta do título
+        // contato: as partículas se apagam e deixam o título sozinho
         gsap.to(cena, {
-          morph: 4, dim: 0.9, camZ: 5, camY: 0, tilt: 0.75, spin: 7.5, ease: "none",
-          scrollTrigger: { trigger: ".contato", start: "top bottom", end: "top top", scrub: 1 },
+          dim: 0, ease: "none",
+          scrollTrigger: { trigger: ".contato", start: "top bottom", end: "top 40%", scrub: 1 },
         });
         gsap.from(".contato-titulo", {
           scale: 0.7, rotateX: 50, z: -300, opacity: 0, ease: "power2.out",
           scrollTrigger: { trigger: ".contato", start: "top 85%", end: "top 25%", scrub: 1 },
         });
 
-        // rodapé: letras gigantes sobem
-        gsap.from(".rodape-gigante", {
-          yPercent: 60, opacity: 0, ease: "power3.out",
-          scrollTrigger: { trigger: ".rodape", start: "top bottom", end: "bottom bottom", scrub: 1 },
-        });
 
       });
 
