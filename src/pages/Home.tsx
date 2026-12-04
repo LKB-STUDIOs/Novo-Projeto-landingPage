@@ -39,9 +39,9 @@ export default function Home() {
           // a opacidade da entrada (motion) fica no .hero-visual/.hero-rodape; a da saída (GSAP) nos filhos,
           // senão o GSAP grava a opacidade do meio da entrada e a imagem some ao voltar ao topo
           .to(".hero-rodape > *", { opacity: 0, ease: "none" }, 0)
-          // vitrine: gira como um bloco só enquanto o hero sai (celular e janela não se deslocam)
-          .to(".hv-palco", { rotateY: -32, rotateX: 14, yPercent: -12, ease: "none" }, 0)
-          .to(".hv-palco", { opacity: 0, ease: "power1.in" }, 0);
+          // vitrine: fica parada e só some aos poucos. A opacidade vai em cada peça, não no .hv-palco:
+          // opacidade no palco achata o 3D e faz celular, janela e selo pularem de lugar
+          .to(".hv-palco > *", { opacity: 0, ease: "power1.in" }, 0);
 
         // manifesto: palavras acendem uma a uma
         // cada palavra entra em foco ao subir até cerca de 2/3 da altura da tela:
