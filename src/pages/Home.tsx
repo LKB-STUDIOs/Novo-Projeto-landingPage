@@ -10,7 +10,6 @@ import { Contato } from "../sections/Contato";
 import { Equipe } from "../sections/Equipe";
 import { Hero } from "../sections/Hero";
 import { Manifesto } from "../sections/Manifesto";
-import { Nichos } from "../sections/Nichos";
 import { Numeros } from "../sections/Numeros";
 import { Processo } from "../sections/Processo";
 import { Projetos } from "../sections/Projetos";
@@ -79,16 +78,6 @@ export default function Home() {
           if (selo) tl.from(selo, { opacity: 0, scale: 0.6, ease: "back.out(2)", duration: 0.4 }, ">");
         });
 
-        // vitrine: cartões em grade que descem com a página e entram girando de leve
-        gsap.utils.toArray<HTMLElement>(".nicho").forEach((el, i) => {
-          gsap.fromTo(el,
-            { opacity: 0, y: 110, rotateX: 22, z: -120 },
-            {
-              opacity: 1, y: 0, rotateX: 0, z: 0, ease: "power2.out",
-              scrollTrigger: { trigger: el, start: `top ${96 - (i % 4) * 3}%`, end: "top 60%", scrub: 0.8 },
-            });
-        });
-
         // projetos: as três janelas entram girando, uma depois da outra
         gsap.from(".projetos .cartao-projeto", {
           y: 120, rotateX: 35, z: -200, opacity: 0, stagger: 0.12, ease: "power2.out",
@@ -125,7 +114,6 @@ export default function Home() {
         <Manifesto />
         <Servicos />
         <Processo />
-        <Nichos />
         <Projetos />
         <Numeros />
         <Seguranca />

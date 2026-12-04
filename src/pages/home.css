@@ -1,7 +1,7 @@
 .home { position: relative; overflow-x: clip; --tom-a: #0c1e35; --tom-b: #07111f; background: var(--tom-b); }
 /* fundo sem animação: cada seção é uma faixa, intercalando dois tons de azul */
-.home .hero, .home .servicos, .home .nichos, .home .seguranca, .home .contato { background: var(--tom-a); }
-.home .manifesto, .home .processo, .home .projetos, .home .equipe, .home .rodape { background: var(--tom-b); }
+.home .hero, .home .servicos, .home .projetos, .home .seguranca, .home .contato { background: var(--tom-a); }
+.home .manifesto, .home .processo, .home .numeros-faixa, .home .equipe, .home .rodape { background: var(--tom-b); }
 .home main, .home .rodape { position: relative; z-index: 2; }
 /* palavras em destaque: o mesmo azul do "SYSTEM" da logo, sem degradê */
 .home .destaque { color: #4eccff; }
@@ -283,40 +283,18 @@
   .home .postits { grid-template-columns: 1fr 1fr; } .home .postit.ideia { display: none; }
   .home .entrega { grid-template-columns: 1fr; } .home .celular { display: none; }
 }
-/* vitrine: grade que desce junto com a página */
-.home .nichos-pin { padding: 140px 0 100px; perspective: 1400px; }
-.home .nichos .cabeca { margin-bottom: 44px; }
-.home .nichos .cabeca h2 { font-size: clamp(2rem, 4.6vw, 3.8rem); }
-.home .nichos-trilho { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; padding: 0 var(--pad); transform-style: preserve-3d; }
-@media (max-width: 1100px) { .home .nichos-trilho { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 640px) { .home .nichos-trilho { grid-template-columns: 1fr; } }
-.home .nicho {
-  position: relative; min-height: 380px; padding: 32px; overflow: hidden; isolation: isolate; border-radius: var(--radius);
-  background: linear-gradient(160deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.015));
-  border: 1px solid var(--line); backdrop-filter: blur(8px); display: flex; flex-direction: column;
-  transform-style: preserve-3d; will-change: transform; transition: border-color 0.3s;
+.home .projetos { padding: 140px 0 130px; }
+/* nichos atendidos: etiquetas logo abaixo do título de Projetos */
+.home .nichos-atendidos { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 0 var(--pad); margin: -20px 0 44px; list-style: none; }
+.home .nichos-atendidos li:first-child { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin-right: 6px; }
+.home .nichos-atendidos li:not(:first-child) { padding: 7px 14px; border-radius: 99px; border: 1px solid var(--line-2); background: rgb(78 204 255 / 0.06); color: var(--text); font-size: 0.88rem; }
+/* números numa faixa própria, entre projetos e segurança */
+.home .numeros-faixa { padding: 110px 0; }
+@media (max-width: 640px) {
+  .home .nichos-atendidos { gap: 7px; margin: 0 0 36px; }
+  .home .nichos-atendidos li:first-child { flex-basis: 100%; margin-bottom: 2px; }
+  .home .nichos-atendidos li:not(:first-child) { padding: 5px 11px; font-size: 0.78rem; }
 }
-.home .nicho::before { content: ""; position: absolute; top: 0; left: 32px; right: 32px; height: 2px; background: var(--c); border-radius: 2px; }
-.home .nicho.ativo:hover { border-color: var(--c); }
-/* foto do produto ao fundo, escurecida embaixo para o texto continuar legível */
-.home .nicho-foto {
-  position: absolute; left: 0; right: 0; top: 0; width: 100%; height: 62%; object-fit: cover; object-position: top center; z-index: 0;
-  opacity: 0.85; transform-origin: 50% 0; transition: transform 0.8s var(--ease-out), opacity 0.5s;
-  -webkit-mask-image: linear-gradient(180deg, #000 35%, transparent 100%); mask-image: linear-gradient(180deg, #000 35%, transparent 100%);
-}
-.home .nicho.com-foto::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgb(5 10 18 / 0.45), rgb(5 10 18 / 0) 30%); pointer-events: none; }
-.home .nicho.com-foto:hover .nicho-foto { transform: scale(1.06); opacity: 1; }
-.home .nicho.com-foto .nicho-num { text-shadow: 0 2px 18px rgb(5 10 18 / 0.9); }
-.home .nicho.com-foto h3 { padding-top: 190px; }
-.home .nicho > :not(.nicho-foto):not(.nicho-tag) { position: relative; z-index: 2; }
-.home .nicho::before, .home .nicho-tag { z-index: 2; }
-.home .nicho-num { font-family: var(--font-display); color: var(--c); font-size: 2.6rem; font-stretch: var(--display-largura); font-weight: 700; line-height: 1; transform: translateZ(40px); }
-.home .nicho-tag { position: absolute; top: 32px; right: 32px; font-size: 0.72rem; font-weight: 700; padding: 5px 11px; border-radius: 99px; background: var(--c); color: #0b0b0b; }
-.home .nicho-tag.breve { background: rgb(5 10 18 / 0.78); border: 1px solid var(--line-2); color: var(--text); backdrop-filter: blur(6px); }
-.home .nicho h3 { font-size: 1.65rem; margin-top: auto !important; padding-top: 50px; transform: translateZ(40px); }
-.home .nicho p { color: var(--muted); margin-top: 10px !important; font-size: 0.95rem; }
-.home .nicho-link { margin-top: 20px; color: var(--c); font-weight: 600; font-size: 0.92rem; }
-.home .projetos { padding: 160px 0 80px; }
 .home .projetos-cabeca { max-width: none; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
 .home .grade-projetos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(18px, 2.4vw, 34px); padding: 0 var(--pad); }
 @media (max-width: 1024px) { .home .grade-projetos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -370,7 +348,7 @@
 .home .grade-projetos + .todos-fim { margin-top: 120px; }
 .home .todos-fim { display: flex; flex-direction: column; align-items: center; gap: 22px; text-align: center; padding: 0 var(--pad) 40px; }
 .home .todos-fim h3 { font-size: clamp(1.8rem, 4vw, 3rem); }
-.home .numeros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; margin: 0 var(--pad) 130px; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--line); }
+.home .numeros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; margin: 0 var(--pad); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--line); }
 .home .numero { background: rgb(13 15 22 / 0.92); padding: 42px 30px; backdrop-filter: blur(8px); }
 .home .numero strong { display: block; font-family: var(--font-display); font-stretch: var(--display-largura); font-weight: 700; font-size: clamp(2.4rem, 5vw, 4.2rem); color: var(--accent); line-height: 1; margin-bottom: 12px; font-variant-numeric: tabular-nums; }
 .home .numero span { color: var(--muted); font-size: 0.92rem; }

@@ -30,13 +30,15 @@ function Contador({ v, s }: { v: number; s: string }) {
 
 export function Numeros() {
   return (
-    <section className="numeros" aria-label="Números">
+    <section className="numeros-faixa" aria-label="Números">
+      <div className="numeros">
       {NUMEROS.map((n) => (
         <div className="numero" key={n.l}>
           <Contador v={n.v} s={n.s} />
           <span>{n.l}</span>
         </div>
       ))}
+      </div>
     </section>
   );
 }

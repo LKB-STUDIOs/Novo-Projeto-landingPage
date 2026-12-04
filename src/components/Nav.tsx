@@ -13,7 +13,6 @@ const ICONE_CTA = 42;
 
 const LINKS = [
   ["#servicos", "Serviços"],
-  ["#nichos", "Nichos"],
   ["#projetos", "Projetos"],
   ["#equipe", "Equipe"],
   ["#contato", "Contato"],
