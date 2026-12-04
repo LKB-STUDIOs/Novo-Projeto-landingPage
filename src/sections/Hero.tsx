@@ -4,6 +4,7 @@ import { Seta } from "../components/Icones";
 import { rolarPara } from "../lib/scroll";
 
 const LINHAS = ["Sites e sistemas", "que levam sua", "empresa adiante."];
+const TELA = (pasta: string) => `${import.meta.env.BASE_URL}telas-projetos/${pasta}/1.webp`;
 
 export function Hero({ pronto }: { pronto: boolean }) {
   return (
@@ -58,6 +59,29 @@ export function Hero({ pronto }: { pronto: boolean }) {
           </Magnetico>
         </motion.div>
       </div>
+      {/* vitrine de projetos reais: notebook com o Ferrus OS, janela com a Lume e celular com a Brisa */}
+      <motion.div
+        className="hero-visual"
+        aria-hidden="true"
+        initial={{ opacity: 0, y: 60, rotateX: 18 }}
+        animate={pronto ? { opacity: 1, y: 0, rotateX: 0 } : {}}
+        transition={{ duration: 1.4, delay: 0.45, ease: [0.16, 1, 0.3, 1] }}
+      >
+        <div className="hv-palco">
+          <div className="hv-janela">
+            <div className="hv-barra"><i /><i /><i /><span>lume-residence</span></div>
+            <img src={TELA("lume")} alt="" loading="eager" decoding="async" />
+          </div>
+          <div className="hv-notebook">
+            <div className="hv-tela"><img src={TELA("ferrus")} alt="" loading="eager" decoding="async" /></div>
+            <div className="hv-base" />
+          </div>
+          <div className="hv-celular">
+            <div className="hv-cel-tela"><img src={TELA("brisa")} alt="" loading="eager" decoding="async" /></div>
+          </div>
+          <div className="hv-selo"><span className="ponto-vivo" /> Projetos no ar</div>
+        </div>
+      </motion.div>
       <motion.div
         className="hero-rodape"
         initial={{ opacity: 0 }}

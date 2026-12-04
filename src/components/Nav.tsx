@@ -60,7 +60,10 @@ export function Nav({ pronto = true }: { pronto?: boolean }) {
   const nomeOpacidade = useTransform(avanco, [0, 0.7], [1, 0]);
   const marcaX = useTransform(avanco, (p) => p * medidas.marcaX);
   const marcaEscala = useTransform(avanco, (p) => (lateral ? 1 - p * (1 - ESCALA_CUBO) : 1));
-  const ctaX = useTransform(avanco, (p) => p * medidas.ctaX);
+  // o menu some primeiro; só depois o WhatsApp desliza para o canto (sem passar por cima dele)
+  const menuOpacidade = useTransform(avanco, [0, 0.3], [1, 0]);
+  const menuVisivel = useTransform(menuOpacidade, (o) => (o < 0.05 ? "hidden" : "visible"));
+  const ctaX = useTransform(avanco, (p) => Math.max(0, (p - 0.3) / 0.7) * medidas.ctaX);
   const fixar = { duration: 0.45, ease: [0.16, 1, 0.3, 1] as const };
   // anula o recuo do cabeçalho escondido
   const descer = escondida ? medidas.altura * 1.1 : 0;
@@ -133,10 +136,17 @@ export function Nav({ pronto = true }: { pronto?: boolean }) {
       >
         <IconeWhats size={18} /><span>Falar agora</span>
       </motion.a>
-      <button className="nav-menu" aria-expanded={aberto} aria-controls="menu-movel" onClick={() => setAberto((v) => !v)}>
+      {/* no celular o botão do menu some ao rolar a página e o WhatsApp fica sozinho no canto */}
+      <motion.button
+        className="nav-menu"
+        aria-expanded={aberto}
+        aria-controls="menu-movel"
+        onClick={() => setAberto((v) => !v)}
+        style={aberto ? undefined : { opacity: menuOpacidade, visibility: menuVisivel }}
+      >
         <span className="sr-only">{aberto ? "Fechar menu" : "Abrir menu"}</span>
         <i /><i />
-      </button>
+      </motion.button>
       {/* o menu vai para fora do cabeçalho: o cabeçalho usa transform, o que
           prenderia o "position: fixed" dele à altura do próprio cabeçalho */}
       {typeof document !== "undefined" && createPortal(

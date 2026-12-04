@@ -36,7 +36,12 @@ export default function Home() {
         // hero sai: texto afunda em 3D
         gsap.timeline({ scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: 1 } })
           .to(".hero-inner", { rotateX: 32, z: -280, yPercent: -18, opacity: 0, ease: "none" }, 0)
-          .to(".hero-rodape", { opacity: 0, ease: "none" }, 0);
+          .to(".hero-rodape", { opacity: 0, ease: "none" }, 0)
+          // vitrine: as telas giram e se separam em camadas enquanto o hero sai
+          .to(".hv-palco", { rotateY: -32, rotateX: 14, yPercent: -12, ease: "none" }, 0)
+          .to(".hv-celular", { yPercent: -30, ease: "none" }, 0)
+          .to(".hv-janela", { yPercent: 25, ease: "none" }, 0)
+          .to(".hero-visual", { opacity: 0, ease: "power1.in" }, 0);
 
         // manifesto: palavras acendem uma a uma
         // cada palavra entra em foco ao subir até cerca de 2/3 da altura da tela:
