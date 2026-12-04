@@ -9,6 +9,18 @@ const FIM_DESENHO = (MARCA_TRACOS.length - 1) * PASSO + DURACAO; // ≈ 2,4 s
 export const MARCA_CORTE = Math.round(MARCA_W * 0.26);
 /** Largura do cubo em relação à logo inteira (o cubo ocupa ~22% da imagem). */
 export const MARCA_CUBO = 0.22;
+/**
+ * Linha central dos seis traçados de circuito do cubo, sempre da bolinha para a ponta
+ * (tirada dos contornos de marcaTracos.ts). Um brilho percorre cada um em looping.
+ */
+const CIRCUITOS = [
+  "M91 358L34 325L33 245",
+  "M130 224L145 233L186 257L188 338",
+  "M256 174L197 207L128 168",
+  "M159 74L162 70L206 47L218 42L286 80",
+  "M285 380L234 410L228 411L227 333",
+  "M323 202L328 198L369 176L380 172L381 248",
+];
 export const MARCA_SILHUETA = MARCA_TRACOS.map(([, d]) => d).join("");
 
 /** Silhueta da logo (para os esqueletos de carregamento). */
@@ -67,6 +79,12 @@ export function Logo({ desenhar = true }: { desenhar?: boolean }) {
             />
           </g>
         ))}
+        {/* elétrons: um brilho sai de cada bolinha e corre até a ponta do traçado, em looping */}
+        <g className="logo-circuitos" aria-hidden="true">
+          {CIRCUITOS.map((d, i) => (
+            <path key={i} d={d} pathLength={1} style={{ animationDelay: `${i * 0.35}s` }} />
+          ))}
+        </g>
       </svg>
     </span>
   );
