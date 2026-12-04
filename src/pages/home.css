@@ -1,18 +1,8 @@
-.home { position: relative; overflow-x: clip; }
+.home { position: relative; overflow-x: clip; --tom-a: #0c1e35; --tom-b: #07111f; background: var(--tom-b); }
+/* fundo sem animação: cada seção é uma faixa, intercalando dois tons de azul */
+.home .hero, .home .servicos, .home .nichos, .home .seguranca, .home .contato { background: var(--tom-a); }
+.home .manifesto, .home .processo, .home .projetos, .home .equipe, .home .rodape { background: var(--tom-b); }
 .home main, .home .rodape { position: relative; z-index: 2; }
-.home .cena3d { position: fixed !important; inset: 0; z-index: 0; pointer-events: none; }
-.home .cena-fallback {
-  position: fixed; inset: 0; z-index: 0; pointer-events: none;
-  background:
-    radial-gradient(40% 50% at 70% 40%, rgb(47 123 230 / 0.25), transparent 70%),
-    radial-gradient(35% 40% at 20% 80%, rgb(56 200 245 / 0.12), transparent 70%);
-}
-.home .grao {
-  position: fixed; inset: 0; z-index: 1; pointer-events: none;
-  background:
-    radial-gradient(ellipse at 50% -20%, rgb(47 123 230 / 0.16), transparent 60%),
-    radial-gradient(ellipse at 100% 120%, rgb(56 200 245 / 0.07), transparent 55%);
-}
 /* palavras em destaque: o mesmo azul do "SYSTEM" da logo, sem degradê */
 .home .destaque { color: #4eccff; }
 .home .eyebrow {
@@ -357,14 +347,14 @@
 .home .grade-projetos + .todos-fim { margin-top: 120px; }
 .home .todos-fim { display: flex; flex-direction: column; align-items: center; gap: 22px; text-align: center; padding: 0 var(--pad) 40px; }
 .home .todos-fim h3 { font-size: clamp(1.8rem, 4vw, 3rem); }
-.home .numeros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; margin: 0 var(--pad) 160px; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--line); }
+.home .numeros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; margin: 0 var(--pad) 130px; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--line); }
 .home .numero { background: rgb(13 15 22 / 0.92); padding: 42px 30px; backdrop-filter: blur(8px); }
 .home .numero strong { display: block; font-family: var(--font-display); font-stretch: var(--display-largura); font-weight: 700; font-size: clamp(2.4rem, 5vw, 4.2rem); color: var(--accent); line-height: 1; margin-bottom: 12px; font-variant-numeric: tabular-nums; }
 .home .numero span { color: var(--muted); font-size: 0.92rem; }
 @media (max-width: 800px) {
 .home .numeros { grid-template-columns: 1fr 1fr; }
 }
-.home .seguranca { padding-bottom: 160px; }
+.home .seguranca { padding: 130px 0 140px; }
 .home .seguranca-grade { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; padding: 0 var(--pad); }
 .home .seg-item { padding: 30px 26px; border-radius: var(--radius); border: 1px solid var(--line); background: rgb(13 15 22 / 0.75); backdrop-filter: blur(8px); }
 .home .seg-icone { display: inline-grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: rgb(56 200 245 / 0.1); color: var(--accent); margin-bottom: 26px; }
@@ -376,7 +366,7 @@
 @media (max-width: 600px) {
 .home .seguranca-grade { grid-template-columns: 1fr; }
 }
-.home .equipe { padding-bottom: 160px; }
+.home .equipe { padding: 130px 0 140px; }
 .home .equipe-grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; padding: 0 var(--pad); perspective: 1200px; }
 .home .membro { padding: 14px; border-radius: var(--radius); border: 1px solid var(--line); background: rgb(13 15 22 / 0.75); backdrop-filter: blur(8px); transform-style: preserve-3d; position: relative; transition: border-color .4s, box-shadow .4s; }
 .home .membro:hover { border-color: rgb(56 200 245 / 0.45); box-shadow: 0 0 0 1px rgb(56 200 245 / 0.12), 0 30px 80px -30px rgb(56 200 245 / 0.35); }

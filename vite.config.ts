@@ -51,8 +51,6 @@ export default defineConfig({
     cssCodeSplit: false,
     // nada de fontes ou imagens embutidas como data: — mantém a CSP restrita
     assetsInlineLimit: 0,
-    // a cena 3D (three.js) é importada sob demanda e sai num arquivo próprio
-    chunkSizeWarningLimit: 1000,
   },
   test: { environment: "node" },
 });
