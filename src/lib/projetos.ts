@@ -91,6 +91,18 @@ export const PROJETOS: Projeto[] = [
     href: `${BASE}mensura/`,
     telas: 4,
   },
+  {
+    id: "vetta",
+    nome: "Vetta",
+    tipo: "Sistema · Varejo",
+    descricao:
+      "Gestão para lojas de calçados e moda: caixa com grade de cor e tamanho, crediário próprio, estoque multiloja, compras pela curva ABC, financeiro, NF-e e NFC-e, vendas online e um assistente que responde perguntas em português.",
+    chips: ["PDV", "Crediário", "Multiloja", "Assistente IA"],
+    cor: "#8b6cff",
+    endereco: "vetta.app / painel",
+    href: `${BASE}vetta/`,
+    telas: 4,
+  },
 ];
 
 export const telasDo = (p: Projeto) =>
