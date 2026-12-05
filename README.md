@@ -113,6 +113,7 @@ Projetos completos que têm o próprio `package.json` ficam em `apps/` e são ge
 | `apps/support-cell-lab` | `/support-cell-lab/` |
 | `apps/caete` | `/caete/` |
 | `apps/mensura` | `/mensura/` |
+| `apps/vetta` | `/vetta/` |
 
 Para trabalhar em um deles: `cd apps/support-cell-lab && npm install && npm run dev`.
 
@@ -123,6 +124,35 @@ Portfólio de uma consultoria de licenciamento ambiental (empresa, clientes e n�
 - **Vídeo de fundo do hero:** `public/media/hero.mp4` (18 s, 1280×720, sem áudio, ~4 MB) e `hero-poster.jpg`. Imagem de mata em vale do Pixabay (Pixabay Content License, uso livre), cortada com *crossfade* de 2 s para o loop não dar salto. Para trocar, substitua os dois arquivos mantendo os nomes.
 - **Textos, clientes e cases:** `src/lib/data.ts`.
 - **WhatsApp do formulário:** constante `WHATSAPP` em `src/components/Contato.tsx` (hoje é um número fictício).
+
+### Vetta · Gestão para varejo (`apps/vetta`)
+
+ERP de varejo de calçados e moda (rede fictícia **Passo Leve**, 3 lojas). React 19 + Vite, sem back-end e sem bibliotecas de gráfico. Rotas pelo `#` (`#/pdv`, `#/financeiro/dre`…). Os dados são gerados a partir da data de hoje e salvos só no navegador; “Restaurar dados” em Configurações volta ao início.
+
+| Módulo | O que faz |
+| --- | --- |
+| Página inicial | Resumo financeiro, compromissos do dia, pendências a pagar e receber, saldo de contas, calendário financeiro, DRE, vendas de 30 dias, mais vendidos e alertas |
+| Assistente IA | Perguntas em português (“produtos sem venda há 90 dias com estoque acima de 10”) com resposta, tabela e atalhos. Ajuste de preço pedido em texto só vale depois de confirmar |
+| Caixa (PDV) | Busca por nome, referência ou EAN, grade cor × tamanho com estoque das outras lojas, desconto, vários pagamentos (dinheiro com troco, Pix, débito, crédito parcelado, crediário com limite e bloqueio, vale-troca), NFC-e e cupom para impressão. Atalhos F2, F4 e F9 |
+| Produtos e estoque | Catálogo, grade por loja, ajuste de inventário, transferência entre lojas com NF-e, peças com defeito |
+| Compras | Sugestão por curva ABC, giro, cobertura e mínimo/máximo; pedidos por fornecedor com a quantidade distribuída pela grade; recebimento gera estoque e contas a pagar |
+| Clientes e crediário | Cadastro com validação de CPF, limite, parcelas com multa e juros, inadimplência por faixa, aniversariantes |
+| Financeiro | Contas a pagar e receber, fluxo de caixa projetado, DRE gerencial, extrato por conta |
+| Trocas e devoluções | Troca pelo número da venda, vale-troca, cancelamento de venda do dia |
+| Fiscal | NF-e e NFC-e, simulação de queda da SEFAZ (contingência) e transmissão das pendentes |
+| Vendas digitais | Pedidos de loja virtual, marketplaces e catálogo social em quadro; faturar, expedir e entregar; catálogo publicado; link de pagamento e Pix |
+| Relatórios | Vendas por loja, categoria e pagamento; ano x ano; vendedores e comissão; curva ABC; exportação CSV |
+
+| Arquivo | Para quê |
+| --- | --- |
+| `src/lib/semente.ts` | gera os dados fictícios (catálogo, clientes, 4 meses de vendas, financeiro) |
+| `src/lib/acoes.ts` | todas as operações (venda, troca, compra, baixa…) com as regras de negócio |
+| `src/lib/consultas.ts` | cálculos (estoque, ABC, DRE, fluxo, inadimplência) |
+| `src/lib/ia.ts` | assistente: entende a intenção e o período da pergunta e responde com as consultas |
+| `src/ui.tsx` | componentes e gráficos em SVG |
+| `src/estilo.css` | visual (cores em variáveis no começo do arquivo) |
+
+**Limites da demonstração:** a nota fiscal, a chave de acesso, o Pix e os pedidos de marketplace são simulados. O assistente roda no navegador por reconhecimento de intenção; para perguntas abertas, o próximo passo é um back-end com um modelo de linguagem usando as mesmas consultas como ferramentas. Para virar produto: banco de dados e login por usuário, emissor fiscal homologado com certificado A1, integração com adquirente/Pix e com os marketplaces.
 
 ### Mensura · Escola de Metrologia (`apps/mensura`)
 
