@@ -83,6 +83,8 @@ Página estática (HTML, CSS e JS próprios, fora do app React). GSAP e fontes f
 
 ## Segurança
 
+**Criptografia pós-quântica (padrão LBK-PQC):** inventário em [`docs/seguranca/CBOM.md`](docs/seguranca/CBOM.md). O teste `src/lib/cripto.test.ts` roda em todo build e falha se aparecer RSA, curva elíptica, JWT com chave assimétrica ou MD5/SHA-1 no código do site ou dos microsites.
+
 O site não tem back-end, login real nem formulário que envie dados. O formulário de contato só monta a mensagem e abre o WhatsApp.
 
 - **Content-Security-Policy** restrita, injetada no build: só scripts, estilos e fontes do próprio site, sem `eval`, sem scripts inline, sem iframes.
