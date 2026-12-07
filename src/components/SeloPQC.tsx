@@ -9,9 +9,10 @@ export function SeloPQC({ compacto = false }: { compacto?: boolean }) {
       className={`selo-pqc ${compacto ? "compacto" : ""}`}
       title={`Troca de chaves ${PQC.grupo} verificada em ${data}`}
     >
-      <svg viewBox="0 0 24 24" width={compacto ? 14 : 18} height={compacto ? 14 : 18} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <svg viewBox="0 0 24 24" width={compacto ? 15 : 24} height={compacto ? 15 : 24} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <path d="M12 3 4 6v6c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V6l-8-3Z" />
-        <path d="M9 12h6M12 9v6" />
+        <rect x="8.75" y="11" width="6.5" height="5" rx="1" />
+        <path d="M10.25 11V9.5a1.75 1.75 0 0 1 3.5 0V11" />
       </svg>
       <span>
         <b>Pós-quântico</b>
