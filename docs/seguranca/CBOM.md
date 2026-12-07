@@ -56,7 +56,7 @@ Se aparecer só X25519, o caminho do PRD é colocar o domínio próprio da LBK a
 ## Pontos de atenção
 
 - **Código de acesso do Mensura não é proteção real.** A conferência é feita no navegador, comparando o SHA-256 do código com hashes que estão no próprio JavaScript publicado. Quem abrir o código consegue testar códigos curtos por força bruta ou liberar os cursos editando o `localStorage`. Serve para demonstração. Para vender cursos de verdade, a liberação precisa acontecer em um servidor.
-- **Os microsites em `apps/` não têm Content-Security-Policy própria.** O portfólio principal tem; vale replicar nos microsites (não é item de PQC, é proteção geral).
+- **Content-Security-Policy em todos os microsites** (07/12/2026): Caeté, Support Cell Lab (site e painel), Mensura, Vetta e Lume Residence. Exceções documentadas: Support Cell Lab permite WebAssembly (`'wasm-unsafe-eval'`) e worker `blob:` para o decodificador Draco dos modelos 3D; Lume Residence permite estilo em atributo (`style-src-attr`) para posicionar pinos e zooms, e mídia `blob:` para o vídeo do tour; Mensura permite os players do YouTube.
 - **Certificado TLS continua clássico.** Previsto no PRD como não-objetivo até as autoridades certificadoras emitirem certificados pós-quânticos em escala.
 
 ## Como manter
