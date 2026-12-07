@@ -7,11 +7,11 @@
  * ir ao ar sem esse registro. Ao trocar de hospedagem (ex.: domínio próprio), verifique de novo.
  */
 export const PQC = {
-  ativo: false,
+  ativo: true,
   /** grupo de troca de chaves visto no navegador */
   grupo: "X25519MLKEM768",
   /** endereço testado, ex.: "lbk-studio.onrender.com" */
-  host: "",
+  host: "lbk-studio.onrender.com",
   /** data da verificação, AAAA-MM-DD */
-  verificadoEm: "",
+  verificadoEm: "2026-12-07",
 } as const;

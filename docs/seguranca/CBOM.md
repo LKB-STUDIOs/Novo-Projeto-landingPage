@@ -10,7 +10,7 @@ Inventário de criptografia (Cryptography Bill of Materials) do site `lbk-studio
 
 | # | Onde | Algoritmo | Biblioteca / quem opera | Resiste a ataque quântico? | Situação |
 |---|---|---|---|---|---|
-| 1 | HTTPS do navegador até o Render | TLS 1.3; troca de chaves híbrida X25519MLKEM768 **a confirmar** (ver "Verificação do TLS"); certificado com assinatura clássica | Borda do Render | Troca de chaves: sim, se o grupo híbrido for negociado. Certificado: não (aguardando certificados PQC das autoridades, fora do escopo do PRD) | Verificar |
+| 1 | HTTPS do navegador até o Render | TLS 1.3, troca de chaves híbrida **X25519MLKEM768**, cifra AES_128_GCM (verificado no Chrome em 07/12/2026); certificado emitido por WE1, com assinatura clássica | Borda do Render | Troca de chaves: sim. Certificado: não (aguardando certificados PQC das autoridades, fora do escopo do PRD) | Ativo |
 | 2 | HSTS, `nosniff`, anti-clickjacking, Permissions-Policy | Não é criptografia: obriga o uso de HTTPS | `render.yaml` e `public/_headers` | — | Ativo |
 | 3 | Microsite Mensura: código de acesso aos cursos | SHA-256 no navegador (`crypto.subtle`), em `apps/mensura/src/lib/aluno.ts` | Web Crypto do navegador | Sim (hash simétrico de 256 bits) | Ver "Pontos de atenção" |
 | 4 | Integridade das dependências | SHA-512 no `package-lock.json` (campo `integrity`) | npm | Sim | Ativo |
@@ -24,7 +24,7 @@ Dados guardados no navegador (`localStorage`/`sessionStorage`) pelos demos (Ferr
 
 | Requisito | Aplica? | Situação neste site |
 |---|---|---|
-| RF01 HTTPS com troca de chaves híbrida | Sim | Depende da borda do Render: verificar (abaixo) |
+| RF01 HTTPS com troca de chaves híbrida | Sim | **Atendido:** o Render negocia X25519MLKEM768 com o Chrome (verificado em 07/12/2026) |
 | RF02 Borda → origem com PQC | Não | Site estático servido direto pelo Render, sem servidor de origem próprio |
 | RF03 SSH administrativo | Não | Não há servidor nosso; o deploy é feito pelo Render |
 | RF04 Tráfego interno | Não | Não há API nem banco |
@@ -39,7 +39,7 @@ Dados guardados no navegador (`localStorage`/`sessionStorage`) pelos demos (Ferr
 
 ## Verificação do TLS (RF01)
 
-Esta verificação não pôde ser feita da sessão de desenvolvimento (sem acesso de rede ao Render). Fazer no navegador:
+Última verificação: 07/12/2026, Chrome, `lbk-studio.onrender.com` → TLS 1.3, X25519MLKEM768, AES_128_GCM. Para repetir:
 
 1. Abrir `https://lbk-studio.onrender.com` no Chrome atualizado.
 2. Abrir as Ferramentas do desenvolvedor (F12) → **Privacy and security** (ou **Security**) → **Connection**.
@@ -51,7 +51,7 @@ Esta verificação não pôde ser feita da sessão de desenvolvimento (sem acess
 
 Se aparecer só X25519, o caminho do PRD é colocar o domínio próprio da LBK atrás da Cloudflare, que negocia X25519MLKEM768 com os navegadores em todos os planos, e manter o Render como origem. Passo a passo e como ligar o selo: [`PQC-site.md`](PQC-site.md).
 
-**Selo "Pós-quântico" no site:** desligado até a verificação acima (`src/lib/pqc.ts`); o teste `src/lib/pqc.test.ts` impede ligar sem registrar host e data.
+**Selo "Pós-quântico" no site:** ligado em 07/12/2026 após a verificação em `lbk-studio.onrender.com` (`src/lib/pqc.ts`). Ao mudar de hospedagem ou domínio, verificar de novo e atualizar `host` e `verificadoEm`.
 
 ## Pontos de atenção
 
