@@ -21,6 +21,7 @@ Requer Node 20.19 ou mais recente.
 | `/` | Portfólio: cena 3D guiada pela rolagem, serviços, processo, nichos, projetos, segurança, equipe e contato |
 | `/projetos/ferrus` | **Ferrus OS**: demonstração do sistema de gestão industrial com 13 módulos (dados fictícios, salvos só no navegador) |
 | `/projetos/brisa` | **Brisa Temporadas**: vitrine de imóveis com reserva no Airbnb |
+| `/doceira/` | **Doceira Jefranciele**: loja de bolos, kits, doces e salgados com cena 3D guiada pela rolagem e carrinho que fecha no WhatsApp (microsite em `apps/doceira`) |
 | `/vetta/` | **Vetta**: sistema de gestão para varejo de calçados e moda (microsite em `apps/vetta`, veja abaixo) |
 | `/casa-beulah-park/` | **Lume Residence**: página estática de um imóvel, com tour em vídeo que acompanha a rolagem e detalhes de cada ambiente (arquivos em `public/casa-beulah-park/`) |
 
@@ -117,6 +118,7 @@ Projetos completos que têm o próprio `package.json` ficam em `apps/` e são ge
 | `apps/caete` | `/caete/` |
 | `apps/mensura` | `/mensura/` |
 | `apps/vetta` | `/vetta/` |
+| `apps/doceira` | `/doceira/` |
 
 Para trabalhar em um deles: `cd apps/support-cell-lab && npm install && npm run dev`.
 
@@ -156,6 +158,17 @@ ERP de varejo de calçados e moda (rede fictícia **Passo Leve**, 3 lojas). Reac
 | `src/estilo.css` | visual (cores em variáveis no começo do arquivo) |
 
 **Limites da demonstração:** a nota fiscal, a chave de acesso, o Pix e os pedidos de marketplace são simulados. O assistente roda no navegador por reconhecimento de intenção; para perguntas abertas, o próximo passo é um back-end com um modelo de linguagem usando as mesmas consultas como ferramentas. Para virar produto: banco de dados e login por usuário, emissor fiscal homologado com certificado A1, integração com adquirente/Pix e com os marketplaces.
+
+### Doceira Jefranciele · loja com bolo 3D (`apps/doceira`)
+
+Loja de uma confeiteira (preços e regras dos folhetos da cliente). React 19 + Vite + three.js, sem back-end. O carrinho fica no navegador (`localStorage`) e, no fim, o pedido vira uma mensagem pronta para o WhatsApp.
+
+- **Cena 3D** (`src/three/forno.ts`): um bolo feito do zero conforme a rolagem: trigo, ovos que quebram, fermento, açúcar, manteiga e leite caem na tigela, a massa é batida, vai para a forma, o forno abre, a câmera entra nele, o bolo cresce e dourada, sai, ganha chantilly, bicos, morangos e topper. Tudo é função do progresso de rolagem (sem física), então dá para rolar para frente e para trás. O three.js carrega depois da página (`import()`), e sem WebGL aparece uma versão estática.
+- **Legendas dos passos:** `PASSOS` em `src/components/Hero3D.tsx` (os números de progresso seguem os de `forno.ts`).
+- **Preços, sabores, regras (sinal de 50%, 5 dias, taxa de entrega, topper):** `src/data/catalogo.ts`. É o único arquivo que precisa mudar para atualizar o cardápio.
+- **WhatsApp:** `LOJA.whatsappNumero` em `src/data/catalogo.ts`; a mensagem é montada em `src/lib/whatsapp.ts`, com limpeza do texto digitado.
+- **Fotos:** `public/img/*.webp`, recortadas dos folhetos. Para trocar por fotos melhores, substitua mantendo o nome (quadradas, até ~640 px).
+- **Suposições a confirmar com a cliente:** o preço dos bolos (R$ 70 e R$ 85) foi tratado como **por kg**; tamanhos de 1 a 5 kg; salgadinhos de 25 em 25 a partir de 50; o Kit 02 não aparece nos folhetos e por isso não existe no site.
 
 ### Mensura · Escola de Metrologia (`apps/mensura`)
 

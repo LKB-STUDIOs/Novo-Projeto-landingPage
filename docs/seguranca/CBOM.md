@@ -18,7 +18,7 @@ Inventário de criptografia (Cryptography Bill of Materials) do site `lbk-studio
 | 6 | Imagens externas (Brisa Temporadas) | HTTPS do `images.unsplash.com` | Unsplash | Depende do TLS do Unsplash | Ativo |
 | 7 | Links para WhatsApp e Airbnb | HTTPS do destino; nenhum dado é enviado pelo site | Meta e Airbnb | Depende dos destinos | Ativo |
 
-Dados guardados no navegador (`localStorage`/`sessionStorage`) pelos demos (Ferrus, Mensura, Support Cell Lab, Vetta, Caeté) são fictícios e não são criptografados, por escolha: não há dado real de cliente.
+Dados guardados no navegador (`localStorage`/`sessionStorage`) pelos demos (Ferrus, Mensura, Support Cell Lab, Vetta, Caeté) são fictícios e não são criptografados, por escolha: não há dado real de cliente. O carrinho da Doceira Jefranciele (`apps/doceira`) guarda só itens e quantidades no `localStorage`; nome, endereço e data digitados no pedido ficam apenas na memória da página e seguem para o WhatsApp por link `https://wa.me`.
 
 ## Requisitos do PRD aplicados a este site
 
