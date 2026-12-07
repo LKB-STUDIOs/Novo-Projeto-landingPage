@@ -103,6 +103,18 @@ export const PROJETOS: Projeto[] = [
     href: `${BASE}vetta/`,
     telas: 4,
   },
+  {
+    id: "doceira",
+    nome: "Doceira Jefranciele",
+    tipo: "Loja · Confeitaria",
+    descricao:
+      "Loja de bolos, kits de festa, doces e salgados com um bolo 3D feito do zero conforme a rolagem: trigo, ovos e fermento caem na tigela, a massa vai ao forno e sai pronta. Carrinho com preços e pedido enviado já escrito para o WhatsApp.",
+    chips: ["Bolo 3D", "Carrinho", "Pedido no WhatsApp", "Calculadora de festa"],
+    cor: "#e9a3b4",
+    endereco: "doceira / loja",
+    href: `${BASE}doceira/`,
+    telas: 4,
+  },
 ];
 
 export const telasDo = (p: Projeto) =>
