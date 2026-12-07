@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
 import { Escudo } from "../components/Icones";
+import { SeloPQC } from "../components/SeloPQC";
 
 const ITENS = [
   ["HTTPS e cabeçalhos de segurança", "Conexão criptografada, proteção contra clickjacking e política de conteúdo restrita (CSP)."],
@@ -16,6 +17,7 @@ export function Seguranca() {
         <h2 id="titulo-seguranca">
           Bonito por fora, <span className="destaque">blindado</span> por dentro.
         </h2>
+        <SeloPQC />
       </div>
       <div className="seguranca-grade">
         {ITENS.map(([t, d], i) => (

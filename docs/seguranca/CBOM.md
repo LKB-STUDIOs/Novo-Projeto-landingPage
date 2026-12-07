@@ -49,7 +49,9 @@ Esta verificação não pôde ser feita da sessão de desenvolvimento (sem acess
    openssl s_client -connect lbk-studio.onrender.com:443 -groups X25519MLKEM768 </dev/null 2>/dev/null | grep -i "group"
    ```
 
-Se aparecer só X25519, o caminho do PRD é colocar o domínio próprio da LBK atrás da Cloudflare, que negocia X25519MLKEM768 com os navegadores em todos os planos, e manter o Render como origem.
+Se aparecer só X25519, o caminho do PRD é colocar o domínio próprio da LBK atrás da Cloudflare, que negocia X25519MLKEM768 com os navegadores em todos os planos, e manter o Render como origem. Passo a passo e como ligar o selo: [`PQC-site.md`](PQC-site.md).
+
+**Selo "Pós-quântico" no site:** desligado até a verificação acima (`src/lib/pqc.ts`); o teste `src/lib/pqc.test.ts` impede ligar sem registrar host e data.
 
 ## Pontos de atenção
 
