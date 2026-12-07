@@ -79,7 +79,7 @@ export function Carrinho() {
 
         {etapa === "enviado" ? (
           <div className="vazio">
-            <div className="grande" aria-hidden="true">💌</div>
+            <div className="grande" aria-hidden="true">✉</div>
             <h3>Pedido enviado para o WhatsApp!</h3>
             <p>Continue a conversa por lá: a {LOJA.nome} confirma a data e passa os dados para o sinal de {LOJA.sinalPercentual}%.</p>
             <button className="btn" onClick={() => { limpar(); setEtapa("itens"); abrirGaveta(false); }}>Concluir e limpar carrinho</button>
@@ -87,7 +87,7 @@ export function Carrinho() {
           </div>
         ) : linhas.length === 0 ? (
           <div className="vazio">
-            <div className="grande" aria-hidden="true">🧁</div>
+            <div className="grande" aria-hidden="true">✻</div>
             <h3>Seu carrinho está vazio</h3>
             <p>Escolha um bolo, um kit ou uns docinhos no cardápio.</p>
             <a className="btn" href="#cardapio" onClick={() => abrirGaveta(false)}>Ver cardápio</a>
