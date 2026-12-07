@@ -43,8 +43,11 @@ export function Carrinho() {
     };
   }, [aberto]);
 
+  // ao reabrir a gaveta depois de um envio, volta para a lista de itens
+  const estavaAberto = useRef(aberto);
   useEffect(() => {
-    if (aberto && etapa === "enviado" && linhas.length > 0) setEtapa("itens");
+    if (aberto && !estavaAberto.current && etapa === "enviado" && linhas.length > 0) setEtapa("itens");
+    estavaAberto.current = aberto;
   }, [aberto, etapa, linhas.length]);
 
   const avisos = useMemo(() => avisosDeMinimo(linhas), [linhas]);
@@ -58,12 +61,37 @@ export function Carrinho() {
   };
   const valido = !erros.nome && !erros.data && !erros.endereco && avisos.length === 0 && linhas.length > 0;
 
-  function enviar() {
+  const urlPedido = valido ? linkWhatsApp(mensagemPedido(linhas, d)) : undefined;
+  const faltando = [erros.nome && "nome", erros.data && "data", erros.endereco && "endereço"].filter(Boolean) as string[];
+
+  /** Leva o cliente até o primeiro campo com problema (no celular o erro pode estar fora da tela). */
+  function mostrarErro() {
     setTentou(true);
-    if (!valido) return;
-    const url = linkWhatsApp(mensagemPedido(linhas, d));
-    window.open(url, "_blank", "noopener,noreferrer");
-    setEtapa("enviado");
+    setTimeout(() => {
+      const campo = ref.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
+      campo?.scrollIntoView({ block: "center", behavior: "smooth" });
+      campo?.focus({ preventScroll: true });
+    }, 0);
+  }
+
+  /**
+   * O envio é um link de verdade (<a href>), não window.open: o Safari do iPhone e os navegadores
+   * de dentro do Instagram/Facebook bloqueiam window.open, mas sempre seguem um link tocado.
+   * A troca de etapa espera o toque terminar, senão o link sai da tela antes de navegar.
+   */
+  function aoTocarEnviar(e: React.MouseEvent<HTMLAnchorElement>) {
+    if (!valido) {
+      e.preventDefault();
+      mostrarErro();
+      return;
+    }
+    setTimeout(() => setEtapa("enviado"), 400);
+  }
+
+  function enviar() {
+    if (!valido || !urlPedido) return mostrarErro();
+    window.location.href = urlPedido;
+    setTimeout(() => setEtapa("enviado"), 400);
   }
 
   const set = <K extends keyof DadosPedido>(k: K, v: DadosPedido[K]) => setD((x) => ({ ...x, [k]: v }));
@@ -196,10 +224,19 @@ export function Carrinho() {
               )}
               <div className="linha-total forte"><span>Total</span><strong>{brl(t.total)}</strong></div>
               <small>Sinal de {LOJA.sinalPercentual}% ({brl(t.sinal)}) para reservar a data. Os outros {100 - LOJA.sinalPercentual}% ({brl(t.resto)}) no dia da encomenda.</small>
-              <button className="btn grande whats" onClick={enviar}>
+              {tentou && faltando.length > 0 && (
+                <p className="erro" role="alert">Falta preencher: {faltando.join(", ")}.</p>
+              )}
+              <a
+                className="btn grande whats"
+                href={urlPedido ?? "#"}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={aoTocarEnviar}
+              >
                 <IconeWhats />
                 Enviar pedido no WhatsApp
-              </button>
+              </a>
               <button className="link" onClick={() => setEtapa("itens")}>← Voltar aos itens</button>
             </footer>
           </>
