@@ -569,6 +569,8 @@ function Financeiro({ estado, atualizar }: PropsAba) {
 
 function Configuracoes({ estado, setEstado }: { estado: Estado; setEstado: (e: Estado) => void }) {
   const [aviso, setAviso] = useState("");
+  const [atual, setAtual] = useState("");
+  const [nova, setNova] = useState("");
   const arquivo = useRef<HTMLInputElement>(null);
 
   const exportar = () => {
@@ -594,6 +596,17 @@ function Configuracoes({ estado, setEstado }: { estado: Estado; setEstado: (e: E
     }
   };
 
+  const mudarSenha = async (e: FormEvent) => {
+    e.preventDefault();
+    try {
+      await acesso.trocarSenha(atual, nova);
+      setAtual(""); setNova("");
+      setAviso("Senha alterada neste navegador.");
+    } catch (err) {
+      setAviso(err instanceof Error ? err.message : "Não foi possível trocar a senha.");
+    }
+  };
+
   return (
     <>
       <Cabecalho titulo="Configurações" />
@@ -607,6 +620,15 @@ function Configuracoes({ estado, setEstado }: { estado: Estado; setEstado: (e: E
             <button className="adm-btn" onClick={() => arquivo.current?.click()}>Restaurar backup</button>
             <input ref={arquivo} type="file" accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) importar(f); e.target.value = ""; }} />
           </div>
+        </section>
+        <section className="adm-bloco">
+          <h2>Trocar senha</h2>
+          <p className="adm-sub">Vale para este navegador. Para mudar em todos os computadores, peça para atualizar as contas no deploy.</p>
+          <form className="adm-form" onSubmit={mudarSenha}>
+            <Campo rotulo="Senha atual"><input type="password" required autoComplete="current-password" value={atual} onChange={(e) => setAtual(e.target.value)} /></Campo>
+            <Campo rotulo="Nova senha"><input type="password" required minLength={acesso.SENHA_MINIMA} autoComplete="new-password" value={nova} onChange={(e) => setNova(e.target.value)} /></Campo>
+            <div className="adm-form-acoes"><button className="adm-btn adm-btn-primario">Salvar senha</button></div>
+          </form>
         </section>
         <section className="adm-bloco perigo">
           <h2>Zona de perigo</h2>

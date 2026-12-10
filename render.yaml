@@ -12,12 +12,8 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "22"
-      # administrador de /admin (valores gerados com: npm run admin:hash -- email senha)
-      - key: VITE_ADMIN_EMAIL
-        sync: false
-      - key: VITE_ADMIN_SAL
-        sync: false
-      - key: VITE_ADMIN_HASH
+      # contas de /admin (gere com: npm run admin:hash -- email:senha ...)
+      - key: VITE_ADMIN_USERS
         sync: false
     # todas as rotas do app (ex.: /projetos/ferrus) abrem o index.html
     routes:
