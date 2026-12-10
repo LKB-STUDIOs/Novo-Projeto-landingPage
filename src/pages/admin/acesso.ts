@@ -1,18 +1,22 @@
 /**
  * Acesso à Plataforma LBK.
  *
- * Importante: o site é estático (sem servidor). A senha protege os dados guardados
- * NESTE navegador contra quem abrir a página por curiosidade, mas não é autenticação
- * de servidor. A senha nunca é guardada: só um hash PBKDF2 (SHA-256) com sal aleatório.
+ * Não existe cadastro: só há login. O administrador é definido pela equipe no
+ * momento do deploy, por variáveis de ambiente (veja .env.example e
+ * `npm run admin:hash`). No navegador só existem o e-mail e um hash PBKDF2
+ * (SHA-256) com sal; a senha em si nunca é guardada nem publicada.
+ *
+ * Importante: o site é estático (sem servidor). Isto impede que qualquer
+ * visitante crie ou use uma conta, mas não substitui autenticação de servidor.
  */
 
-const CHAVE = "lbk-admin-acesso";
 const SESSAO = "lbk-admin-sessao";
 const ITERACOES = 310_000;
 const DURACAO_SESSAO = 8 * 60 * 60 * 1000; // 8 horas
-export const SENHA_MINIMA = 8;
 
-type Acesso = { email: string; sal: string; hash: string; iteracoes: number };
+const EMAIL = String(import.meta.env.VITE_ADMIN_EMAIL ?? "").trim().toLowerCase();
+const SAL = String(import.meta.env.VITE_ADMIN_SAL ?? "").trim();
+const HASH = String(import.meta.env.VITE_ADMIN_HASH ?? "").trim();
 
 const hex = (b: ArrayBuffer | Uint8Array) =>
   Array.from(b instanceof Uint8Array ? b : new Uint8Array(b), (x) => x.toString(16).padStart(2, "0")).join("");
@@ -36,50 +40,18 @@ function iguais(a: string, b: string): boolean {
   return d === 0;
 }
 
-function lerAcesso(): Acesso | null {
-  try {
-    const a = JSON.parse(localStorage.getItem(CHAVE) ?? "null");
-    return a && typeof a.hash === "string" && typeof a.sal === "string" ? a : null;
-  } catch {
-    return null;
-  }
-}
-
-const normalizar = (email: string) => email.trim().toLowerCase();
-
-export function temAcesso(): boolean {
-  return lerAcesso() !== null;
-}
-
-export function emailCadastrado(): string {
-  return lerAcesso()?.email ?? "";
-}
-
-export async function criarAcesso(email: string, senha: string): Promise<void> {
-  if (senha.length < SENHA_MINIMA) throw new Error(`A senha precisa de pelo menos ${SENHA_MINIMA} caracteres.`);
-  const sal = hex(crypto.getRandomValues(new Uint8Array(16)));
-  const acesso: Acesso = { email: normalizar(email), sal, hash: await derivar(senha, sal), iteracoes: ITERACOES };
-  localStorage.setItem(CHAVE, JSON.stringify(acesso));
-  abrirSessao();
-}
-
-export async function conferir(email: string, senha: string): Promise<boolean> {
-  const a = lerAcesso();
-  if (!a) return false;
-  const hash = await derivar(senha, a.sal, a.iteracoes);
-  return iguais(hash, a.hash) && normalizar(email) === a.email;
+/** Há um administrador configurado neste deploy? */
+export function configurado(): boolean {
+  return Boolean(EMAIL && SAL && HASH);
 }
 
 export async function entrar(email: string, senha: string): Promise<boolean> {
-  const ok = await conferir(email, senha);
+  if (!configurado()) return false;
+  // sempre faz a derivação, para o tempo de resposta não revelar se o e-mail existe
+  const hash = await derivar(senha, SAL);
+  const ok = iguais(hash, HASH) && email.trim().toLowerCase() === EMAIL;
   if (ok) abrirSessao();
   return ok;
-}
-
-export async function trocarSenha(atual: string, nova: string): Promise<void> {
-  const a = lerAcesso();
-  if (!a || !(await conferir(a.email, atual))) throw new Error("A senha atual não confere.");
-  await criarAcesso(a.email, nova);
 }
 
 function abrirSessao() {
@@ -87,6 +59,7 @@ function abrirSessao() {
 }
 
 export function sessaoAtiva(): boolean {
+  if (!configurado()) return false;
   try { return Number(sessionStorage.getItem(SESSAO)) > Date.now(); } catch { return false; }
 }
 
@@ -94,8 +67,6 @@ export function sair(): void {
   try { sessionStorage.removeItem(SESSAO); } catch { /* ok */ }
 }
 
-/** Remove o acesso (e o login) deste navegador. Os dados são apagados à parte. */
-export function removerAcesso(): void {
-  try { localStorage.removeItem(CHAVE); } catch { /* ok */ }
-  sair();
+export function emailAdmin(): string {
+  return EMAIL;
 }

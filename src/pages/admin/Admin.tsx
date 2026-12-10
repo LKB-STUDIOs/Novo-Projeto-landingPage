@@ -25,9 +25,7 @@ type Aba = (typeof ABAS)[number][0];
    ============================================================ */
 
 export default function Admin() {
-  const [fase, setFase] = useState<"criar" | "entrar" | "dentro">(() =>
-    !acesso.temAcesso() ? "criar" : acesso.sessaoAtiva() ? "dentro" : "entrar",
-  );
+  const [fase, setFase] = useState<"entrar" | "dentro">(() => (acesso.sessaoAtiva() ? "dentro" : "entrar"));
 
   useEffect(() => {
     const anterior = document.title;
@@ -40,14 +38,13 @@ export default function Admin() {
     return () => { document.title = anterior; meta.remove(); };
   }, []);
 
-  if (fase === "dentro") return <Plataforma aoSair={() => { acesso.sair(); setFase("entrar"); }} aoRemoverAcesso={() => setFase("criar")} />;
-  return <Entrada criar={fase === "criar"} aoEntrar={() => setFase("dentro")} />;
+  if (fase === "dentro") return <Plataforma aoSair={() => { acesso.sair(); setFase("entrar"); }} />;
+  return <Entrada aoEntrar={() => setFase("dentro")} />;
 }
 
-function Entrada({ criar, aoEntrar }: { criar: boolean; aoEntrar: () => void }) {
-  const [email, setEmail] = useState(criar ? "" : acesso.emailCadastrado());
+function Entrada({ aoEntrar }: { aoEntrar: () => void }) {
+  const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
-  const [confirma, setConfirma] = useState("");
   const [erro, setErro] = useState("");
   const [ocupado, setOcupado] = useState(false);
   const tentativas = useRef(0);
@@ -55,13 +52,9 @@ function Entrada({ criar, aoEntrar }: { criar: boolean; aoEntrar: () => void }) 
   const enviar = async (e: FormEvent) => {
     e.preventDefault();
     setErro("");
-    if (criar && senha !== confirma) return setErro("As senhas não são iguais.");
     setOcupado(true);
     try {
-      if (criar) {
-        await acesso.criarAcesso(email, senha);
-        aoEntrar();
-      } else if (await acesso.entrar(email, senha)) {
+      if (await acesso.entrar(email, senha)) {
         aoEntrar();
       } else {
         tentativas.current++;
@@ -69,8 +62,8 @@ function Entrada({ criar, aoEntrar }: { criar: boolean; aoEntrar: () => void }) 
         await new Promise((r) => setTimeout(r, Math.min(8000, 400 * 2 ** tentativas.current)));
         setErro("E-mail ou senha incorretos.");
       }
-    } catch (err) {
-      setErro(err instanceof Error ? err.message : "Não foi possível continuar.");
+    } catch {
+      setErro("Não foi possível continuar.");
     } finally {
       setOcupado(false);
     }
@@ -80,34 +73,18 @@ function Entrada({ criar, aoEntrar }: { criar: boolean; aoEntrar: () => void }) 
     <main className="adm adm-entrada">
       <form className="adm-cartao-entrada" onSubmit={enviar}>
         <p className="adm-marca">LBK<span>plataforma</span></p>
-        <h1>{criar ? "Criar acesso de administrador" : "Entrar na plataforma"}</h1>
-        <p className="adm-sub">
-          {criar
-            ? "Primeiro acesso neste navegador. Defina o e-mail e a senha do administrador."
-            : "Área restrita da equipe LBK System."}
-        </p>
+        <h1>Entrar na plataforma</h1>
+        <p className="adm-sub">Área restrita da equipe LBK System.</p>
         <label className="adm-campo">
           <span>E-mail</span>
           <input type="email" required autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} />
         </label>
         <label className="adm-campo">
           <span>Senha</span>
-          <input
-            type="password" required minLength={criar ? acesso.SENHA_MINIMA : undefined}
-            autoComplete={criar ? "new-password" : "current-password"}
-            value={senha} onChange={(e) => setSenha(e.target.value)}
-          />
+          <input type="password" required autoComplete="current-password" value={senha} onChange={(e) => setSenha(e.target.value)} />
         </label>
-        {criar && (
-          <label className="adm-campo">
-            <span>Confirmar senha</span>
-            <input type="password" required autoComplete="new-password" value={confirma} onChange={(e) => setConfirma(e.target.value)} />
-          </label>
-        )}
         {erro && <p className="adm-erro" role="alert">{erro}</p>}
-        <button className="adm-btn adm-btn-primario" disabled={ocupado}>
-          {ocupado ? "Aguarde…" : criar ? "Criar acesso e entrar" : "Entrar"}
-        </button>
+        <button className="adm-btn adm-btn-primario" disabled={ocupado}>{ocupado ? "Aguarde…" : "Entrar"}</button>
         <Link to="/" className="adm-voltar">← Voltar ao site</Link>
       </form>
     </main>
@@ -118,7 +95,7 @@ function Entrada({ criar, aoEntrar }: { criar: boolean; aoEntrar: () => void }) 
    Plataforma
    ============================================================ */
 
-function Plataforma({ aoSair, aoRemoverAcesso }: { aoSair: () => void; aoRemoverAcesso: () => void }) {
+function Plataforma({ aoSair }: { aoSair: () => void }) {
   const { aba: abaUrl } = useParams();
   const aba: Aba = ABAS.some(([k]) => k === abaUrl) ? (abaUrl as Aba) : "painel";
   const [estado, setEstado] = useState<Estado>(carregar);
@@ -151,7 +128,7 @@ function Plataforma({ aoSair, aoRemoverAcesso }: { aoSair: () => void; aoRemover
           ))}
         </nav>
         <div className="adm-lateral-pe">
-          <span className="adm-usuario" title={acesso.emailCadastrado()}>{acesso.emailCadastrado()}</span>
+          <span className="adm-usuario" title={acesso.emailAdmin()}>{acesso.emailAdmin()}</span>
           <Link to="/" className="adm-link">Ver site</Link>
           <button className="adm-link" onClick={aoSair}>Sair</button>
         </div>
@@ -164,7 +141,7 @@ function Plataforma({ aoSair, aoRemoverAcesso }: { aoSair: () => void; aoRemover
         {aba === "leads" && <Leads estado={estado} atualizar={atualizar} />}
         {aba === "projetos" && <Projetos estado={estado} atualizar={atualizar} />}
         {aba === "financeiro" && <Financeiro estado={estado} atualizar={atualizar} />}
-        {aba === "config" && <Configuracoes estado={estado} setEstado={setEstado} aoRemoverAcesso={aoRemoverAcesso} />}
+        {aba === "config" && <Configuracoes estado={estado} setEstado={setEstado} />}
       </main>
     </div>
   );
@@ -590,10 +567,8 @@ function Financeiro({ estado, atualizar }: PropsAba) {
 
 /* ---------- Configurações ---------- */
 
-function Configuracoes({ estado, setEstado, aoRemoverAcesso }: { estado: Estado; setEstado: (e: Estado) => void; aoRemoverAcesso: () => void }) {
+function Configuracoes({ estado, setEstado }: { estado: Estado; setEstado: (e: Estado) => void }) {
   const [aviso, setAviso] = useState("");
-  const [atual, setAtual] = useState("");
-  const [nova, setNova] = useState("");
   const arquivo = useRef<HTMLInputElement>(null);
 
   const exportar = () => {
@@ -619,17 +594,6 @@ function Configuracoes({ estado, setEstado, aoRemoverAcesso }: { estado: Estado;
     }
   };
 
-  const mudarSenha = async (e: FormEvent) => {
-    e.preventDefault();
-    try {
-      await acesso.trocarSenha(atual, nova);
-      setAtual(""); setNova("");
-      setAviso("Senha alterada.");
-    } catch (err) {
-      setAviso(err instanceof Error ? err.message : "Não foi possível trocar a senha.");
-    }
-  };
-
   return (
     <>
       <Cabecalho titulo="Configurações" />
@@ -644,14 +608,6 @@ function Configuracoes({ estado, setEstado, aoRemoverAcesso }: { estado: Estado;
             <input ref={arquivo} type="file" accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) importar(f); e.target.value = ""; }} />
           </div>
         </section>
-        <section className="adm-bloco">
-          <h2>Trocar senha</h2>
-          <form className="adm-form" onSubmit={mudarSenha}>
-            <Campo rotulo="Senha atual"><input type="password" required autoComplete="current-password" value={atual} onChange={(e) => setAtual(e.target.value)} /></Campo>
-            <Campo rotulo="Nova senha"><input type="password" required minLength={acesso.SENHA_MINIMA} autoComplete="new-password" value={nova} onChange={(e) => setNova(e.target.value)} /></Campo>
-            <div className="adm-form-acoes"><button className="adm-btn adm-btn-primario">Salvar senha</button></div>
-          </form>
-        </section>
         <section className="adm-bloco perigo">
           <h2>Zona de perigo</h2>
           <div className="adm-acoes">
@@ -660,11 +616,6 @@ function Configuracoes({ estado, setEstado, aoRemoverAcesso }: { estado: Estado;
                 apagarDados(); setEstado(validarEstado({})); setAviso("Dados apagados.");
               }
             }}>Apagar todos os dados</button>
-            <button className="adm-btn perigo" onClick={() => {
-              if (confirm("Remover o acesso de administrador deste navegador? Os dados continuam guardados; quem abrir /admin vai poder criar um novo acesso.")) {
-                acesso.removerAcesso(); aoRemoverAcesso();
-              }
-            }}>Remover acesso</button>
           </div>
         </section>
       </div>
