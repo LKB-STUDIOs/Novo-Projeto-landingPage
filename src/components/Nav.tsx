@@ -1,9 +1,10 @@
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { Link } from "react-router";
 import { linkWhatsApp } from "../lib/contato";
 import { rolarPara, travarPagina } from "../lib/scroll";
-import { IconeWhats } from "./Icones";
+import { IconeCadeado, IconeWhats } from "./Icones";
 import { Logo, MARCA_CUBO } from "./Logo";
 
 /** Tamanho do cubo quando vai para a margem, em relação ao da logo no topo. */
@@ -122,6 +123,12 @@ export function Nav({ pronto = true }: { pronto?: boolean }) {
           </a>
         ))}
       </nav>
+      {/* acesso da equipe à Plataforma LBK (/admin) */}
+      <motion.div className="nav-admin" style={{ opacity: menuOpacidade, visibility: menuVisivel }}>
+        <Link to="/admin" aria-label="Área administrativa">
+          <IconeCadeado size={15} /><span>Admin</span>
+        </Link>
+      </motion.div>
       <motion.a
         ref={cta}
         className="nav-cta"
@@ -175,6 +182,9 @@ export function Nav({ pronto = true }: { pronto?: boolean }) {
             <a className="btn" href={linkWhatsApp()} target="_blank" rel="noopener noreferrer">
               <IconeWhats /> WhatsApp
             </a>
+            <Link className="menu-admin" to="/admin" onClick={() => setAberto(false)}>
+              <IconeCadeado size={16} /> Área administrativa
+            </Link>
           </motion.nav>
         )}
       </AnimatePresence>,
