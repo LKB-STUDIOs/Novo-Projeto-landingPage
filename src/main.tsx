@@ -43,6 +43,7 @@ const Ferrus = lazy(() => import("./pages/ferrus/Ferrus"));
 const Brisa = lazy(() => import("./pages/brisa/Brisa"));
 const TodosProjetos = lazy(() => import("./pages/TodosProjetos"));
 const NaoEncontrada = lazy(() => import("./pages/NaoEncontrada"));
+const Admin = lazy(() => import("./pages/admin/Admin"));
 
 function Layout() {
   return (
@@ -66,6 +67,7 @@ const router = createBrowserRouter(
         { path: "projetos", element: <TodosProjetos /> },
         { path: "projetos/ferrus/:modulo?/:aba?", element: <Ferrus /> },
         { path: "projetos/brisa", element: <Brisa /> },
+        { path: "admin/:aba?", element: <Admin /> },
         { path: "*", element: <NaoEncontrada /> },
       ],
     },

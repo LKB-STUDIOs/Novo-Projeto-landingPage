@@ -20,6 +20,7 @@ Requer Node 20.19 ou mais recente.
 |---|---|
 | `/` | Portfólio: cena 3D guiada pela rolagem, serviços, processo, nichos, projetos, segurança, equipe e contato |
 | `/projetos/ferrus` | **Ferrus OS**: demonstração do sistema de gestão industrial com 13 módulos (dados fictícios, salvos só no navegador) |
+| `/admin` | **Plataforma LBK**: área interna da equipe (botão "Admin" no cabeçalho): painel, leads em quadro por etapa, projetos com prazo e responsável, financeiro e backup. Veja abaixo |
 | `/projetos/brisa` | **Brisa Temporadas**: vitrine de imóveis com reserva no Airbnb |
 | `/doceira/` | **Doceira Jefranciele**: loja de bolos, kits, doces e salgados com cena 3D guiada pela rolagem e carrinho que fecha no WhatsApp (microsite em `apps/doceira`) |
 | `/vetta/` | **Vetta**: sistema de gestão para varejo de calçados e moda (microsite em `apps/vetta`, veja abaixo) |
@@ -44,6 +45,26 @@ public/equipe/            fotos da equipe: lahel.jpg, bruno.jpg, kenni.jpg (veja
 
 **Trocar o WhatsApp:** edite `src/lib/contato.ts`. Todos os botões usam esse arquivo.
 **Trocar imóveis da Brisa:** edite `src/pages/brisa/imoveis.ts` e, no campo `airbnb`, cole o link do anúncio real.
+
+### Plataforma LBK (`src/pages/admin/`)
+
+Área administrativa do estúdio, aberta pelo botão **Admin** no cabeçalho da página inicial.
+
+- **Primeiro acesso:** quem abrir `/admin` num navegador sem acesso criado define o e-mail e a senha do administrador.
+- **Painel:** leads em aberto, valor em negociação, conversão, projetos ativos e atrasados, resultado do mês, gráfico de 6 meses e próximos prazos.
+- **Leads:** quadro por etapa (novo → em contato → proposta → fechado/perdido); lead fechado vira projeto com um clique.
+- **Projetos:** status, progresso, prazo, valor e responsável (Lahel, Bruno, Kenni).
+- **Financeiro:** receitas e despesas por mês.
+- **Configurações:** baixar e restaurar backup (JSON), trocar senha, apagar dados.
+
+**Limite importante:** o site é estático, sem servidor. Os dados ficam só no navegador de quem usa (localStorage) e não são compartilhados entre computadores, a não ser pelo backup. A senha (guardada como hash PBKDF2, nunca em texto) protege os dados daquele navegador, mas não é login de servidor. Para uso por toda a equipe com dados compartilhados, o próximo passo é um back-end com banco de dados e autenticação.
+
+| Arquivo | Para quê |
+|---|---|
+| `Admin.tsx` | telas |
+| `dados.ts` | tipos, validação, indicadores, dados de exemplo |
+| `acesso.ts` | criação de acesso, login e sessão (8 h) |
+| `admin.css` | visual |
 
 ### Ferrus OS (`src/pages/ferrus/`)
 
