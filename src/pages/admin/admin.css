@@ -76,7 +76,7 @@
 .adm-indicadores.tres { grid-template-columns: repeat(3, 1fr); }
 .adm-indicador { display: flex; flex-direction: column; gap: 6px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--bg-2); min-width: 0; }
 .adm-indicador span { color: var(--muted); font-size: 0.8rem; }
-.adm-indicador strong { font-family: var(--font-display); font-stretch: var(--display-largura); font-size: 1.6rem; line-height: 1.1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.adm-indicador strong { font-family: var(--font-display); font-stretch: var(--display-largura); font-size: clamp(1.15rem, 1.7vw, 1.6rem); line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .adm-indicador small { color: var(--muted); font-size: 0.78rem; }
 .adm-indicador.bom strong { color: #5fe3a1; }
 .adm-indicador.ruim strong { color: #ff8a8e; }
@@ -182,3 +182,41 @@
 @media (max-width: 480px) {
   .adm-indicadores { grid-template-columns: 1fr; }
 }
+
+/* ---- Reuniões, metas, financeiro, contratos ---- */
+.adm code { font-family: var(--font-mono, monospace); font-size: 0.85em; background: rgb(255 255 255 / 0.06); padding: 1px 6px; border-radius: 6px; }
+.adm-subabas { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
+.adm-subabas button { background: none; border: 0; color: var(--muted); padding: 10px 14px; font-weight: 600; font-size: 0.9rem; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.adm-subabas button:hover { color: var(--text); }
+.adm-subabas button.ativo { color: var(--text); border-bottom-color: var(--accent); }
+.adm-pautas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 16px; align-items: start; }
+.adm-pauta { display: flex; flex-direction: column; gap: 12px; padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--bg-2); min-width: 0; }
+.adm-pauta header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.adm-pauta h3 { font-size: 1rem; overflow-wrap: anywhere; }
+.adm-pauta.votacao { border-color: rgb(56 200 245 / 0.45); }
+.adm-texto { white-space: pre-wrap; color: var(--text); font-size: 0.9rem; overflow-wrap: anywhere; }
+.adm-decisao { padding: 10px 12px; border-radius: 10px; background: rgb(56 200 245 / 0.08); font-size: 0.9rem; }
+.adm-chip { flex: none; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line-2); font-size: 0.75rem; color: var(--muted); white-space: nowrap; }
+.adm-chip.st-votacao, .adm-chip.ct-ativo { color: var(--accent); border-color: rgb(56 200 245 / 0.5); }
+.adm-chip.st-decidida { color: #7ee2a8; border-color: rgb(126 226 168 / 0.5); }
+.adm-votos { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.adm-votos small { flex-basis: 100%; }
+.adm-voto { padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line-2); background: none; color: var(--text); font-size: 0.85rem; }
+.adm-voto b { margin-left: 4px; }
+.adm-voto:disabled { opacity: 0.7; cursor: default; }
+.adm-voto.meu.sim { background: rgb(126 226 168 / 0.18); border-color: #7ee2a8; }
+.adm-voto.meu.nao { background: rgb(255 90 95 / 0.18); border-color: #ff8a8e; }
+.adm-voto.meu.abstencao { background: rgb(255 255 255 / 0.1); }
+.adm-progresso { height: 8px; border-radius: 999px; background: rgb(255 255 255 / 0.08); overflow: hidden; }
+.adm-progresso i { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+.adm-kanban { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.adm-coluna { display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--bg-2); }
+.adm-coluna h2 { margin: 0 0 4px; display: flex; justify-content: space-between; }
+.adm-cartao { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--bg); }
+.adm-cartao.atrasado { border-color: rgb(255 90 95 / 0.6); }
+.adm-cartao small { color: var(--muted); }
+.adm-cartao-acoes { display: flex; justify-content: space-between; gap: 8px; }
+.adm-cartao-acoes button { background: none; border: 0; color: var(--accent); font-size: 0.82rem; padding: 4px 2px; }
+.adm-barra-mes.futuro .adm-barra-par i { opacity: 0.45; }
+.adm details summary { cursor: pointer; color: var(--muted); font-size: 0.85rem; }
+@media (max-width: 900px) { .adm-kanban { grid-template-columns: 1fr; } }

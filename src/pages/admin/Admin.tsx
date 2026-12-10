@@ -1,21 +1,29 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import "@fontsource-variable/saira/wdth.css";
 import "@fontsource-variable/jetbrains-mono";
 import "./admin.css";
 import * as acesso from "./acesso";
+import Reunioes from "./Reunioes";
+import Metas from "./Metas";
+import FinanceiroNuvem from "./FinanceiroNuvem";
+import Contratos from "./Contratos";
+import { Campo, Cabecalho, Indicador, Janela, SemNuvem, substituir, valorDe } from "./ui";
 import {
   EQUIPE, ETAPAS, NOME_ETAPA, NOME_STATUS, SERVICOS, STATUS,
   apagarDados, atrasado, carregar, exemplo, formatarData, formatarMoeda, hojeISO, novoId,
   projetoDoLead, resumir, salvar, validarEstado,
-  type Estado, type Etapa, type Lancamento, type Lead, type Projeto,
+  type Estado, type Etapa, type Lead, type Projeto,
 } from "./dados";
 
 const ABAS = [
   ["painel", "Painel"],
   ["leads", "Leads"],
   ["projetos", "Projetos"],
+  ["reunioes", "Reuniões"],
+  ["metas", "Metas e tarefas"],
   ["financeiro", "Financeiro"],
+  ["contratos", "Contratos"],
   ["config", "Configurações"],
 ] as const;
 type Aba = (typeof ABAS)[number][0];
@@ -25,7 +33,14 @@ type Aba = (typeof ABAS)[number][0];
    ============================================================ */
 
 export default function Admin() {
-  const [fase, setFase] = useState<"entrar" | "dentro">(() => (acesso.sessaoAtiva() ? "dentro" : "entrar"));
+  const [fase, setFase] = useState<"carregando" | "entrar" | "dentro">(() =>
+    acesso.modoNuvem ? "carregando" : acesso.sessaoAtiva() ? "dentro" : "entrar",
+  );
+
+  // modo nuvem: recupera o login guardado no aparelho
+  useEffect(() => {
+    if (acesso.modoNuvem) acesso.restaurarSessao().then((ok) => setFase(ok ? "dentro" : "entrar"));
+  }, []);
 
   useEffect(() => {
     const anterior = document.title;
@@ -38,6 +53,7 @@ export default function Admin() {
     return () => { document.title = anterior; meta.remove(); };
   }, []);
 
+  if (fase === "carregando") return <main className="adm adm-entrada" aria-busy="true" />;
   if (fase === "dentro") return <Plataforma aoSair={() => { acesso.sair(); setFase("entrar"); }} />;
   return <Entrada aoEntrar={() => setFase("dentro")} />;
 }
@@ -140,32 +156,22 @@ function Plataforma({ aoSair }: { aoSair: () => void }) {
         {aba === "painel" && <Painel estado={estado} preencher={() => setEstado(exemplo())} />}
         {aba === "leads" && <Leads estado={estado} atualizar={atualizar} />}
         {aba === "projetos" && <Projetos estado={estado} atualizar={atualizar} />}
-        {aba === "financeiro" && <Financeiro estado={estado} atualizar={atualizar} />}
+        {aba === "reunioes" && (acesso.modoNuvem ? <Reunioes /> : <Nuvem titulo="Reuniões" />)}
+        {aba === "metas" && (acesso.modoNuvem ? <Metas /> : <Nuvem titulo="Metas e tarefas" />)}
+        {aba === "financeiro" && (acesso.modoNuvem ? <FinanceiroNuvem /> : <Nuvem titulo="Financeiro" />)}
+        {aba === "contratos" && (acesso.modoNuvem ? <Contratos /> : <Nuvem titulo="Contratos" />)}
         {aba === "config" && <Configuracoes estado={estado} setEstado={setEstado} />}
       </main>
     </div>
   );
 }
 
-function Cabecalho({ titulo, sub, children }: { titulo: string; sub?: string; children?: ReactNode }) {
+function Nuvem({ titulo }: { titulo: string }) {
   return (
-    <header className="adm-cabecalho">
-      <div>
-        <h1>{titulo}</h1>
-        {sub && <p className="adm-sub">{sub}</p>}
-      </div>
-      {children && <div className="adm-acoes">{children}</div>}
-    </header>
-  );
-}
-
-function Indicador({ rotulo, valor, detalhe, tom }: { rotulo: string; valor: string; detalhe?: string; tom?: "bom" | "ruim" }) {
-  return (
-    <div className={`adm-indicador ${tom ?? ""}`}>
-      <span>{rotulo}</span>
-      <strong>{valor}</strong>
-      {detalhe && <small>{detalhe}</small>}
-    </div>
+    <>
+      <Cabecalho titulo={titulo} />
+      <SemNuvem />
+    </>
   );
 }
 
@@ -174,8 +180,7 @@ function Indicador({ rotulo, valor, detalhe, tom }: { rotulo: string; valor: str
 function Painel({ estado, preencher }: { estado: Estado; preencher: () => void }) {
   const hoje = hojeISO();
   const r = useMemo(() => resumir(estado, hoje), [estado, hoje]);
-  const vazio = !estado.leads.length && !estado.projetos.length && !estado.lancamentos.length;
-  const maior = Math.max(1, ...r.meses.flatMap((m) => [m.receita, m.despesa]));
+  const vazio = !estado.leads.length && !estado.projetos.length;
   const prazos = estado.projetos
     .filter((p) => p.status !== "entregue" && p.prazo)
     .sort((a, b) => a.prazo.localeCompare(b.prazo))
@@ -186,34 +191,17 @@ function Painel({ estado, preencher }: { estado: Estado; preencher: () => void }
       <Cabecalho titulo="Painel" sub={`Visão geral do estúdio · ${formatarData(hoje)}`} />
       {vazio && (
         <div className="adm-aviso">
-          <p>A plataforma ainda está vazia. Cadastre leads, projetos e lançamentos nas abas ao lado, ou carregue dados de exemplo para conhecer.</p>
+          <p>A plataforma ainda está vazia. Cadastre leads e projetos nas abas ao lado, ou carregue dados de exemplo para conhecer.</p>
           <button className="adm-btn" onClick={preencher}>Carregar exemplo</button>
         </div>
       )}
-      <section className="adm-indicadores">
+      <section className="adm-indicadores tres">
         <Indicador rotulo="Leads em aberto" valor={String(r.leadsAbertos)} detalhe={`${formatarMoeda(r.valorPipeline)} em negociação`} />
         <Indicador rotulo="Conversão" valor={r.conversao === null ? "—" : `${Math.round(r.conversao * 100)}%`} detalhe="fechados ÷ (fechados + perdidos)" />
         <Indicador rotulo="Projetos ativos" valor={String(r.projetosAtivos)} detalhe={r.projetosAtrasados ? `${r.projetosAtrasados} com prazo vencido` : "nenhum atrasado"} tom={r.projetosAtrasados ? "ruim" : undefined} />
-        <Indicador rotulo="Resultado do mês" valor={formatarMoeda(r.receitaMes - r.despesaMes)} detalhe={`${formatarMoeda(r.receitaMes)} entrou · ${formatarMoeda(r.despesaMes)} saiu`} tom={r.receitaMes - r.despesaMes >= 0 ? "bom" : "ruim"} />
       </section>
 
       <div className="adm-grade-2">
-        <section className="adm-bloco">
-          <h2>Receitas e despesas · 6 meses</h2>
-          <div className="adm-barras" role="img" aria-label="Gráfico de receitas e despesas dos últimos 6 meses">
-            {r.meses.map((m) => (
-              <div key={m.mes} className="adm-barra-mes" title={`${m.mes}: ${formatarMoeda(m.receita)} receita, ${formatarMoeda(m.despesa)} despesa`}>
-                <div className="adm-barra-par">
-                  <i className="receita" style={{ height: `${(m.receita / maior) * 100}%` }} />
-                  <i className="despesa" style={{ height: `${(m.despesa / maior) * 100}%` }} />
-                </div>
-                <span>{m.mes}</span>
-              </div>
-            ))}
-          </div>
-          <p className="adm-legenda"><i className="receita" /> Receita <i className="despesa" /> Despesa · Saldo acumulado: <strong>{formatarMoeda(r.saldoTotal)}</strong></p>
-        </section>
-
         <section className="adm-bloco">
           <h2>Funil de leads</h2>
           <ul className="adm-funil">
@@ -246,31 +234,6 @@ function Painel({ estado, preencher }: { estado: Estado; preencher: () => void }
 }
 
 /* ---------- Formulários ---------- */
-
-function Janela({ titulo, aoFechar, children }: { titulo: string; aoFechar: () => void; children: ReactNode }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const d = ref.current;
-    if (d && !d.open) d.showModal();
-  }, []);
-  return (
-    <dialog ref={ref} className="adm-janela" onClose={aoFechar} onCancel={aoFechar} aria-label={titulo}>
-      <h2>{titulo}</h2>
-      {children}
-    </dialog>
-  );
-}
-
-function Campo({ rotulo, children, largo }: { rotulo: string; children: ReactNode; largo?: boolean }) {
-  return (
-    <label className={`adm-campo ${largo ? "largo" : ""}`}>
-      <span>{rotulo}</span>
-      {children}
-    </label>
-  );
-}
-
-const valorDe = (v: string) => Math.max(0, Number(v.replace(/\./g, "").replace(",", ".")) || 0);
 
 function FormLead({ inicial, aoSalvar, aoFechar }: { inicial?: Lead; aoSalvar: (l: Lead) => void; aoFechar: () => void }) {
   const [l, setL] = useState<Lead>(
@@ -342,39 +305,6 @@ function FormProjeto({ inicial, aoSalvar, aoFechar }: { inicial?: Projeto; aoSal
     </Janela>
   );
 }
-
-function FormLancamento({ inicial, aoSalvar, aoFechar }: { inicial?: Lancamento; aoSalvar: (f: Lancamento) => void; aoFechar: () => void }) {
-  const [f, setF] = useState<Lancamento>(
-    inicial ?? { id: novoId(), tipo: "receita", descricao: "", categoria: "Projeto", valor: 0, data: hojeISO() },
-  );
-  const m = <K extends keyof Lancamento>(k: K, v: Lancamento[K]) => setF((x) => ({ ...x, [k]: v }));
-  return (
-    <Janela titulo={inicial ? "Editar lançamento" : "Novo lançamento"} aoFechar={aoFechar}>
-      <form className="adm-form" onSubmit={(e) => { e.preventDefault(); aoSalvar(f); }}>
-        <Campo rotulo="Tipo">
-          <select value={f.tipo} onChange={(e) => m("tipo", e.target.value as Lancamento["tipo"])}>
-            <option value="receita">Receita</option>
-            <option value="despesa">Despesa</option>
-          </select>
-        </Campo>
-        <Campo rotulo="Data"><input type="date" required value={f.data} onChange={(e) => m("data", e.target.value)} /></Campo>
-        <Campo rotulo="Descrição" largo><input required maxLength={160} value={f.descricao} onChange={(e) => m("descricao", e.target.value)} /></Campo>
-        <Campo rotulo="Categoria"><input maxLength={60} list="adm-categorias" value={f.categoria} onChange={(e) => m("categoria", e.target.value)} /></Campo>
-        <datalist id="adm-categorias">
-          {["Projeto", "Recorrente", "Infraestrutura", "Ferramentas", "Marketing", "Impostos", "Pessoal"].map((c) => <option key={c} value={c} />)}
-        </datalist>
-        <Campo rotulo="Valor (R$)"><input required inputMode="decimal" defaultValue={f.valor || ""} onChange={(e) => m("valor", valorDe(e.target.value))} /></Campo>
-        <div className="adm-form-acoes">
-          <button type="button" className="adm-btn" onClick={aoFechar}>Cancelar</button>
-          <button className="adm-btn adm-btn-primario">Salvar</button>
-        </div>
-      </form>
-    </Janela>
-  );
-}
-
-const substituir = <T extends { id: string }>(lista: T[], item: T) =>
-  lista.some((x) => x.id === item.id) ? lista.map((x) => (x.id === item.id ? item : x)) : [item, ...lista];
 
 type PropsAba = { estado: Estado; atualizar: (f: (e: Estado) => Estado) => void };
 
@@ -509,62 +439,6 @@ function Projetos({ estado, atualizar }: PropsAba) {
 
 /* ---------- Financeiro ---------- */
 
-function Financeiro({ estado, atualizar }: PropsAba) {
-  const [editando, setEditando] = useState<Lancamento | "novo" | null>(null);
-  const [mes, setMes] = useState(hojeISO().slice(0, 7));
-  const doMes = estado.lancamentos.filter((f) => f.data.startsWith(mes)).sort((a, b) => b.data.localeCompare(a.data));
-  const receita = doMes.filter((f) => f.tipo === "receita").reduce((s, f) => s + f.valor, 0);
-  const despesa = doMes.filter((f) => f.tipo === "despesa").reduce((s, f) => s + f.valor, 0);
-
-  const remover = (f: Lancamento) => {
-    if (confirm(`Excluir "${f.descricao}"?`)) atualizar((e) => ({ ...e, lancamentos: e.lancamentos.filter((x) => x.id !== f.id) }));
-  };
-
-  return (
-    <>
-      <Cabecalho titulo="Financeiro" sub="Entradas e saídas do estúdio.">
-        <input className="adm-busca" type="month" value={mes} onChange={(e) => e.target.value && setMes(e.target.value)} aria-label="Mês" />
-        <button className="adm-btn adm-btn-primario" onClick={() => setEditando("novo")}>+ Lançamento</button>
-      </Cabecalho>
-      <section className="adm-indicadores tres">
-        <Indicador rotulo="Receitas" valor={formatarMoeda(receita)} tom="bom" />
-        <Indicador rotulo="Despesas" valor={formatarMoeda(despesa)} tom="ruim" />
-        <Indicador rotulo="Resultado" valor={formatarMoeda(receita - despesa)} tom={receita - despesa >= 0 ? "bom" : "ruim"} />
-      </section>
-      <section className="adm-bloco">
-        {doMes.length ? (
-          <div className="adm-tabela-rolagem">
-            <table className="adm-tabela">
-              <thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th className="num">Valor</th><th /></tr></thead>
-              <tbody>
-                {doMes.map((f) => (
-                  <tr key={f.id}>
-                    <td>{formatarData(f.data)}</td>
-                    <td>{f.descricao}</td>
-                    <td>{f.categoria}</td>
-                    <td className={`num ${f.tipo}`}>{f.tipo === "despesa" ? "−" : "+"} {formatarMoeda(f.valor)}</td>
-                    <td className="adm-tabela-acoes">
-                      <button onClick={() => setEditando(f)}>Editar</button>
-                      <button className="perigo" onClick={() => remover(f)}>Excluir</button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : <p className="adm-vazio">Nenhum lançamento neste mês.</p>}
-      </section>
-      {editando && (
-        <FormLancamento
-          inicial={editando === "novo" ? undefined : editando}
-          aoFechar={() => setEditando(null)}
-          aoSalvar={(f) => { atualizar((e) => ({ ...e, lancamentos: substituir(e.lancamentos, f) })); setEditando(null); }}
-        />
-      )}
-    </>
-  );
-}
-
 /* ---------- Configurações ---------- */
 
 function Configuracoes({ estado, setEstado }: { estado: Estado; setEstado: (e: Estado) => void }) {
@@ -623,7 +497,7 @@ function Configuracoes({ estado, setEstado }: { estado: Estado; setEstado: (e: E
         </section>
         <section className="adm-bloco">
           <h2>Trocar senha</h2>
-          <p className="adm-sub">Vale para este navegador. Para mudar em todos os computadores, peça para atualizar as contas no deploy.</p>
+          <p className="adm-sub">{acesso.modoNuvem ? "Vale em todos os seus aparelhos." : "Vale para este navegador. Para mudar em todos os computadores, peça para atualizar as contas no deploy."}</p>
           <form className="adm-form" onSubmit={mudarSenha}>
             <Campo rotulo="Senha atual"><input type="password" required autoComplete="current-password" value={atual} onChange={(e) => setAtual(e.target.value)} /></Campo>
             <Campo rotulo="Nova senha"><input type="password" required minLength={acesso.SENHA_MINIMA} autoComplete="new-password" value={nova} onChange={(e) => setNova(e.target.value)} /></Campo>

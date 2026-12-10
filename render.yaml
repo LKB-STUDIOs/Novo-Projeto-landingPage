@@ -15,6 +15,11 @@ services:
       # contas de /admin (gere com: npm run admin:hash -- email:senha ...)
       - key: VITE_ADMIN_USERS
         sync: false
+      # banco online (docs/supabase.md)
+      - key: VITE_SUPABASE_URL
+        sync: false
+      - key: VITE_SUPABASE_ANON_KEY
+        sync: false
     # todas as rotas do app (ex.: /projetos/ferrus) abrem o index.html
     routes:
       - type: rewrite
