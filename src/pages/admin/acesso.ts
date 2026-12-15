@@ -1,5 +1,5 @@
 /**
- * Acesso à Plataforma LBK.
+ * Acesso à Plataforma Ápice.
  *
  * Não existe cadastro: só há login. As contas dos sócios são definidas pela
  * equipe no deploy, na variável VITE_ADMIN_USERS (veja .env.example e

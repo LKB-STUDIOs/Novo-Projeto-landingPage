@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import "@fontsource-variable/saira/wdth.css";
 import "@fontsource-variable/jetbrains-mono";
+import "@fontsource-variable/sora";
 import "./home.css";
 
 export default function NaoEncontrada() {

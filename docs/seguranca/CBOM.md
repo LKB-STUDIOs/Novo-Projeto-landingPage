@@ -1,4 +1,4 @@
-# CBOM: site de portfólio da LBK System
+# CBOM: site de portfólio da Ápice
 
 Inventário de criptografia (Cryptography Bill of Materials) do site `lbk-studio.onrender.com` e dos microsites publicados com ele. Atualizar a cada entrega que mexa em hospedagem, dependências ou dados.
 
@@ -49,7 +49,7 @@ Dados guardados no navegador (`localStorage`/`sessionStorage`) pelos demos (Ferr
    openssl s_client -connect lbk-studio.onrender.com:443 -groups X25519MLKEM768 </dev/null 2>/dev/null | grep -i "group"
    ```
 
-Se aparecer só X25519, o caminho do PRD é colocar o domínio próprio da LBK atrás da Cloudflare, que negocia X25519MLKEM768 com os navegadores em todos os planos, e manter o Render como origem. Passo a passo e como ligar o selo: [`PQC-site.md`](PQC-site.md).
+Se aparecer só X25519, o caminho do PRD é colocar o domínio próprio da Ápice atrás da Cloudflare, que negocia X25519MLKEM768 com os navegadores em todos os planos, e manter o Render como origem. Passo a passo e como ligar o selo: [`PQC-site.md`](PQC-site.md).
 
 **Selo "Pós-quântico" no site:** ligado em 07/12/2026 após a verificação em `lbk-studio.onrender.com` (`src/lib/pqc.ts`). Ao mudar de hospedagem ou domínio, verificar de novo e atualizar `host` e `verificadoEm`.
 

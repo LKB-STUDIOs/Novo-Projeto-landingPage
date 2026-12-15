@@ -3,11 +3,11 @@ import type { PointerEvent } from "react";
 
 const SERVICOS = [
   { n: "01", t: "Sites institucionais", d: "Presença profissional, rápida e fácil de achar no Google.", c: "var(--accent)" },
-  { n: "02", t: "Landing pages", d: "Páginas focadas em conversão para campanhas e lançamentos.", c: "var(--violet)" },
-  { n: "03", t: "Lojas virtuais", d: "Catálogo, carrinho e pagamento, integrados ao WhatsApp.", c: "var(--mint)" },
-  { n: "04", t: "Sistemas sob medida", d: "Gestão, produção, estoque e relatórios do jeito da sua empresa.", c: "var(--amber)" },
-  { n: "05", t: "Automação e IA", d: "Atendimento, prospecção e tarefas repetitivas no piloto automático.", c: "#8fb4ff" },
-  { n: "06", t: "Manutenção e SEO", d: "Seu site sempre atualizado, seguro e subindo nas buscas.", c: "#ff8fab" },
+  { n: "02", t: "Landing pages", d: "Páginas focadas em conversão para campanhas e lançamentos.", c: "var(--accent)" },
+  { n: "03", t: "Lojas virtuais", d: "Catálogo, carrinho e pagamento, integrados ao WhatsApp.", c: "var(--accent)" },
+  { n: "04", t: "Sistemas sob medida", d: "Gestão, produção, estoque e relatórios do jeito da sua empresa.", c: "var(--accent)" },
+  { n: "05", t: "Automação e IA", d: "Atendimento, prospecção e tarefas repetitivas no piloto automático.", c: "var(--accent)" },
+  { n: "06", t: "Manutenção e SEO", d: "Seu site sempre atualizado, seguro e subindo nas buscas.", c: "var(--accent)" },
 ];
 
 function Cartao({ s, i }: { s: (typeof SERVICOS)[number]; i: number }) {

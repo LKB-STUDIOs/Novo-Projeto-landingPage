@@ -1,6 +1,6 @@
-# LBK System: site e microsites
+# Ápice: site e microsites
 
-Site da **LBK System** (Lahel, Bruno e Kenni) em **React 19 + Vite 8 + TypeScript**, com animações em **GSAP**, **Motion** e **Three.js** (React Three Fiber).
+Site da **Ápice** (Lahel, Bruno e Kenni) em **React 19 + Vite 8 + TypeScript**, com animações em **GSAP**, **Motion** e **Three.js** (React Three Fiber).
 
 ## Rodar
 
@@ -20,7 +20,7 @@ Requer Node 20.19 ou mais recente.
 |---|---|
 | `/` | Portfólio: cena 3D guiada pela rolagem, serviços, processo, nichos, projetos, segurança, equipe e contato |
 | `/projetos/ferrus` | **Ferrus OS**: demonstração do sistema de gestão industrial com 13 módulos (dados fictícios, salvos só no navegador) |
-| `/admin` | **Plataforma LBK**: área interna da equipe (botão "Admin" no cabeçalho): painel, leads em quadro por etapa, projetos com prazo e responsável, financeiro e backup. Veja abaixo |
+| `/admin` | **Plataforma Ápice**: área interna da equipe (botão "Admin" no cabeçalho): painel, leads em quadro por etapa, projetos com prazo e responsável, financeiro e backup. Veja abaixo |
 | `/projetos/brisa` | **Brisa Temporadas**: vitrine de imóveis com reserva no Airbnb |
 | `/doceira/` | **Doceira Jefranciele**: loja de bolos, kits, doces e salgados com cena 3D guiada pela rolagem e carrinho que fecha no WhatsApp (microsite em `apps/doceira`) |
 | `/vetta/` | **Vetta**: sistema de gestão para varejo de calçados e moda (microsite em `apps/vetta`, veja abaixo) |
@@ -46,7 +46,7 @@ public/equipe/            fotos da equipe: lahel.jpg, bruno.jpg, kenni.jpg (veja
 **Trocar o WhatsApp:** edite `src/lib/contato.ts`. Todos os botões usam esse arquivo.
 **Trocar imóveis da Brisa:** edite `src/pages/brisa/imoveis.ts` e, no campo `airbnb`, cole o link do anúncio real.
 
-### Plataforma LBK (`src/pages/admin/`)
+### Plataforma Ápice (`src/pages/admin/`)
 
 Área administrativa do estúdio, aberta pelo botão **Admin** no cabeçalho da página inicial.
 
@@ -127,7 +127,7 @@ O GitHub Pages não permite configurar cabeçalhos HTTP. Para ter HSTS e anti-cl
 
 ## Direitos autorais
 
-© LBK System. Todos os direitos reservados. O código está público para consulta e portfólio; copiar, modificar, redistribuir ou usar comercialmente exige autorização por escrito. Veja `LICENSE`.
+© Ápice. Todos os direitos reservados. O código está público para consulta e portfólio; copiar, modificar, redistribuir ou usar comercialmente exige autorização por escrito. Veja `LICENSE`.
 
 ## Microsites com build próprio
 

@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import { Link } from "react-router";
 import { linkWhatsApp } from "../lib/contato";
 import { rolarPara, travarPagina } from "../lib/scroll";
+import { BotaoTema } from "./BotaoTema";
 import { IconeCadeado, IconeWhats } from "./Icones";
 import { Logo, MARCA_CUBO } from "./Logo";
 
@@ -27,9 +28,9 @@ export function Nav({ pronto = true }: { pronto?: boolean }) {
   // ao destravar a página, o salto de volta à posição não conta como "rolou para baixo"
   const ignorarAte = useRef(0);
 
-  // logo ao rolar: o nome some e o cubo vai para a margem esquerda, fora do conteúdo,
+  // logo ao rolar: o nome some e o símbolo vai para a margem esquerda, fora do conteúdo,
   // e fica ali mesmo quando o cabeçalho se esconde (só onde a margem tem espaço).
-  // O botão do WhatsApp faz o mesmo do outro lado: o texto some e o ícone laranja
+  // O botão do WhatsApp faz o mesmo do outro lado: o texto some e o ícone
   // vai para a margem direita, sempre visível no canto de cima.
   const cabecalho = useRef<HTMLElement>(null);
   const marca = useRef<HTMLAnchorElement>(null);
@@ -109,7 +110,7 @@ export function Nav({ pronto = true }: { pronto?: boolean }) {
         className="nav-marca"
         href="#topo"
         onClick={(e) => { e.preventDefault(); ir("#topo"); }}
-        aria-label="LBK System, voltar ao início"
+        aria-label="Ápice, voltar ao início"
         style={{ x: marcaX, scale: marcaEscala, "--nome": nomeOpacidade } as never}
         animate={{ y: lateral ? descer : 0 }}
         transition={fixar}
@@ -123,8 +124,9 @@ export function Nav({ pronto = true }: { pronto?: boolean }) {
           </a>
         ))}
       </nav>
-      {/* acesso da equipe à Plataforma LBK (/admin) */}
+      {/* acesso da equipe à Plataforma Ápice (/admin) */}
       <motion.div className="nav-admin" style={{ opacity: menuOpacidade, visibility: menuVisivel }}>
+        <BotaoTema />
         <Link to="/admin" aria-label="Área administrativa">
           <IconeCadeado size={15} /><span>Admin</span>
         </Link>
@@ -185,6 +187,7 @@ export function Nav({ pronto = true }: { pronto?: boolean }) {
             <Link className="menu-admin" to="/admin" onClick={() => setAberto(false)}>
               <IconeCadeado size={16} /> Área administrativa
             </Link>
+            <BotaoTema className="menu-tema" comTexto />
           </motion.nav>
         )}
       </AnimatePresence>,

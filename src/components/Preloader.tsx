@@ -3,17 +3,7 @@ import { useEffect, useState } from "react";
 import { pausarScroll } from "../lib/scroll";
 import { Esqueleto } from "./Esqueleto";
 
-const LOGO_SRC = `${import.meta.env.BASE_URL}marca/lbk-system-horizontal.webp`;
-
-function carregarImagem(src: string) {
-  return new Promise<void>((r) => {
-    const img = new Image();
-    img.onload = img.onerror = () => r();
-    img.src = src;
-  });
-}
-
-/** Espera fontes, página e a logo carregarem (com teto, para conexões lentas não travarem a abertura). */
+/** Espera fontes e página carregarem (com teto, para conexões lentas não travarem a abertura). */
 function esperarCarregamento() {
   const fontes = document.fonts?.ready ?? Promise.resolve();
   const pagina =
@@ -22,7 +12,7 @@ function esperarCarregamento() {
       : new Promise<void>((r) => window.addEventListener("load", () => r(), { once: true }));
   const teto = new Promise<void>((r) => setTimeout(r, 4000));
   const minimo = new Promise<void>((r) => setTimeout(r, 700));
-  return Promise.all([Promise.race([Promise.all([fontes, pagina, carregarImagem(LOGO_SRC)]), teto]), minimo]);
+  return Promise.all([Promise.race([Promise.all([fontes, pagina]), teto]), minimo]);
 }
 
 /**

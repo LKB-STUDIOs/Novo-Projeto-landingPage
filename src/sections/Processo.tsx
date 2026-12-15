@@ -41,7 +41,7 @@ function Mapeamento() {
 function Prototipo() {
   return (
     <div className="ilus janela" aria-hidden="true">
-      <div className="janela-barra"><i /><i /><i /><span>prototipo.lbk</span></div>
+      <div className="janela-barra"><i /><i /><i /><span>prototipo.apice</span></div>
       <div className="tela">
         {/* camada 1: wireframe */}
         <div className="tela-wire">

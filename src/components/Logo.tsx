@@ -1,89 +1,88 @@
-import { useEffect, useId, useState } from "react";
-import { MARCA_H, MARCA_TRACOS, MARCA_W } from "./marcaTracos";
+import { useEffect, useState } from "react";
 
-const SRC = `${import.meta.env.BASE_URL}marca/lbk-system-horizontal.webp`;
-const PASSO = 0.07; // s entre um traço e o próximo
-const DURACAO = 0.55; // s de cada traço
-const FIM_DESENHO = (MARCA_TRACOS.length - 1) * PASSO + DURACAO; // ≈ 2,4 s
-/** Onde termina o cubo e começa o nome, em unidades do viewBox. */
-export const MARCA_CORTE = Math.round(MARCA_W * 0.26);
-/** Largura do cubo em relação à logo inteira (o cubo ocupa ~22% da imagem). */
-export const MARCA_CUBO = 0.22;
-/**
- * Linha central dos seis traçados de circuito do cubo, sempre da bolinha para a ponta
- * (tirada dos contornos de marcaTracos.ts). Um brilho percorre cada um em looping.
+/*
+ * Logo Ápice: "um núcleo em órbita". Três círculos (o anel maior contém o menor,
+ * e o ponto cheio é o núcleo) e o nome "apice" em letras geométricas.
+ * Tudo é desenhado com traços, para poder aparecer traço a traço na abertura.
  */
-const CIRCUITOS = [
-  "M91 358L34 325L33 245",
-  "M130 224L145 233L186 257L188 338",
-  "M256 174L197 207L128 168",
-  "M159 74L162 70L206 47L218 42L286 80",
-  "M285 380L234 410L228 411L227 333",
-  "M323 202L328 198L369 176L380 172L381 248",
+export const MARCA_W = 346;
+export const MARCA_H = 100;
+/** Largura do símbolo em relação à logo inteira. */
+export const MARCA_CUBO = 100 / MARCA_W;
+
+const ANEL = { cx: 50, cy: 50, r: 47 };
+const ORBITA = { cx: 30.4, cy: 50, r: 27.3 };
+const NUCLEO = { cx: 49.6, cy: 50, r: 11 };
+
+/** Letras do nome, cada uma em traços de espessura única (ordem = ordem do desenho). */
+const LETRAS = [
+  "M165.5 51A19.5 19.5 0 1 1 126.5 51A19.5 19.5 0 1 1 165.5 51", // a: bojo
+  "M165.5 27V75", // a: haste
+  "M184.5 27V97", // p: haste
+  "M223.5 51A19.5 19.5 0 1 1 184.5 51A19.5 19.5 0 1 1 223.5 51", // p: bojo
+  "M242.5 27V75", // i
+  "M284.79 37.21A19.5 19.5 0 1 0 284.79 64.79", // c
+  "M301.5 51H340.5A19.5 19.5 0 1 0 335.94 63.53", // e
 ];
-export const MARCA_SILHUETA = MARCA_TRACOS.map(([, d]) => d).join("");
+const PINGO = { cx: 242.5, cy: 12.5, r: 5.8 };
+
+const PASSO = 0.12; // s entre um traço e o próximo
+const DURACAO = 0.6; // s de cada traço
+const TRACOS = 2 + LETRAS.length;
+const FIM_DESENHO = (TRACOS - 1) * PASSO + DURACAO + 0.3; // ≈ 2 s
+
+const circulo = ({ cx, cy, r }: { cx: number; cy: number; r: number }) =>
+  `M${cx + r} ${cy}A${r} ${r} 0 1 1 ${cx - r} ${cy}A${r} ${r} 0 1 1 ${cx + r} ${cy}`;
+
+function atraso(i: number) {
+  return { transitionDelay: `${i * PASSO}s`, transitionDuration: `${DURACAO}s` };
+}
 
 /** Silhueta da logo (para os esqueletos de carregamento). */
 export function LogoSilhueta({ className = "" }: { className?: string }) {
   return (
     <svg className={`logo-silhueta ${className}`} viewBox={`0 0 ${MARCA_W} ${MARCA_H}`} aria-hidden="true">
-      <path d={MARCA_SILHUETA} fillRule="evenodd" />
+      <g fill="none" stroke="currentColor" strokeWidth="10">
+        <path d={circulo(ANEL)} strokeWidth="4.5" />
+        {LETRAS.map((d, i) => <path key={i} d={d} />)}
+      </g>
+      <circle {...NUCLEO} fill="currentColor" />
+      <circle {...PINGO} fill="currentColor" />
     </svg>
   );
 }
 
 /**
- * Logo LBK System do menu (versão horizontal para fundo escuro).
- * Enquanto `desenhar` é falso mostra a silhueta (esqueleto); quando vira verdadeiro,
- * os contornos são desenhados traço a traço e a imagem original aparece por cima.
+ * Logo Ápice do menu. Enquanto `desenhar` é falso mostra a silhueta (esqueleto);
+ * quando vira verdadeiro, os anéis e as letras são desenhados traço a traço e o
+ * núcleo acende no fim. Depois, ao passar o mouse, o anel menor dá uma volta em órbita.
  */
 export function Logo({ desenhar = true }: { desenhar?: boolean }) {
-  const id = useId();
   const [fase, setFase] = useState<"esperando" | "desenhando" | "pronta">("esperando");
 
   useEffect(() => {
     if (!desenhar) return;
     setFase("desenhando");
-    const t = window.setTimeout(() => setFase("pronta"), (FIM_DESENHO + 0.7) * 1000);
+    const t = window.setTimeout(() => setFase("pronta"), (FIM_DESENHO + 0.4) * 1000);
     return () => clearTimeout(t);
   }, [desenhar]);
 
   return (
     <span className={`logo logo-${fase}`}>
-      <svg viewBox={`0 0 ${MARCA_W} ${MARCA_H}`} role="img" aria-label="LBK System">
-        <path className="logo-fantasma" d={MARCA_SILHUETA} fillRule="evenodd" />
-        <g className="logo-tracos">
-          {MARCA_TRACOS.map(([cor, d], i) => (
-            <path
-              key={i}
-              d={d}
-              className={cor}
-              pathLength={1}
-              style={{ transitionDelay: `${i * PASSO}s`, transitionDuration: `${DURACAO}s` }}
-            />
-          ))}
-        </g>
-        <defs>
-          <clipPath id={`${id}c`}><rect width={MARCA_CORTE} height={MARCA_H} /></clipPath>
-          <clipPath id={`${id}t`}><rect x={MARCA_CORTE} width={MARCA_W - MARCA_CORTE} height={MARCA_H} /></clipPath>
-        </defs>
-        {/* a mesma imagem em duas partes: o cubo e o nome (que some ao rolar a página) */}
-        {(["c", "t"] as const).map((parte) => (
-          <g key={parte} className={parte === "c" ? "logo-cubo" : "logo-nome"} clipPath={`url(#${id}${parte})`}>
-            <image
-              className="logo-imagem"
-              href={SRC}
-              width={MARCA_W}
-              height={MARCA_H}
-              style={{ transitionDelay: fase === "desenhando" ? `${FIM_DESENHO - 0.2}s` : "0s" }}
-            />
+      <svg viewBox={`0 0 ${MARCA_W} ${MARCA_H}`} role="img" aria-label="Ápice">
+        <LogoSilhueta className="logo-fantasma" />
+        <g className="logo-cubo">
+          <path className="logo-traco logo-anel" d={circulo(ANEL)} pathLength={1} style={atraso(0)} />
+          <g className="logo-orbita">
+            <path className="logo-traco logo-anel-menor" d={circulo(ORBITA)} pathLength={1} style={atraso(1)} />
           </g>
-        ))}
-        {/* elétrons: um brilho sai de cada bolinha e corre até a ponta do traçado, em looping */}
-        <g className="logo-circuitos" aria-hidden="true">
-          {CIRCUITOS.map((d, i) => (
-            <path key={i} d={d} pathLength={1} style={{ animationDelay: `${i * 0.35}s` }} />
+          <circle className="logo-ponto" {...NUCLEO} style={{ transitionDelay: `${FIM_DESENHO - 0.3}s` }} />
+        </g>
+        <g className="logo-nome">
+          {LETRAS.map((d, i) => (
+            <path key={i} className="logo-traco logo-letra" d={d} pathLength={1} style={atraso(i + 2)} />
           ))}
+          <circle className="logo-ponto" {...PINGO} style={{ transitionDelay: `${6 * PASSO + DURACAO * 0.6}s` }} />
         </g>
       </svg>
     </span>

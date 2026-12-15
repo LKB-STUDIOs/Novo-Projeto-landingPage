@@ -1,37 +1,78 @@
-/* ============================================================
-   LBK System — tokens e base
-   ============================================================ */
+/* Ápice — identidade visual: azul-marinho profundo, superfícies um tom acima,
+   branco no texto e um azul claro de destaque (#8FB4E8) nos pontos de ação */
 :root {
-  --bg: #050a12;
-  --bg-2: #0a1422;
-  --bg-3: #0f1d31;
-  --line: rgb(127 223 255 / 0.09);
-  --line-2: rgb(127 223 255 / 0.18);
-  --text: #eef1f7;
-  --muted: #8f99ae;
-  --accent: #38c8f5;
-  --accent-ink: #03182a;
-  --violet: #2f7be6;
-  --mint: #8fe6ff;
-  --amber: #5aa9ff;
+  --bg: #0f1e3d;              /* fundo */
+  --bg-2: #16284d;            /* superfície */
+  --bg-3: #1d3360;
+  --fundo-rgb: 15 30 61;
+  --superficie-rgb: 22 40 77;
+  --texto-rgb: 255 255 255;
+  --acento-rgb: 143 180 232;
+  --sombra-rgb: 4 10 26;
+  --line: rgb(143 180 232 / 0.12);
+  --line-2: rgb(143 180 232 / 0.24);
+  --text: #ffffff;
+  --muted: #93a4c4;           /* texto leve */
+  --accent: #8fb4e8;          /* destaque */
+  --accent-ink: #0f1e3d;
+  --violet: #3a5a8c;
+  --mint: #c3d7f3;
+  --amber: #6f95cf;
   --zap: #25d366;
-  /* regra 60-30-10: fundo azul-marinho (60%), azul/ciano da marca (30%), laranja de impacto (10%) só nos botões principais */
-  --impacto: #ff7a1a;
-  --impacto-ink: #1f0c00;
-  --impacto-brilho: rgb(255 122 26 / 0.55);
+  /* tela dos aparelhos das vitrines (fica escura nos dois temas) */
+  --tela: #0b1631;
+  --tela-2: #13254a;
+  --grade: rgb(143 180 232 / 0.05);
+  --esq-brilho: #27406f;
+  --tom-a: rgb(22 40 77 / 0.5);
+  --tom-b: rgb(15 30 61 / 0.55);
+  /* botão principal: o destaque cheio com texto no azul do fundo */
+  --impacto: #8fb4e8;
+  --impacto-ink: #0f1e3d;
+  --impacto-hover: #a9c7f0;
+  --impacto-brilho: rgb(143 180 232 / 0.45);
 
-  /* Saira expandida: alternativa livre (SIL OFL) com o desenho da Techead
-     (letras quadradas de cantos arredondados, largas e de x-height alta) */
+  /* títulos quadrados (Saira), texto geométrico (Sora) e rótulos em mono */
   --font-display: "Saira Variable", "Saira", system-ui, sans-serif;
-  --font: "Saira Variable", "Saira", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --texto-largura: 108%;
-  --display-largura: 125%;
+  --font: "Sora Variable", "Sora", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --texto-largura: 100%;
+  --display-largura: 100%;
   --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
 
   --pad: clamp(18px, 5vw, 80px);
-  --radius: 24px;
+  --radius: 20px;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   color-scheme: dark;
+}
+
+/* versão clara (alternativa) */
+:root[data-tema="claro"] {
+  --bg: #f5f7fa;
+  --bg-2: #ffffff;
+  --bg-3: #e8edf4;
+  --fundo-rgb: 245 247 250;
+  --superficie-rgb: 255 255 255;
+  --texto-rgb: 27 42 65;
+  --acento-rgb: 58 90 140;
+  --sombra-rgb: 27 42 65;
+  --line: rgb(27 42 65 / 0.1);
+  --line-2: rgb(27 42 65 / 0.2);
+  --text: #1b2a41;
+  --muted: #6b7a90;
+  --accent: #3a5a8c;
+  --accent-ink: #ffffff;
+  --violet: #1b2a41;
+  --mint: #5f7fb3;
+  --amber: #4a6da3;
+  --grade: rgb(27 42 65 / 0.05);
+  --esq-brilho: #f3f6fa;
+  --tom-a: rgb(255 255 255 / 0.55);
+  --tom-b: rgb(245 247 250 / 0.6);
+  --impacto: #3a5a8c;
+  --impacto-ink: #ffffff;
+  --impacto-hover: #2f4b77;
+  --impacto-brilho: rgb(58 90 140 / 0.35);
+  color-scheme: light;
 }
 
 *,
@@ -74,22 +115,22 @@ img, svg, canvas { display: block; max-width: 100%; }
 }
 .skip:focus { transform: none; }
 
-.noscript { padding: 24px; font-family: sans-serif; color: #eee; background: #050a12; }
+.noscript { padding: 24px; font-family: sans-serif; color: #fff; background: #0f1e3d; }
 
 /* ---------- esqueleto de carregamento (index.html, troca de página e abertura) ---------- */
 .esqueleto { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; pointer-events: none; }
 .esq {
   display: block; border-radius: 8px;
-  background: linear-gradient(100deg, var(--bg-3) 30%, #17304d 50%, var(--bg-3) 70%) 0 0 / 300% 100%;
+  background: linear-gradient(100deg, var(--bg-3) 30%, var(--esq-brilho) 50%, var(--bg-3) 70%) 0 0 / 300% 100%;
   animation: esq-brilho 1.4s linear infinite;
 }
 @keyframes esq-brilho { from { background-position: 100% 0; } to { background-position: 0 0; } }
 @keyframes esq-pulsar { 50% { opacity: 0.45; } }
 .esq-nav { display: flex; align-items: center; gap: 10px; padding: 18px var(--pad); }
-.esq-logo { width: 42px; height: 46px; border-radius: 0; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.esq-logo { width: 40px; height: 40px; border-radius: 50%; }
 .esq-marca { width: 120px; height: 14px; }
-.esq-logo-svg { height: 54px; width: auto; aspect-ratio: 1867 / 473; flex: none; fill: #12233a; animation: esq-pulsar 1.3s ease-in-out infinite; }
-@media (max-width: 600px) { .esq-logo-svg { height: 44px; } }
+.esq-logo-svg { height: 40px; width: auto; aspect-ratio: 346 / 100; flex: none; color: var(--bg-3); animation: esq-pulsar 1.3s ease-in-out infinite; }
+@media (max-width: 600px) { .esq-logo-svg { height: 34px; } }
 .esq-links { display: flex; gap: 26px; margin-left: auto; margin-right: 18px; }
 .esq-links .esq { width: 62px; height: 12px; }
 .esq-cta { width: 128px; height: 40px; border-radius: 99px; }

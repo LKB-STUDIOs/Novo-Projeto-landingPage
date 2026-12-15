@@ -6,7 +6,7 @@ export function Rodape() {
   return (
     <footer className="rodape">
       <div className="rodape-linha">
-        <span>© {new Date().getFullYear()} LBK System · Lahel, Bruno e Kenni <SeloPQC compacto /></span>
+        <span>© {new Date().getFullYear()} Ápice · Lahel, Bruno e Kenni <SeloPQC compacto /></span>
         <nav aria-label="Rodapé">
           <Link to="/projetos/ferrus">Ferrus OS</Link>
           <Link to="/projetos/brisa">Brisa Temporadas</Link>

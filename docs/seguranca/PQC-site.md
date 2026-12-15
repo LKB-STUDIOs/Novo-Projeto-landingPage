@@ -1,4 +1,4 @@
-# Criptografia pós-quântica no site da LBK System
+# Criptografia pós-quântica no site da Ápice
 
 O site é estático: a proteção pós-quântica dele é a **troca de chaves híbrida X25519MLKEM768 no HTTPS**, que acontece entre o navegador e a hospedagem. Não há nada a mudar no código para isso; o que fica no código é a trava contra criptografia clássica (`src/lib/cripto.test.ts`) e o selo (`src/lib/pqc.ts`).
 

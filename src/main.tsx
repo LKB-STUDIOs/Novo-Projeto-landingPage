@@ -3,12 +3,15 @@ import { createRoot } from "react-dom/client";
 import { createBrowserRouter, isRouteErrorResponse, Outlet, RouterProvider, ScrollRestoration, useRouteError } from "react-router";
 import { Esqueleto } from "./components/Esqueleto";
 import "./styles/global.css";
+import { aplicarTema, temaSalvo } from "./lib/tema";
+
+aplicarTema(temaSalvo());
 
 /*
  * Depois de uma atualização do site, quem estava com a página aberta pode pedir um arquivo
  * que mudou de nome. Nesse caso recarregamos uma vez (nunca em loop) para pegar a versão nova.
  */
-const CHAVE_RECARGA = "lbk-recarregou";
+const CHAVE_RECARGA = "apice-recarregou";
 window.addEventListener("vite:preloadError", (e) => {
   let ja = false;
   try { ja = sessionStorage.getItem(CHAVE_RECARGA) === "1"; sessionStorage.setItem(CHAVE_RECARGA, "1"); } catch { /* sem storage */ }
@@ -26,7 +29,7 @@ function Erro() {
   const pagina = isRouteErrorResponse(erro) && erro.status === 404;
   return (
     <main className="erro-app">
-      <p className="erro-marca">LBK<span>system</span></p>
+      <p className="erro-marca">apice</p>
       <h1>{pagina ? "Página não encontrada." : "Algo não carregou direito."}</h1>
       <p>{pagina ? "Confira o endereço ou volte ao início." : "Pode ter sido a conexão. Tente recarregar a página."}</p>
       <div className="erro-acoes">

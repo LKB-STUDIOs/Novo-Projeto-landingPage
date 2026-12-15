@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } 
 import { Link, useNavigate, useParams } from "react-router";
 import "@fontsource-variable/saira/wdth.css";
 import "@fontsource-variable/jetbrains-mono";
+import "@fontsource-variable/sora";
 import "./admin.css";
 import * as acesso from "./acesso";
 import {
@@ -29,7 +30,7 @@ export default function Admin() {
 
   useEffect(() => {
     const anterior = document.title;
-    document.title = "Plataforma LBK · Admin";
+    document.title = "Plataforma Ápice · Admin";
     // a área administrativa não deve aparecer em buscadores
     const meta = document.createElement("meta");
     meta.name = "robots";
@@ -72,9 +73,9 @@ function Entrada({ aoEntrar }: { aoEntrar: () => void }) {
   return (
     <main className="adm adm-entrada">
       <form className="adm-cartao-entrada" onSubmit={enviar}>
-        <p className="adm-marca">LBK<span>plataforma</span></p>
-        <h1>Entrar na plataforma</h1>
-        <p className="adm-sub">Área restrita da equipe LBK System.</p>
+        <p className="adm-marca">apice<span>plataforma</span></p>
+        <h1>Entrar no Ápice</h1>
+        <p className="adm-sub">Área restrita da equipe Ápice.</p>
         <label className="adm-campo">
           <span>E-mail</span>
           <input type="email" required autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -119,7 +120,7 @@ function Plataforma({ aoSair }: { aoSair: () => void }) {
   return (
     <div className={`adm adm-app ${menu ? "menu-aberto" : ""}`}>
       <aside className="adm-lateral">
-        <p className="adm-marca">LBK<span>plataforma</span></p>
+        <p className="adm-marca">apice<span>plataforma</span></p>
         <nav aria-label="Seções da plataforma">
           {ABAS.map(([k, nome]) => (
             <Link key={k} to={k === "painel" ? "/admin" : `/admin/${k}`} className={aba === k ? "ativo" : ""} onClick={() => setMenu(false)}>

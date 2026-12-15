@@ -2,6 +2,7 @@ import { useGSAP } from "@gsap/react";
 import { useEffect, useRef, useState } from "react";
 import "@fontsource-variable/saira/wdth.css";
 import "@fontsource-variable/jetbrains-mono";
+import "@fontsource-variable/sora";
 import { FundoCircuito } from "../components/FundoCircuito";
 import { Nav } from "../components/Nav";
 import { Preloader } from "../components/Preloader";
@@ -24,7 +25,7 @@ export default function Home() {
   const [pronto, setPronto] = useState(false);
 
   useEffect(() => {
-    document.title = "LBK System — Sites e sistemas que levam sua empresa adiante";
+    document.title = "Ápice — Sites e sistemas que levam sua empresa adiante";
     return iniciarScrollSuave();
   }, []);
 

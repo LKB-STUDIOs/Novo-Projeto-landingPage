@@ -1,5 +1,5 @@
 /**
- * Plataforma LBK: dados internos do estúdio (leads, projetos de clientes e financeiro).
+ * Plataforma Ápice: dados internos do estúdio (leads, projetos de clientes e financeiro).
  * O site não tem servidor: tudo fica no navegador de quem usa (localStorage) e sai
  * por backup em JSON na aba Configurações.
  */
