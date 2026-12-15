@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Proposta Comercial · Sistema de Laboratório · ALAR Produtos Químicos</title>
+<style>
+  @page { size: A4; margin: 0; }
+  :root{
+    --navy:#0f1e3d; --navy2:#16284d; --navy3:#1d3360;
+    --accent:#8fb4e8; --muted:#93a4c4; --ink:#1b2a41; --soft:#f5f7fa; --line:#dfe6f0;
+    --alar:#0364a0; --alar-lt:#0a95f0; --alar-dk:#003a5c;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{font-family:"Inter",Arial,sans-serif;color:var(--ink);font-size:10.4pt;line-height:1.5}
+  .page{width:210mm;height:297mm;position:relative;overflow:hidden;page-break-after:always;background:#fff}
+  .page:last-child{page-break-after:auto}
+  .mono{font-family:"JetBrains Mono",monospace}
+
+  /* capa */
+  .cover{background:var(--navy);color:#fff;padding:22mm 20mm}
+  .cover::before{content:"";position:absolute;right:-70mm;bottom:-60mm;width:190mm;height:190mm;border:1.2px solid rgba(143,180,232,.35);border-radius:50%}
+  .cover::after{content:"";position:absolute;right:-30mm;bottom:-20mm;width:110mm;height:110mm;border:1.2px solid rgba(10,149,240,.55);border-radius:50%}
+  .brand{display:flex;align-items:center;gap:10px;font-size:22pt;letter-spacing:.12em;font-weight:300}
+  .kicker{font-family:"JetBrains Mono",monospace;font-size:8.5pt;letter-spacing:.3em;color:var(--accent);text-transform:uppercase}
+  .cover h1{font-size:40pt;line-height:1.05;font-weight:800;margin:6mm 0 7mm;letter-spacing:-.01em}
+  .cover .bar{width:34mm;height:1.6mm;background:var(--alar-lt);margin-bottom:8mm}
+  .cover p.lead{color:#c9d5ea;font-size:12pt;max-width:120mm}
+  .clientcard{position:absolute;left:20mm;bottom:50mm;background:#fff;border-radius:3mm;padding:7mm 9mm;width:118mm;z-index:2}
+  .clientcard img{width:100%;display:block}
+  .meta{position:absolute;left:20mm;bottom:20mm;z-index:2;display:flex;gap:12mm}
+  .meta div span{display:block;font-family:"JetBrains Mono",monospace;font-size:7pt;letter-spacing:.22em;color:var(--accent);text-transform:uppercase}
+  .meta div b{font-size:10pt;font-weight:600}
+
+  /* páginas internas */
+  .head{background:var(--navy);color:#fff;height:20mm;padding:0 18mm;display:flex;align-items:center;justify-content:space-between;border-bottom:1.4mm solid var(--alar-lt)}
+  .head .brand{font-size:15pt}
+  .head small{color:var(--muted);font-size:8.5pt}
+  .foot{position:absolute;left:18mm;right:18mm;bottom:9mm;display:flex;justify-content:space-between;color:#7a8aa6;font-size:8pt;border-top:1px solid var(--line);padding-top:3mm}
+  .body{padding:11mm 18mm 0}
+  h2{font-size:17pt;color:var(--navy);font-weight:800;display:flex;align-items:center;gap:3mm;margin-bottom:4mm}
+  h2::before{content:"";width:1.6mm;height:7mm;background:var(--alar);border-radius:1px}
+  h3{font-size:11pt;color:var(--alar);margin:5mm 0 2mm;font-weight:700}
+  p{margin-bottom:2.5mm}
+  .sec+.sec{margin-top:4.5mm}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:5mm}
+  .box{background:var(--soft);border:1px solid var(--line);border-radius:2.5mm;padding:3.5mm 4.5mm}
+  .box h4{font-size:9.5pt;color:var(--navy);margin-bottom:1.5mm}
+  .box.dark{background:var(--navy);border-color:var(--navy);color:#fff}
+  .box.dark h4{color:var(--accent)}
+  ul{list-style:none}
+  li{position:relative;padding-left:5mm;margin-bottom:1mm}
+  li::before{content:"";position:absolute;left:0;top:.52em;width:2mm;height:2mm;border-radius:50%;background:var(--alar-lt)}
+  .box.dark li::before{background:var(--accent)}
+  table{width:100%;border-collapse:collapse;font-size:9.4pt}
+  th{background:var(--navy);color:#fff;text-align:left;padding:2.2mm 3mm;font-weight:600;font-size:8.8pt}
+  td{padding:2.2mm 3mm;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:nth-child(even) td{background:var(--soft)}
+  .flow{display:flex;gap:2mm;margin:3mm 0 1mm}
+  .flow div{flex:1;background:var(--alar);color:#fff;border-radius:2mm;padding:3mm 2.5mm;font-size:8.6pt;text-align:center;font-weight:600;position:relative}
+  .flow div:nth-child(even){background:var(--navy2)}
+  .flow div small{display:block;font-weight:400;opacity:.85;font-size:7.6pt;margin-top:1mm}
+
+  /* preço */
+  .price{display:grid;grid-template-columns:1fr 1fr;gap:5mm;margin:3mm 0 4mm}
+  .tier{border:1.5px solid var(--line);border-radius:3mm;padding:5mm;background:#fff}
+  .tier.hi{border-color:var(--alar);background:var(--soft)}
+  .tier .tag{font-family:"JetBrains Mono",monospace;font-size:7.5pt;letter-spacing:.2em;text-transform:uppercase;color:var(--alar)}
+  .tier .val{font-size:24pt;font-weight:800;color:var(--navy);margin:1mm 0 2mm;letter-spacing:-.02em}
+  .tier .val small{font-size:9pt;font-weight:500;color:#6b7a90}
+  .tier li{font-size:9.2pt}
+  .mensal{display:grid;grid-template-columns:44mm 1fr;gap:0;border-radius:3mm;overflow:hidden;background:var(--navy);color:#fff}
+  .mensal .l{background:var(--alar);padding:6mm 5mm;display:flex;flex-direction:column;justify-content:center}
+  .mensal .l .tag{font-family:"JetBrains Mono",monospace;font-size:7.3pt;letter-spacing:.2em;text-transform:uppercase;opacity:.85}
+  .mensal .l .val{font-size:26pt;font-weight:800;line-height:1.1;margin-top:1mm}
+  .mensal .l small{font-size:8.5pt;opacity:.9}
+  .mensal .r{padding:5mm 6mm;columns:2;column-gap:6mm}
+  .mensal .r li{font-size:8.9pt;margin-bottom:1.1mm;break-inside:avoid}
+  .mensal .r li::before{background:var(--accent)}
+  .note{font-size:8.6pt;color:#5d6b82}
+  .contact{background:var(--navy);color:#fff;border-radius:3mm;padding:7mm 8mm;display:flex;justify-content:space-between;align-items:center;margin-top:6mm}
+  .contact .n{font-size:16pt;font-weight:800}
+  .contact .r{font-size:10pt;color:#c9d5ea;text-align:right}
+  .contact .r b{color:#fff;font-size:13pt}
+  .steps{counter-reset:s}
+  .steps li{counter-increment:s;padding-left:9mm;margin-bottom:2.2mm}
+  .steps li::before{content:counter(s);width:6mm;height:6mm;background:var(--alar);color:#fff;border-radius:50%;font-size:8.5pt;font-weight:700;text-align:center;line-height:6mm;top:0}
+</style>
+</head>
+<body>
+
+<!-- SVG da marca Ápice (núcleo em órbita) reutilizado -->
+<svg width="0" height="0" style="position:absolute"><defs>
+  <symbol id="apice" viewBox="0 0 48 48">
+    <circle cx="24" cy="24" r="22" fill="none" stroke="#fff" stroke-width="2"/>
+    <circle cx="19" cy="24" r="13" fill="none" stroke="#0a95f0" stroke-width="2.4"/>
+    <circle cx="24" cy="24" r="4.2" fill="none" stroke="#fff" stroke-width="2"/>
+    <circle cx="24" cy="24" r="1.6" fill="#d9a15e"/>
+  </symbol></defs></svg>
+
+<!-- ============ CAPA ============ -->
+<section class="page cover">
+  <div class="brand"><svg width="44" height="44"><use href="#apice"/></svg><span>apice</span></div>
+  <div style="margin-top:36mm">
+    <div class="kicker">Proposta comercial</div>
+    <h1>Sistema de<br>laboratório</h1>
+    <div class="bar"></div>
+    <p class="lead">Do recebimento da amostra ao relatório final aprovado, sem retranscrever, sem erro de digitação e sem perder tempo.</p>
+  </div>
+  <div class="clientcard"><img src="logo-alar.png" alt="ALAR Produtos Químicos"></div>
+  <div class="meta">
+    <div><span>Preparada para</span><b>ALAR Produtos Químicos</b></div>
+    <div><span>A/C</span><b>Ludmila Moraes Dias Lopes</b></div>
+    <div><span>Data</span><b>15/12/2026</b></div>
+  </div>
+</section>
+
+<!-- ============ 2. ENTENDIMENTO ============ -->
+<section class="page">
+  <div class="head"><div class="brand"><svg width="30" height="30"><use href="#apice"/></svg><span>apice</span></div><small>Proposta · Sistema de laboratório · ALAR</small></div>
+  <div class="body">
+    <div class="sec">
+      <h2>O que entendemos da ALAR</h2>
+      <p>A ALAR produz produtos de pré-tratamento para pintura de alumínios arquitetônicos e realiza, em média, <b>300 análises por mês</b> entre seus clientes. Hoje o resultado de cada ensaio precisa ser <b>transcrito à mão</b> para o relatório final, o que consome tempo e abre espaço para erro.</p>
+      <div class="two">
+        <div class="box"><h4>O que motivou o projeto</h4>
+          <ul><li>Padronização dos relatórios</li><li>Volume de relatórios</li><li>Velocidade na execução</li></ul></div>
+        <div class="box"><h4>O maior problema hoje</h4>
+          <p style="margin:0">Transcrever todas as informações dos ensaios para o relatório final do cliente: demorado e sujeito a erros.</p></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2>Como o processo funciona hoje</h2>
+      <ul>
+        <li>As amostras chegam enviadas pelos clientes ou trazidas pelos técnicos de campo.</li>
+        <li>Às vezes os ensaios já vêm definidos pelo cliente; outras vezes, a ALAR define.</li>
+        <li><b>Banhos (solução) e produtos acabados:</b> concentração, contaminação, titânio no banho, pH e condutividade (principais).</li>
+        <li><b>Testes físicos (em peças):</b> capa de titânio, camada, aderência seca e úmida, dobra, impacto, salt spray, cura (polimerização) e corrosão acelerada (Machu).</li>
+        <li>O técnico executa os ensaios e monta o relatório; a <b>coordenação do laboratório aprova</b>.</li>
+        <li>A ALAR já possui um modelo de relatório, que será a base do documento gerado pelo sistema.</li>
+      </ul>
+    </div>
+
+    <div class="sec">
+      <h2>O que vai definir o sucesso</h2>
+      <table>
+        <tr><th style="width:42%">Critério da ALAR</th><th>Como o sistema entrega</th></tr>
+        <tr><td>Facilidade na execução e no envio dos relatórios</td><td>Relatório gerado em PDF com um clique, no modelo ALAR, pronto para enviar ao cliente.</td></tr>
+        <tr><td>Relatórios sem erros de digitação ou de cálculo</td><td>Os resultados são lançados uma única vez; o relatório os lê direto e os cálculos são automáticos.</td></tr>
+        <tr><td>Menor tempo de execução do relatório</td><td>Sem retranscrição: o que o técnico registra no ensaio já é o relatório.</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="foot"><span>apice · Tecnologia que leva você ao topo.</span><span>2 / 5</span></div>
+</section>
+
+<!-- ============ 3. SOLUÇÃO ============ -->
+<section class="page">
+  <div class="head"><div class="brand"><svg width="30" height="30"><use href="#apice"/></svg><span>apice</span></div><small>Proposta · Sistema de laboratório · ALAR</small></div>
+  <div class="body">
+    <div class="sec">
+      <h2>A solução</h2>
+      <p>Um sistema web feito sob medida para o laboratório da ALAR, instalado <b>na intranet</b>, no servidor da própria empresa, e acessado pelos computadores da rede. Ele acompanha cada amostra em quatro etapas:</p>
+      <div class="flow">
+        <div>1. Recebimento<small>cliente, amostra e ensaios solicitados</small></div>
+        <div>2. Andamento<small>ensaios em execução</small></div>
+        <div>3. Resultado<small>valores, fotos e especificações</small></div>
+        <div>4. Aprovação<small>coordenação libera o relatório</small></div>
+      </div>
+    </div>
+
+    <div class="sec two">
+      <div class="box"><h4>Cadastro e entrada de amostras</h4>
+        <ul><li>Cliente, origem (enviada ou coleta de campo) e número da amostra</li><li>Solicitação de ensaios: definidos pelo cliente ou pela ALAR</li><li>Acompanhamento do status de cada amostra</li></ul></div>
+      <div class="box"><h4>Registro dos ensaios</h4>
+        <ul><li><b>Banhos:</b> concentração, contaminação, titânio, pH e condutividade</li><li><b>Físicos:</b> capa de titânio, camada, aderência seca/úmida, dobra, impacto, salt spray, cura e Machu</li><li>Comparação automática com as especificações</li></ul></div>
+      <div class="box"><h4>Fotos e anexos</h4>
+        <ul><li>Fotos dos ensaios anexadas ao resultado</li><li>Fotos aparecem no relatório final</li></ul></div>
+      <div class="box"><h4>Aprovação e relatório</h4>
+        <ul><li>Técnico executa e monta; coordenação aprova</li><li>Relatório em PDF no modelo ALAR</li><li>Aviso por e-mail nas etapas importantes</li></ul></div>
+    </div>
+
+    <div class="sec">
+      <h3>Perfis de acesso (4 a 5 usuários)</h3>
+      <table>
+        <tr><th>Perfil</th><th>O que pode fazer</th></tr>
+        <tr><td><b>Entrada / solicitação</b></td><td>Cadastrar amostras e solicitar ensaios</td></tr>
+        <tr><td><b>Técnico de laboratório</b></td><td>Lançar resultados, anexar fotos e montar o relatório</td></tr>
+        <tr><td><b>Coordenação (aprovação)</b></td><td>Revisar e aprovar/assinar o resultado, liberando o envio ao cliente</td></tr>
+      </table>
+    </div>
+
+    <div class="sec two">
+      <div class="box"><h4>Ponto de partida</h4><p style="margin:0">O sistema começa do zero, sem importação de dados antigos, com a base de ensaios e o modelo de relatório da ALAR já configurados.</p></div>
+      <div class="box"><h4>Preparado para o futuro</h4><p style="margin:0">Arquitetura pensada para, mais adiante, <b>conversar com o KPI</b> e permitir acesso externo (celular ou fora da empresa), caso a ALAR decida.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>apice · Tecnologia que leva você ao topo.</span><span>3 / 5</span></div>
+</section>
+
+<!-- ============ 4. INVESTIMENTO ============ -->
+<section class="page">
+  <div class="head"><div class="brand"><svg width="30" height="30"><use href="#apice"/></svg><span>apice</span></div><small>Proposta · Sistema de laboratório · ALAR</small></div>
+  <div class="body">
+    <div class="sec">
+      <h2>Investimento</h2>
+      <p>O valor de implantação fica numa faixa de <b>R$ 15.000 a R$ 18.000</b> (pagamento único), conforme o escopo contratado:</p>
+      <div class="price">
+        <div class="tier">
+          <div class="tag">Essencial</div>
+          <div class="val">R$ 15.000 <small>implantação</small></div>
+          <ul>
+            <li>Cadastro de clientes e entrada de amostras</li>
+            <li>Ensaios de banhos e físicos com especificações</li>
+            <li>Fluxo: recebimento, andamento, resultado e aprovação</li>
+            <li>Relatório em PDF no modelo ALAR, com cálculos automáticos</li>
+            <li>4 a 5 usuários com perfis de acesso</li>
+            <li>Instalação na intranet e treinamento da equipe</li>
+          </ul>
+        </div>
+        <div class="tier hi">
+          <div class="tag">Completo</div>
+          <div class="val">R$ 18.000 <small>implantação</small></div>
+          <ul>
+            <li><b>Tudo do Essencial, mais:</b></li>
+            <li>Fotos e anexos nos ensaios e no relatório</li>
+            <li>Avisos por e-mail (nova amostra, aprovação, relatório liberado)</li>
+            <li>Preparação da base para integração futura com o KPI</li>
+            <li>Acompanhamento assistido na primeira etapa de uso</li>
+          </ul>
+        </div>
+      </div>
+      <p class="note">Como a ALAR indicou que fotos e aviso por e-mail são necessários, o pacote <b>Completo</b> é o que atende por inteiro ao que foi descrito no questionário. O valor final dentro da faixa é fechado após alinharmos os detalhes.</p>
+    </div>
+
+    <div class="sec">
+      <h2>Mensalidade de manutenção</h2>
+      <div class="mensal">
+        <div class="l"><div class="tag">Mensalidade</div><div class="val">R$ 550</div><small>por mês, a partir da entrada em produção</small></div>
+        <div class="r"><ul>
+          <li>Sistema funcionando e monitorado</li>
+          <li>Acompanhamento de desempenho e performance</li>
+          <li>Backups automáticos e restauração em caso de falha</li>
+          <li>Correção de erros (bugs)</li>
+          <li>Atualizações de segurança</li>
+          <li>Suporte técnico à equipe</li>
+          <li>Ajustes pequenos e manutenção do sistema</li>
+          <li>Apoio ao TI da ALAR no servidor</li>
+        </ul></div>
+      </div>
+      <p class="note" style="margin-top:2.5mm">Em resumo: tudo o que é necessário para o sistema continuar rodando bem, rápido e protegido. Novas funcionalidades fora do escopo são orçadas à parte.</p>
+    </div>
+
+    <div class="sec">
+      <h3>Se o sistema for hospedado na internet</h3>
+      <p style="margin-bottom:0">Esta proposta considera instalação na <b>intranet</b>, no servidor da ALAR. Caso a ALAR decida acessar de fora da empresa ou pelo celular, o sistema pode ser hospedado na internet; nesse caso acrescenta-se uma <b>mensalidade de hospedagem</b> (servidor em nuvem, domínio, certificado de segurança e monitoramento), com valor definido conforme o dimensionamento escolhido e informado antes da contratação.</p>
+    </div>
+  </div>
+  <div class="foot"><span>apice · Tecnologia que leva você ao topo.</span><span>4 / 5</span></div>
+</section>
+
+<!-- ============ 5. CONDIÇÕES E CONTATO ============ -->
+<section class="page">
+  <div class="head"><div class="brand"><svg width="30" height="30"><use href="#apice"/></svg><span>apice</span></div><small>Proposta · Sistema de laboratório · ALAR</small></div>
+  <div class="body">
+    <div class="sec">
+      <h2>Condições</h2>
+      <table>
+        <tr><th style="width:34%">Item</th><th>Condição</th></tr>
+        <tr><td><b>Forma de pagamento</b></td><td>Implantação: 50% no aceite e 50% na entrega. Mensalidade: a partir da entrada em produção. Podemos ajustar conforme a preferência da ALAR.</td></tr>
+        <tr><td><b>Prazo</b></td><td>Cronograma fechado no aceite, com a ALAR interessada em começar o quanto antes.</td></tr>
+        <tr><td><b>Validade</b></td><td>15 dias a partir de 15/12/2026.</td></tr>
+        <tr><td><b>Ambiente</b></td><td>Intranet, no servidor da ALAR, com apoio do TI da empresa.</td></tr>
+        <tr><td><b>Propriedade dos dados</b></td><td>Os dados do laboratório pertencem à ALAR.</td></tr>
+        <tr><td><b>Fora do escopo</b></td><td>Importação de dados antigos, integração efetiva com o KPI e acesso externo; podem ser incluídos mediante orçamento.</td></tr>
+      </table>
+    </div>
+
+    <div class="sec">
+      <h2>Próximos passos</h2>
+      <ul class="steps">
+        <li>Validação desta proposta com a diretoria de operações.</li>
+        <li>Escolha do pacote (Essencial ou Completo) e alinhamento de pagamento.</li>
+        <li>Envio do modelo de relatório e das especificações dos ensaios para configuração.</li>
+        <li>Desenvolvimento, instalação no servidor e treinamento da equipe.</li>
+        <li>Entrada em produção e início da mensalidade.</li>
+      </ul>
+    </div>
+
+    <div class="contact">
+      <div>
+        <div class="kicker" style="margin-bottom:1.5mm">Fale com a gente</div>
+        <div class="n">Kenni Maki</div>
+        <div style="color:#c9d5ea;font-size:9.5pt">Comercial e relacionamento com clientes · Ápice</div>
+      </div>
+      <div class="r">WhatsApp<br><b>(47) 9 9968-7738</b></div>
+    </div>
+    <p class="note" style="margin-top:6mm;text-align:center">Obrigado pela confiança, ALAR. Vamos colocar o seu laboratório no topo.</p>
+  </div>
+  <div class="foot"><span>apice · Tecnologia que leva você ao topo.</span><span>5 / 5</span></div>
+</section>
+
+</body>
+</html>
