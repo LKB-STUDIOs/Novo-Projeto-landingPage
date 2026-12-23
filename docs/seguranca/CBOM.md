@@ -1,6 +1,6 @@
 # CBOM: site de portfólio da Ápice
 
-Inventário de criptografia (Cryptography Bill of Materials) do site `lbk-studio.onrender.com` e dos microsites publicados com ele. Atualizar a cada entrega que mexa em hospedagem, dependências ou dados.
+Inventário de criptografia (Cryptography Bill of Materials) do site `apice-studio.onrender.com` e dos microsites publicados com ele. Atualizar a cada entrega que mexa em hospedagem, dependências ou dados.
 
 - **Revisado em:** 07/12/2026
 - **Dono:** Lahel
@@ -39,19 +39,19 @@ Dados guardados no navegador (`localStorage`/`sessionStorage`) pelos demos (Ferr
 
 ## Verificação do TLS (RF01)
 
-Última verificação: 07/12/2026, Chrome, `lbk-studio.onrender.com` → TLS 1.3, X25519MLKEM768, AES_128_GCM. Para repetir:
+Última verificação: 07/12/2026, Chrome, `lbk-studio.onrender.com` → TLS 1.3, X25519MLKEM768, AES_128_GCM. O site mudou para `apice-studio.onrender.com` em 23/12/2026 e o endereço novo ainda não foi verificado. Para verificar:
 
-1. Abrir `https://lbk-studio.onrender.com` no Chrome atualizado.
+1. Abrir `https://apice-studio.onrender.com` no Chrome atualizado.
 2. Abrir as Ferramentas do desenvolvedor (F12) → **Privacy and security** (ou **Security**) → **Connection**.
 3. Ver o campo de troca de chaves: **X25519MLKEM768** = híbrido pós-quântico ativo. **X25519** = só clássico.
 4. Pelo terminal, com OpenSSL 3.5 ou mais novo:
    ```bash
-   openssl s_client -connect lbk-studio.onrender.com:443 -groups X25519MLKEM768 </dev/null 2>/dev/null | grep -i "group"
+   openssl s_client -connect apice-studio.onrender.com:443 -groups X25519MLKEM768 </dev/null 2>/dev/null | grep -i "group"
    ```
 
 Se aparecer só X25519, o caminho do PRD é colocar o domínio próprio da Ápice atrás da Cloudflare, que negocia X25519MLKEM768 com os navegadores em todos os planos, e manter o Render como origem. Passo a passo e como ligar o selo: [`PQC-site.md`](PQC-site.md).
 
-**Selo "Pós-quântico" no site:** ligado em 07/12/2026 após a verificação em `lbk-studio.onrender.com` (`src/lib/pqc.ts`). Ao mudar de hospedagem ou domínio, verificar de novo e atualizar `host` e `verificadoEm`.
+**Selo "Pós-quântico" no site:** desligado desde 23/12/2026, na troca para `apice-studio.onrender.com` (`src/lib/pqc.ts`). Tinha sido ligado em 07/12/2026, verificado no endereço antigo. Ao mudar de hospedagem ou domínio, verificar de novo e atualizar `host` e `verificadoEm`.
 
 ## Pontos de atenção
 
