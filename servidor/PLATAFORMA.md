@@ -22,7 +22,7 @@ site estático (apice-studio)  ──HTTPS──▶  API (apice-plataforma-api) 
 
 1. **Aplicar o Blueprint.** No Render: **Blueprints** → o Blueprint deste repositório → **Manual Sync**.
    Isso cria o serviço `apice-plataforma-api` e o banco `apice-plataforma-db` (veja `render.yaml`).
-   O banco fica no plano **basic-256mb, que é pago**: o gratuito do Render apaga o banco depois de 30 dias.
+   O banco fica no plano **free (gratuito, expira em 30 dias), que é pago**: o gratuito do Render apaga o banco depois de 30 dias.
 2. **Informar os sócios.** Quando o Render pedir `ADMIN_CONTAS`, preencha com os e-mails e nomes, assim:
    `lahel@exemplo.com:Lahel, bruno@exemplo.com:Bruno, kenni@exemplo.com:Kenni`
 3. **Conferir o endereço da API.** Abra `apice-plataforma-api` no painel. O endereço precisa ser

@@ -87,9 +87,9 @@ databases:
   # Postgres da Plataforma. O plano gratuito do Render apaga o banco depois de 30 dias,
   # por isso o plano pago mais barato. Acesso só pela rede interna do Render.
   - name: apice-plataforma-db
-    plan: basic-256mb
+    plan: free # gratuito: o Render apaga em 30 dias (22/01/2027 para o atual); baixe o backup antes
     region: virginia # a mais perto do Brasil; API e banco precisam estar na mesma região
     databaseName: apice
     user: apice
-    postgresMajorVersion: "16"
+    postgresMajorVersion: "19"
     ipAllowList: []
