@@ -21,7 +21,7 @@ O TLS é do Render e não tem configuração de grupos de chave do nosso lado. O
 É o caminho do PRD para garantir o PQC independentemente da hospedagem. A Cloudflare negocia X25519MLKEM768 com os navegadores em todos os planos, inclusive o gratuito.
 
 1. **Domínio:** registrar (ex.: `lbksystem.com.br` no Registro.br) e apontar os servidores DNS para a Cloudflare.
-2. **Render:** no serviço `lbk-studio` → Settings → Custom Domains → adicionar o domínio (e o `www`). Anotar o destino CNAME que o Render indicar.
+2. **Render:** no serviço `apice` → Settings → Custom Domains → adicionar o domínio (e o `www`). Anotar o destino CNAME que o Render indicar.
 3. **Cloudflare DNS:** criar o CNAME para o destino do Render com o proxy ativado (nuvem laranja).
 4. **Cloudflare SSL/TLS:** modo **Full (strict)**; ativar **Always Use HTTPS**; versão mínima **TLS 1.2**, com TLS 1.3 ligado.
 5. **Conexão Cloudflare → Render (RF02):** a Cloudflare usa PQC até a origem quando a origem suporta. Como a origem é o Render, isso depende dele; registrar no CBOM o que for verificado.
