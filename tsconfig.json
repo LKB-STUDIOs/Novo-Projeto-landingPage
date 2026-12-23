@@ -16,7 +16,8 @@
     "verbatimModuleSyntax": true,
     "types": ["vite/client", "node"],
     "noEmit": true,
-    "allowImportingTsExtensions": true
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true
   },
   "include": ["src", "servidor", "vite.config.ts"]
 }

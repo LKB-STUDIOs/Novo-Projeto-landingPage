@@ -11,7 +11,7 @@ import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const RAIZ = join(__dirname, "..", "..");
-const PASTAS = ["src", "public", ...readdirSync(join(RAIZ, "apps")).flatMap((a) => [`apps/${a}/src`, `apps/${a}/public`])];
+const PASTAS = ["src", "public", "servidor", ...readdirSync(join(RAIZ, "apps")).flatMap((a) => [`apps/${a}/src`, `apps/${a}/public`])];
 const EXTENSOES = /\.(ts|tsx|js|mjs|jsx|html)$/;
 const IGNORAR = /node_modules|\/draco\/|\.min\.js$|cripto\.test\.ts$/;
 

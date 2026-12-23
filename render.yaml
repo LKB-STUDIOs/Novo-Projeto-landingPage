@@ -1,31 +1,6 @@
-# Render Blueprint: site estático da Ápice
+# Render Blueprint: site estático da Ápice, API da Plataforma (/admin) e o banco dela
 # No Render: New → Blueprint → escolha este repositório → Apply.
 services:
-  # login e dados compartilhados de /admin. Plano pago: o disco não existe no plano grátis.
-  - type: web
-    name: apice-plataforma
-    runtime: node
-    plan: starter
-    branch: main
-    autoDeployTrigger: commit
-    buildCommand: node --version
-    startCommand: node servidor/plataforma.ts
-    healthCheckPath: /saude
-    disk:
-      name: apice-dados
-      mountPath: /var/data
-      sizeGB: 1
-    envVars:
-      - key: NODE_VERSION
-        value: "22"
-      - key: PLATAFORMA_DADOS
-        value: /var/data
-      # contas com acesso (o conteúdo depois de "=" de: npm run admin:hash -- email:senha ...)
-      - key: ADMIN_USERS
-        sync: false
-      # endereço(s) do site, ex.: https://apice-studio.onrender.com
-      - key: PLATAFORMA_ORIGENS
-        sync: false
   - type: web
     name: apice-studio
     runtime: static
@@ -37,13 +12,10 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "22"
-      # contas de /admin (gere com: npm run admin:hash -- email:senha ...)
-      - key: VITE_ADMIN_USERS
-        sync: false
-      # endereço do apice-plataforma (ex.: https://apice-plataforma.onrender.com).
-      # Preenchido: login e dados passam a ser no servidor (apague então VITE_ADMIN_USERS)
+      # endereço da API da Plataforma /admin (o serviço apice-plataforma-api abaixo).
+      # Confira no painel do Render se o endereço ficou exatamente este.
       - key: VITE_API_URL
-        sync: false
+        value: https://apice-plataforma-api.onrender.com
       # endereço /evento do coletor de métricas (vazio = não mede)
       - key: VITE_METRICAS_URL
         sync: false
@@ -81,3 +53,43 @@ services:
       - path: /assets/*
         name: Cache-Control
         value: public, max-age=31536000, immutable
+
+  # API da Plataforma /admin: contas, sessão e dados no Postgres (servidor/PLATAFORMA.md)
+  - type: web
+    name: apice-plataforma-api
+    runtime: node
+    plan: free # dorme sem uso: a primeira chamada depois de um tempo leva até 1 minuto
+    region: virginia # a mais perto do Brasil; API e banco precisam estar na mesma região
+    branch: main
+    autoDeployTrigger: commit
+    buildCommand: npm ci && npx vitest run servidor
+    startCommand: node servidor/plataforma.ts
+    healthCheckPath: /api/saude
+    pullRequestPreviewsEnabled: false
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: apice-plataforma-db
+          property: connectionString
+      # endereço(s) do site que podem chamar a API, separados por vírgula
+      - key: ORIGENS_SITE
+        value: https://apice-studio.onrender.com
+      # e-mails dos sócios: lahel@...:Lahel, bruno@...:Bruno, kenni@...:Kenni
+      - key: ADMIN_CONTAS
+        sync: false
+      # código do "Primeiro acesso", gerado pelo Render (veja em Environment)
+      - key: CODIGO_CONVITE
+        generateValue: true
+
+databases:
+  # Postgres da Plataforma. O plano gratuito do Render apaga o banco depois de 30 dias,
+  # por isso o plano pago mais barato. Acesso só pela rede interna do Render.
+  - name: apice-plataforma-db
+    plan: basic-256mb
+    region: virginia # a mais perto do Brasil; API e banco precisam estar na mesma região
+    databaseName: apice
+    user: apice
+    postgresMajorVersion: "16"
+    ipAllowList: []

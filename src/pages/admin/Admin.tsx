@@ -1,21 +1,19 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import "@fontsource-variable/saira/wdth.css";
 import "@fontsource-variable/jetbrains-mono";
 import "@fontsource-variable/sora";
 import "./admin.css";
 import * as acesso from "./acesso";
-import { COMPARTILHADO, documento } from "./nuvem";
-import { sincronizar } from "./sincronia";
+import * as banco from "./banco";
 import Videos from "./VideosAba";
 import { Revisor } from "./Revisor";
 import Vendas from "./vendas/Vendas";
-import { esquecer as esquecerPlanilha } from "./vendas/planilha";
 import {
   EQUIPE, ETAPAS, NOME_ETAPA, NOME_STATUS, SERVICOS, STATUS,
-  apagarDados, atrasado, carregar, exemplo, formatarData, formatarMoeda, hojeISO, novoId,
-  projetoDoLead, resumir, salvar, validarEstado,
-  type Estado, type Etapa, type Lancamento, type Lead, type Projeto,
+  VAZIO, atrasado, esquecerDadosLocais, exemplo, lerDadosLocais, formatarData, formatarMoeda, hojeISO, novoId,
+  projetoDoLead, resumir, validarEstado,
+  type Estado, type Etapa, type ItemDe, type Lancamento, type Lead, type Projeto, type Tabela,
 } from "./dados";
 
 const ABAS = [
@@ -34,8 +32,32 @@ type Aba = (typeof ABAS)[number][0];
    Portão: primeiro acesso → login → plataforma
    ============================================================ */
 
+const AVISO_ACORDANDO = "O servidor estava em repouso e está acordando. Isso pode levar até 1 minuto…";
+
 export default function Admin() {
-  const [fase, setFase] = useState<"entrar" | "dentro">(() => (acesso.sessaoAtiva() ? "dentro" : "entrar"));
+  const [fase, setFase] = useState<"carregando" | "sem-config" | "entrar" | "dentro">(acesso.configurado ? "carregando" : "sem-config");
+  const [sessao, setSessao] = useState<acesso.Sessao | null>(null);
+  const [acordando, setAcordando] = useState(false);
+  const [erroInicial, setErroInicial] = useState("");
+
+  const conferir = useCallback(async () => {
+    setErroInicial("");
+    try {
+      const s = await acesso.sessaoAtual(() => setAcordando(true));
+      setSessao(s);
+      setFase(s ? "dentro" : "entrar");
+    } catch (e) {
+      setErroInicial(e instanceof Error ? e.message : "Não foi possível falar com o servidor.");
+    } finally {
+      setAcordando(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!acesso.configurado) return;
+    void conferir();
+    return acesso.aoSair(() => { setSessao(null); setFase("entrar"); });
+  }, [conferir]);
 
   useEffect(() => {
     const anterior = document.title;
@@ -48,53 +70,113 @@ export default function Admin() {
     return () => { document.title = anterior; meta.remove(); };
   }, []);
 
-  if (fase === "dentro") return <Plataforma aoSair={() => { acesso.sair(); setFase("entrar"); }} />;
-  return <Entrada aoEntrar={() => setFase("dentro")} />;
+  if (fase === "sem-config") return <SemConfiguracao />;
+  if (fase === "carregando") {
+    return (
+      <main className="adm adm-entrada">
+        <div className="adm-cartao-entrada">
+          <p className="adm-marca">apice<span>plataforma</span></p>
+          {erroInicial ? (
+            <>
+              <p className="adm-erro" role="alert">{erroInicial}</p>
+              <button className="adm-btn adm-btn-primario" onClick={() => void conferir()}>Tentar de novo</button>
+            </>
+          ) : (
+            <p className="adm-sub" role="status">{acordando ? AVISO_ACORDANDO : "Carregando…"}</p>
+          )}
+        </div>
+      </main>
+    );
+  }
+  if (fase === "dentro" && sessao) {
+    return <Plataforma sessao={sessao} aoSair={() => { void acesso.sair(); setSessao(null); setFase("entrar"); }} />;
+  }
+  return <Entrada aoEntrar={(s) => { setSessao(s); setFase("dentro"); }} />;
 }
 
-function Entrada({ aoEntrar }: { aoEntrar: () => void }) {
+function SemConfiguracao() {
+  return (
+    <main className="adm adm-entrada">
+      <div className="adm-cartao-entrada">
+        <p className="adm-marca">apice<span>plataforma</span></p>
+        <h1>Plataforma ainda não conectada</h1>
+        <p className="adm-sub">
+          Este deploy não tem o endereço da API (variável VITE_API_URL). O passo a passo está em
+          servidor/PLATAFORMA.md no repositório.
+        </p>
+        <Link to="/" className="adm-voltar">← Voltar ao site</Link>
+      </div>
+    </main>
+  );
+}
+
+function Entrada({ aoEntrar }: { aoEntrar: (s: acesso.Sessao) => void }) {
+  const [primeiro, setPrimeiro] = useState(false);
   const [email, setEmail] = useState("");
+  const [codigo, setCodigo] = useState("");
   const [senha, setSenha] = useState("");
+  const [confirma, setConfirma] = useState("");
   const [erro, setErro] = useState("");
   const [ocupado, setOcupado] = useState(false);
-  const tentativas = useRef(0);
+  const [acordando, setAcordando] = useState(false);
 
   const enviar = async (e: FormEvent) => {
     e.preventDefault();
     setErro("");
+    if (primeiro && senha !== confirma) return setErro("As senhas não são iguais.");
     setOcupado(true);
-    try {
-      if (await acesso.entrar(email, senha)) {
-        aoEntrar();
-      } else {
-        tentativas.current++;
-        // espera crescente a cada erro, para dificultar tentativa e erro
-        await new Promise((r) => setTimeout(r, Math.min(8000, 400 * 2 ** tentativas.current)));
-        setErro("E-mail ou senha incorretos.");
-      }
-    } catch (err) {
-      setErro(COMPARTILHADO && err instanceof Error && !(err instanceof TypeError) ? err.message : "Não foi possível continuar.");
-    } finally {
-      setOcupado(false);
-    }
+    const demorou = () => setAcordando(true);
+    const r = primeiro ? await acesso.primeiroAcesso(email, codigo, senha, demorou) : await acesso.entrar(email, senha, demorou);
+    setOcupado(false);
+    setAcordando(false);
+    if (r.tipo === "ok") return aoEntrar(r.sessao);
+    setErro(r.mensagem);
   };
+
+  const trocarModo = () => { setPrimeiro((v) => !v); setErro(""); setSenha(""); setConfirma(""); };
 
   return (
     <main className="adm adm-entrada">
       <form className="adm-cartao-entrada" onSubmit={enviar}>
         <p className="adm-marca">apice<span>plataforma</span></p>
-        <h1>Entrar no Ápice</h1>
-        <p className="adm-sub">Área restrita da equipe Ápice.</p>
+        <h1>{primeiro ? "Primeiro acesso" : "Entrar no Ápice"}</h1>
+        <p className="adm-sub">
+          {primeiro
+            ? "Crie a sua senha. Use o e-mail liberado para você e o código de convite que a equipe passou."
+            : "Área restrita da equipe Ápice."}
+        </p>
         <label className="adm-campo">
           <span>E-mail</span>
           <input type="email" required autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} />
         </label>
+        {primeiro && (
+          <label className="adm-campo">
+            <span>Código de convite</span>
+            <input required autoComplete="off" spellCheck={false} value={codigo} onChange={(e) => setCodigo(e.target.value)} />
+          </label>
+        )}
         <label className="adm-campo">
-          <span>Senha</span>
-          <input type="password" required autoComplete="current-password" value={senha} onChange={(e) => setSenha(e.target.value)} />
+          <span>{primeiro ? `Nova senha (mínimo ${acesso.SENHA_MINIMA} caracteres)` : "Senha"}</span>
+          <input
+            type="password" required minLength={primeiro ? acesso.SENHA_MINIMA : undefined}
+            autoComplete={primeiro ? "new-password" : "current-password"}
+            value={senha} onChange={(e) => setSenha(e.target.value)}
+          />
         </label>
+        {primeiro && (
+          <label className="adm-campo">
+            <span>Confirmar senha</span>
+            <input type="password" required autoComplete="new-password" value={confirma} onChange={(e) => setConfirma(e.target.value)} />
+          </label>
+        )}
         {erro && <p className="adm-erro" role="alert">{erro}</p>}
-        <button className="adm-btn adm-btn-primario" disabled={ocupado}>{ocupado ? "Aguarde…" : "Entrar"}</button>
+        {acordando && <p className="adm-sub" role="status">{AVISO_ACORDANDO}</p>}
+        <button className="adm-btn adm-btn-primario" disabled={ocupado}>
+          {ocupado ? "Aguarde…" : primeiro ? "Criar senha e entrar" : "Entrar"}
+        </button>
+        <button type="button" className="adm-link adm-link-centro" onClick={trocarModo}>
+          {primeiro ? "Já tenho senha" : "Primeiro acesso? Criar minha senha"}
+        </button>
         <Link to="/" className="adm-voltar">← Voltar ao site</Link>
       </form>
     </main>
@@ -105,55 +187,61 @@ function Entrada({ aoEntrar }: { aoEntrar: () => void }) {
    Plataforma
    ============================================================ */
 
-function Plataforma({ aoSair }: { aoSair: () => void }) {
+export type Ops = {
+  salvar: <T extends Tabela>(tabela: T, item: ItemDe<T>) => void;
+  excluir: (tabela: Tabela, id: string) => void;
+  substituirTudo: (e: Estado) => Promise<void>;
+};
+
+const substituir = <T extends { id: string }>(lista: T[], item: T) =>
+  lista.some((x) => x.id === item.id) ? lista.map((x) => (x.id === item.id ? item : x)) : [item, ...lista];
+
+function Plataforma({ sessao, aoSair }: { sessao: acesso.Sessao; aoSair: () => void }) {
   const { aba: abaUrl } = useParams();
   const aba: Aba = ABAS.some(([k]) => k === abaUrl) ? (abaUrl as Aba) : "painel";
-  const [estado, setEstado] = useState<Estado>(() => (COMPARTILHADO ? validarEstado({}) : carregar()));
+  const [estado, setEstado] = useState<Estado | null>(null);
+  const [erro, setErro] = useState("");
+  const [acordando, setAcordando] = useState(false);
   const [menu, setMenu] = useState(false);
-  const [pronto, setPronto] = useState(!COMPARTILHADO);
-  const [avisoRede, setAvisoRede] = useState("");
-  const sincronia = useRef<ReturnType<typeof sincronizar> | null>(null);
-  const doServidor = useRef<Estado | null>(null);
 
-  // com servidor: busca o que a equipe mudou
-  useEffect(() => {
-    if (!COMPARTILHADO) return;
-    const s = sincronizar(documento("estado"), {
-      aplicar: (d) => {
-        const e = validarEstado(d.dados ?? {});
-        doServidor.current = e;
-        setEstado(e);
-        setPronto(true);
-      },
-      avisar: setAvisoRede,
-    });
-    sincronia.current = s;
-    s.atualizar();
-    const t = setInterval(s.atualizar, 5000);
-    const segurar = (ev: BeforeUnloadEvent) => { if (s.temPendencia()) ev.preventDefault(); };
-    addEventListener("beforeunload", segurar);
-    return () => { s.parar(); clearInterval(t); removeEventListener("beforeunload", segurar); };
+  const recarregar = useCallback(async () => {
+    try {
+      // não limpa o aviso de erro aqui: ele some só quando a pessoa clica em "Tentar de novo"
+      setEstado(await banco.buscarTudo(() => setAcordando(true)));
+    } catch (e) {
+      setErro(e instanceof Error ? e.message : "Não foi possível carregar os dados.");
+    } finally {
+      setAcordando(false);
+    }
   }, []);
 
-  // grava a cada mudança
-  const primeira = useRef(true);
+  // carrega ao abrir e de novo ao voltar para a aba (pega o que os outros sócios mudaram)
   useEffect(() => {
-    if (COMPARTILHADO) {
-      // o que acabou de chegar do servidor não precisa voltar para ele
-      if (doServidor.current && estado !== doServidor.current) sincronia.current?.enviar(estado);
-      return;
-    }
-    if (primeira.current) { primeira.current = false; return; }
-    salvar(estado);
-  }, [estado]);
+    void recarregar();
+    let ultima = Date.now();
+    const foco = () => {
+      if (document.visibilityState === "visible" && Date.now() - ultima > 15_000) { ultima = Date.now(); void recarregar(); }
+    };
+    document.addEventListener("visibilitychange", foco);
+    window.addEventListener("focus", foco);
+    return () => { document.removeEventListener("visibilitychange", foco); window.removeEventListener("focus", foco); };
+  }, [recarregar]);
 
-  // a sessão expira: confere de tempos em tempos
-  useEffect(() => {
-    const t = setInterval(() => { if (!acesso.sessaoAtiva()) aoSair(); }, COMPARTILHADO ? 5000 : 60_000);
-    return () => clearInterval(t);
-  }, [aoSair]);
-
-  const atualizar = (f: (e: Estado) => Estado) => setEstado((e) => f(e));
+  // a tela muda na hora; se o servidor recusar, mostra o erro e volta ao que está salvo
+  const ops: Ops = useMemo(() => ({
+    salvar: (tabela, item) => {
+      setEstado((e) => e && { ...e, [tabela]: substituir(e[tabela] as { id: string }[], item) });
+      banco.gravar(tabela, item).catch((err: Error) => { setErro(err.message); void recarregar(); });
+    },
+    excluir: (tabela, id) => {
+      setEstado((e) => e && { ...e, [tabela]: (e[tabela] as { id: string }[]).filter((x) => x.id !== id) });
+      banco.excluir(tabela, id).catch((err: Error) => { setErro(err.message); void recarregar(); });
+    },
+    substituirTudo: async (novo) => {
+      await banco.substituirTudo(novo);
+      await recarregar();
+    },
+  }), [recarregar]);
 
   return (
     <div className={`adm adm-app ${menu ? "menu-aberto" : ""}`}>
@@ -167,7 +255,7 @@ function Plataforma({ aoSair }: { aoSair: () => void }) {
           ))}
         </nav>
         <div className="adm-lateral-pe">
-          <span className="adm-usuario" title={acesso.emailAdmin()}>{acesso.emailAdmin()}</span>
+          <span className="adm-usuario" title={sessao.email}>{sessao.nome || sessao.email}</span>
           <Link to="/" className="adm-link">Ver site</Link>
           <button className="adm-link" onClick={aoSair}>Sair</button>
         </div>
@@ -176,16 +264,26 @@ function Plataforma({ aoSair }: { aoSair: () => void }) {
         {menu ? "Fechar" : "Menu"}
       </button>
       <main className="adm-conteudo">
-        {avisoRede && <p className="adm-aviso" role="alert">{avisoRede}</p>}
-        {!pronto && !["vendas", "videos", "revisor"].includes(aba) && <p className="adm-vazio">Carregando os dados da equipe…</p>}
-        {pronto && aba === "painel" && <Painel estado={estado} preencher={COMPARTILHADO ? undefined : () => setEstado(exemplo())} />}
-        {pronto && aba === "leads" && <Leads estado={estado} atualizar={atualizar} />}
-        {pronto && aba === "projetos" && <Projetos estado={estado} atualizar={atualizar} />}
-        {pronto && aba === "financeiro" && <Financeiro estado={estado} atualizar={atualizar} />}
+        {erro && (
+          <div className="adm-aviso adm-aviso-erro" role="alert">
+            <p>{erro}</p>
+            <button className="adm-btn" onClick={() => { setErro(""); void recarregar(); }}>Tentar de novo</button>
+          </div>
+        )}
         {aba === "vendas" && <Vendas />}
         {aba === "revisor" && <Revisor />}
         {aba === "videos" && <Videos />}
-        {pronto && aba === "config" && <Configuracoes estado={estado} setEstado={setEstado} />}
+        {aba !== "revisor" && aba !== "videos" && (!estado ? (
+          !erro && <p className="adm-sub" role="status">{acordando ? AVISO_ACORDANDO : "Carregando dados…"}</p>
+        ) : (
+          <>
+            {aba === "painel" && <Painel estado={estado} preencher={() => ops.substituirTudo(exemplo()).catch((e: Error) => setErro(e.message))} />}
+            {aba === "leads" && <Leads estado={estado} ops={ops} />}
+            {aba === "projetos" && <Projetos estado={estado} ops={ops} />}
+            {aba === "financeiro" && <Financeiro estado={estado} ops={ops} />}
+            {aba === "config" && <Configuracoes estado={estado} ops={ops} />}
+          </>
+        ))}
       </main>
     </div>
   );
@@ -215,7 +313,7 @@ function Indicador({ rotulo, valor, detalhe, tom }: { rotulo: string; valor: str
 
 /* ---------- Painel ---------- */
 
-function Painel({ estado, preencher }: { estado: Estado; preencher?: () => void }) {
+function Painel({ estado, preencher }: { estado: Estado; preencher: () => void }) {
   const hoje = hojeISO();
   const r = useMemo(() => resumir(estado, hoje), [estado, hoje]);
   const vazio = !estado.leads.length && !estado.projetos.length && !estado.lancamentos.length;
@@ -231,7 +329,7 @@ function Painel({ estado, preencher }: { estado: Estado; preencher?: () => void 
       {vazio && (
         <div className="adm-aviso">
           <p>A plataforma ainda está vazia. Cadastre leads, projetos e lançamentos nas abas ao lado, ou carregue dados de exemplo para conhecer.</p>
-          {preencher && <button className="adm-btn" onClick={preencher}>Carregar exemplo</button>}
+          <button className="adm-btn" onClick={preencher}>Carregar exemplo</button>
         </div>
       )}
       <section className="adm-indicadores">
@@ -417,14 +515,11 @@ function FormLancamento({ inicial, aoSalvar, aoFechar }: { inicial?: Lancamento;
   );
 }
 
-const substituir = <T extends { id: string }>(lista: T[], item: T) =>
-  lista.some((x) => x.id === item.id) ? lista.map((x) => (x.id === item.id ? item : x)) : [item, ...lista];
-
-type PropsAba = { estado: Estado; atualizar: (f: (e: Estado) => Estado) => void };
+type PropsAba = { estado: Estado; ops: Ops };
 
 /* ---------- Leads (quadro por etapa) ---------- */
 
-function Leads({ estado, atualizar }: PropsAba) {
+function Leads({ estado, ops }: PropsAba) {
   const [editando, setEditando] = useState<Lead | "novo" | null>(null);
   const [busca, setBusca] = useState("");
   const navegar = useNavigate();
@@ -434,13 +529,13 @@ function Leads({ estado, atualizar }: PropsAba) {
   const mover = (l: Lead, passo: number) => {
     const etapa = ETAPAS[ETAPAS.indexOf(l.etapa) + passo];
     if (!etapa) return;
-    atualizar((e) => ({ ...e, leads: substituir(e.leads, { ...l, etapa }) }));
+    ops.salvar("leads", { ...l, etapa });
   };
   const remover = (l: Lead) => {
-    if (confirm(`Excluir o lead "${l.nome}"?`)) atualizar((e) => ({ ...e, leads: e.leads.filter((x) => x.id !== l.id) }));
+    if (confirm(`Excluir o lead "${l.nome}"?`)) ops.excluir("leads", l.id);
   };
   const virarProjeto = (l: Lead) => {
-    atualizar((e) => ({ ...e, projetos: [projetoDoLead(l), ...e.projetos] }));
+    ops.salvar("projetos", projetoDoLead(l));
     navegar("/admin/projetos");
   };
 
@@ -482,7 +577,7 @@ function Leads({ estado, atualizar }: PropsAba) {
         <FormLead
           inicial={editando === "novo" ? undefined : editando}
           aoFechar={() => setEditando(null)}
-          aoSalvar={(l) => { atualizar((e) => ({ ...e, leads: substituir(e.leads, l) })); setEditando(null); }}
+          aoSalvar={(l) => { ops.salvar("leads", l); setEditando(null); }}
         />
       )}
     </>
@@ -491,7 +586,7 @@ function Leads({ estado, atualizar }: PropsAba) {
 
 /* ---------- Projetos ---------- */
 
-function Projetos({ estado, atualizar }: PropsAba) {
+function Projetos({ estado, ops }: PropsAba) {
   const [editando, setEditando] = useState<Projeto | "novo" | null>(null);
   const [filtro, setFiltro] = useState<"ativos" | "todos" | Projeto["status"]>("ativos");
   const hoje = hojeISO();
@@ -500,7 +595,7 @@ function Projetos({ estado, atualizar }: PropsAba) {
     .sort((a, b) => (a.prazo || "9999").localeCompare(b.prazo || "9999"));
 
   const remover = (p: Projeto) => {
-    if (confirm(`Excluir o projeto "${p.nome}"?`)) atualizar((e) => ({ ...e, projetos: e.projetos.filter((x) => x.id !== p.id) }));
+    if (confirm(`Excluir o projeto "${p.nome}"?`)) ops.excluir("projetos", p.id);
   };
 
   return (
@@ -544,7 +639,7 @@ function Projetos({ estado, atualizar }: PropsAba) {
         <FormProjeto
           inicial={editando === "novo" ? undefined : editando}
           aoFechar={() => setEditando(null)}
-          aoSalvar={(p) => { atualizar((e) => ({ ...e, projetos: substituir(e.projetos, p) })); setEditando(null); }}
+          aoSalvar={(p) => { ops.salvar("projetos", p); setEditando(null); }}
         />
       )}
     </>
@@ -553,7 +648,7 @@ function Projetos({ estado, atualizar }: PropsAba) {
 
 /* ---------- Financeiro ---------- */
 
-function Financeiro({ estado, atualizar }: PropsAba) {
+function Financeiro({ estado, ops }: PropsAba) {
   const [editando, setEditando] = useState<Lancamento | "novo" | null>(null);
   const [mes, setMes] = useState(hojeISO().slice(0, 7));
   const doMes = estado.lancamentos.filter((f) => f.data.startsWith(mes)).sort((a, b) => b.data.localeCompare(a.data));
@@ -561,7 +656,7 @@ function Financeiro({ estado, atualizar }: PropsAba) {
   const despesa = doMes.filter((f) => f.tipo === "despesa").reduce((s, f) => s + f.valor, 0);
 
   const remover = (f: Lancamento) => {
-    if (confirm(`Excluir "${f.descricao}"?`)) atualizar((e) => ({ ...e, lancamentos: e.lancamentos.filter((x) => x.id !== f.id) }));
+    if (confirm(`Excluir "${f.descricao}"?`)) ops.excluir("lancamentos", f.id);
   };
 
   return (
@@ -602,7 +697,7 @@ function Financeiro({ estado, atualizar }: PropsAba) {
         <FormLancamento
           inicial={editando === "novo" ? undefined : editando}
           aoFechar={() => setEditando(null)}
-          aoSalvar={(f) => { atualizar((e) => ({ ...e, lancamentos: substituir(e.lancamentos, f) })); setEditando(null); }}
+          aoSalvar={(f) => { ops.salvar("lancamentos", f); setEditando(null); }}
         />
       )}
     </>
@@ -611,18 +706,32 @@ function Financeiro({ estado, atualizar }: PropsAba) {
 
 /* ---------- Configurações ---------- */
 
-function Configuracoes({ estado, setEstado }: { estado: Estado; setEstado: (e: Estado) => void }) {
+function Configuracoes({ estado, ops }: { estado: Estado; ops: Ops }) {
   const [aviso, setAviso] = useState("");
+  const [ocupado, setOcupado] = useState(false);
   const [atual, setAtual] = useState("");
   const [nova, setNova] = useState("");
+  const [locais, setLocais] = useState(lerDadosLocais);
   const arquivo = useRef<HTMLInputElement>(null);
+
+  const executar = async (acao: () => Promise<void>, ok: string) => {
+    setOcupado(true);
+    try {
+      await acao();
+      setAviso(ok);
+    } catch (err) {
+      setAviso(err instanceof Error ? err.message : "Não foi possível concluir.");
+    } finally {
+      setOcupado(false);
+    }
+  };
 
   const exportar = () => {
     const blob = new Blob([JSON.stringify(estado, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `lbk-plataforma-${hojeISO()}.json`;
+    a.download = `apice-plataforma-${hojeISO()}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     setAviso("Backup baixado.");
@@ -630,58 +739,77 @@ function Configuracoes({ estado, setEstado }: { estado: Estado; setEstado: (e: E
 
   const importar = async (f: File) => {
     if (f.size > 5_000_000) return setAviso("Arquivo grande demais (limite de 5 MB).");
+    let e: Estado;
     try {
-      const e = validarEstado(JSON.parse(await f.text()));
-      if (!confirm(`Substituir os dados atuais por ${e.leads.length} leads, ${e.projetos.length} projetos e ${e.lancamentos.length} lançamentos?`)) return;
-      setEstado(e);
-      setAviso("Backup restaurado.");
+      e = validarEstado(JSON.parse(await f.text()));
     } catch {
-      setAviso("Esse arquivo não é um backup válido.");
+      return setAviso("Esse arquivo não é um backup válido.");
     }
+    if (!confirm(`Substituir TODOS os dados do banco por ${e.leads.length} leads, ${e.projetos.length} projetos e ${e.lancamentos.length} lançamentos?`)) return;
+    await executar(() => ops.substituirTudo(e), "Backup restaurado no banco.");
+  };
+
+  const enviarLocais = async () => {
+    if (!locais) return;
+    const novos = <T extends { id: string }>(atuais: T[], antigos: T[]) => [...atuais, ...antigos.filter((x) => !atuais.some((a) => a.id === x.id))];
+    const junto: Estado = {
+      ...VAZIO,
+      leads: novos(estado.leads, locais.leads),
+      projetos: novos(estado.projetos, locais.projetos),
+      lancamentos: novos(estado.lancamentos, locais.lancamentos),
+    };
+    await executar(async () => {
+      await ops.substituirTudo(junto);
+      esquecerDadosLocais();
+      setLocais(null);
+    }, "Dados deste navegador enviados ao banco.");
   };
 
   const mudarSenha = async (e: FormEvent) => {
     e.preventDefault();
-    try {
+    await executar(async () => {
       await acesso.trocarSenha(atual, nova);
       setAtual(""); setNova("");
-      setAviso("Senha alterada neste navegador.");
-    } catch (err) {
-      setAviso(err instanceof Error ? err.message : "Não foi possível trocar a senha.");
-    }
+    }, "Senha alterada. Os outros computadores em que você estava conectado foram desconectados.");
   };
 
   return (
     <>
       <Cabecalho titulo="Configurações" />
       {aviso && <p className="adm-aviso" role="status">{aviso}</p>}
+      {locais && (
+        <div className="adm-aviso">
+          <p>
+            Este navegador tem dados da versão antiga da plataforma ({locais.leads.length} leads, {locais.projetos.length} projetos,{" "}
+            {locais.lancamentos.length} lançamentos), que ainda não estão no banco.
+          </p>
+          <button className="adm-btn adm-btn-primario" disabled={ocupado} onClick={enviarLocais}>Enviar ao banco</button>
+        </div>
+      )}
       <div className="adm-grade-2">
         <section className="adm-bloco">
           <h2>Backup</h2>
-          <p className="adm-sub">{COMPARTILHADO
-            ? "Os dados ficam no servidor e são os mesmos para toda a equipe. Restaurar um backup substitui os dados de todos."
-            : "Os dados ficam guardados só neste navegador. Baixe um backup com frequência e use-o para levar os dados a outro computador."}</p>
+          <p className="adm-sub">Os dados ficam no banco da Ápice e aparecem para todos os sócios. Baixe uma cópia de vez em quando, por segurança.</p>
           <div className="adm-acoes">
             <button className="adm-btn adm-btn-primario" onClick={exportar}>Baixar backup</button>
-            <button className="adm-btn" onClick={() => arquivo.current?.click()}>Restaurar backup</button>
-            <input ref={arquivo} type="file" accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) importar(f); e.target.value = ""; }} />
+            <button className="adm-btn" disabled={ocupado} onClick={() => arquivo.current?.click()}>Restaurar backup</button>
+            <input ref={arquivo} type="file" accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void importar(f); e.target.value = ""; }} />
           </div>
         </section>
-        {!COMPARTILHADO && <section className="adm-bloco">
+        <section className="adm-bloco">
           <h2>Trocar senha</h2>
-          <p className="adm-sub">Vale para este navegador. Para mudar em todos os computadores, peça para atualizar as contas no deploy.</p>
           <form className="adm-form" onSubmit={mudarSenha}>
             <Campo rotulo="Senha atual"><input type="password" required autoComplete="current-password" value={atual} onChange={(e) => setAtual(e.target.value)} /></Campo>
-            <Campo rotulo="Nova senha"><input type="password" required minLength={acesso.SENHA_MINIMA} autoComplete="new-password" value={nova} onChange={(e) => setNova(e.target.value)} /></Campo>
-            <div className="adm-form-acoes"><button className="adm-btn adm-btn-primario">Salvar senha</button></div>
+            <Campo rotulo={`Nova senha (mínimo ${acesso.SENHA_MINIMA} caracteres)`}><input type="password" required minLength={acesso.SENHA_MINIMA} autoComplete="new-password" value={nova} onChange={(e) => setNova(e.target.value)} /></Campo>
+            <div className="adm-form-acoes"><button className="adm-btn adm-btn-primario" disabled={ocupado}>Salvar senha</button></div>
           </form>
-        </section>}
+        </section>
         <section className="adm-bloco perigo">
           <h2>Zona de perigo</h2>
           <div className="adm-acoes">
-            <button className="adm-btn perigo" onClick={() => {
-              if (confirm(COMPARTILHADO ? "Apagar os leads, projetos e lançamentos de TODA A EQUIPE?" : "Apagar todos os leads, projetos e lançamentos deste navegador? Isso não tem volta.")) {
-                apagarDados(); esquecerPlanilha(); setEstado(validarEstado({})); setAviso("Dados apagados.");
+            <button className="adm-btn perigo" disabled={ocupado} onClick={() => {
+              if (confirm("Apagar todos os leads, projetos e lançamentos do banco, para todos os sócios? Isso não tem volta.")) {
+                void executar(() => ops.substituirTudo(VAZIO), "Dados apagados.");
               }
             }}>Apagar todos os dados</button>
           </div>

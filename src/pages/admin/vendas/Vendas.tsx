@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { acharCabecalho, lerArquivo, limpar, mapearColunas, resumir, type Aba, type Campo, type Mapa } from "./leitura";
 import * as planilha from "./planilha";
-import { COMPARTILHADO, documento } from "../nuvem";
-import { sincronizar } from "../sincronia";
+import { chamar } from "../api";
 import exemploCsv from "./exemplo.csv?raw";
 import "./vendas.css";
 
@@ -55,33 +54,64 @@ export default function Vendas() {
   const [doTime, setDoTime] = useState("");
   const [soAqui, setSoAqui] = useState(false); // exemplo: não vai para o servidor
   const [avisoRede, setAvisoRede] = useState("");
-  const sincronia = useRef<ReturnType<typeof sincronizar> | null>(null);
+  const versao = useRef("");
   const escolhas = useRef({ aba: abaEscolhida, ajustes });
   escolhas.current = { aba: abaEscolhida, ajustes };
 
+  const falhou = (e: unknown) => setAvisoRede(e instanceof Error ? e.message : "Sem conexão com o servidor.");
+
+  // busca o que a equipe publicou; só baixa a planilha quando ela mudou
   useEffect(() => {
-    if (!COMPARTILHADO) return;
-    const s = sincronizar(documento("vendas"), {
-      sobrescreve: true,
-      avisar: setAvisoRede,
-      aplicar: (d) => {
-        const p = d.dados as Publicado | null;
-        if (!p?.abas) return;
+    let vivo = true, lendo = false;
+    const buscar = async () => {
+      if (lendo || document.visibilityState !== "visible") return;
+      lendo = true;
+      try {
+        const r = await chamar<{ versao: string; dados?: Publicado | null; por?: string }>("GET", `/api/vendas?desde=${versao.current}`);
+        if (!vivo) return;
+        setAvisoRede("");
+        if (r.versao === versao.current) return;
+        versao.current = r.versao;
+        const p = r.dados;
+        if (!p) { setLeitura(null); return; }
         setLeitura({ nome: p.nome, abas: p.abas, ignoradas: p.ignoradas });
         setAba(p.aba);
         setAjustes(p.ajustes);
         setSoAqui(false);
-        setDoTime(`${d.por} em ${new Date(d.em).toLocaleString("pt-BR")}`);
-      },
-    });
-    sincronia.current = s;
-    s.atualizar();
-    const t = setInterval(s.atualizar, 5000);
-    return () => { clearInterval(t); s.parar(); };
+        setDoTime(`${r.por} em ${new Date(r.versao).toLocaleString("pt-BR")}`);
+      } catch (e) {
+        if (vivo) falhou(e);
+      } finally {
+        lendo = false;
+      }
+    };
+    buscar();
+    const t = setInterval(buscar, 10_000);
+    return () => { vivo = false; clearInterval(t); };
   }, []);
 
+  // um envio de cada vez, na ordem: o último a ser feito é o que fica
+  const fila = useRef(Promise.resolve());
   const publicar = (l: Leitura, aba: string, ajustes: Partial<Record<Campo, string>>) => {
-    sincronia.current?.enviar({ ...l, aba, ajustes } satisfies Publicado);
+    fila.current = fila.current.then(async () => {
+      try {
+        const r = await chamar<{ versao: string }>("PUT", "/api/vendas", { ...l, aba, ajustes } satisfies Publicado);
+        versao.current = r.versao;
+        setDoTime("");
+        setAvisoRede("");
+      } catch (e) {
+        planilha.marcarEnviada(""); // a planilha ligada tenta de novo ao religar
+        falhou(e);
+      }
+    });
+  };
+
+  const remover = () => {
+    if (!confirm("Remover do servidor a planilha que a equipe está vendo?")) return;
+    planilha.esquecer();
+    setHandle(null);
+    setAnterior(null);
+    chamar("DELETE", "/api/vendas").then(() => { versao.current = ""; setLeitura(null); }).catch(falhou);
   };
 
   // vale só o último pedido: um arquivo lento não pode passar por cima de outro
@@ -102,7 +132,6 @@ export default function Vendas() {
       if (!exemplo) publicar(nova, "", {});
     } catch (e) {
       if (meu !== pedido.current) return;
-      if (!COMPARTILHADO) setLeitura(null);
       setErro(e instanceof Error ? e.message : "Não consegui abrir o arquivo.");
     }
   };
@@ -116,12 +145,12 @@ export default function Vendas() {
       lendo = true;
       try {
         const f = await handle.getFile();
-        const versao = `${f.lastModified}:${f.size}`;
-        if (versao !== visto && !(COMPARTILHADO && versao === planilha.enviada)) {
+        const atual = `${f.lastModified}:${f.size}`;
+        if (atual !== visto && atual !== planilha.enviada) {
           const nova = await interpretar(f.name, await f.arrayBuffer());
           if (!vivo) return;
-          visto = versao;
-          planilha.marcarEnviada(versao);
+          visto = atual;
+          planilha.marcarEnviada(atual);
           setSoAqui(false);
           setLeitura(nova);
           publicar(nova, escolhas.current.aba, escolhas.current.ajustes);
@@ -167,7 +196,6 @@ export default function Vendas() {
     planilha.esquecer();
     setHandle(null);
     setAnterior(null);
-    if (!COMPARTILHADO) setLeitura(null);
     setErro("");
   };
 
@@ -192,16 +220,12 @@ export default function Vendas() {
   };
 
   const origem = !leitura
-    ? COMPARTILHADO
-      ? "Planilha de vendas (.xlsx ou .csv) em um painel. O que você abrir aqui é enviado ao servidor e aparece para toda a equipe."
-      : "Planilha de vendas (.xlsx ou .csv) em um painel. O arquivo é lido neste navegador e não é enviado a lugar nenhum."
+    ? "Planilha de vendas (.xlsx ou .csv) em um painel. O que você abrir aqui é enviado ao servidor e aparece para toda a equipe."
     : soAqui
       ? "Exemplo com dados inventados. Só você está vendo."
       : handle
-        ? `Ligado a ${leitura.nome}. Salve a planilha e o painel se atualiza${COMPARTILHADO ? " para a equipe toda" : ""}.${lidaAs ? ` Última leitura: ${lidaAs}.` : ""}`
-        : COMPARTILHADO
-          ? `${leitura.nome}${doTime ? `, publicado por ${doTime}` : ""}.`
-          : `Mostrando ${leitura.nome} (cópia fixa: não se atualiza sozinha).`;
+        ? `Ligado a ${leitura.nome}. Salve a planilha e o painel se atualiza para a equipe toda.${lidaAs ? ` Última leitura: ${lidaAs}.` : ""}`
+        : `${leitura.nome}${doTime ? `, publicado por ${doTime}` : ""}.`;
 
   return (
     <div
@@ -223,6 +247,7 @@ export default function Vendas() {
           {!handle && anterior && <button className="adm-btn" onClick={religar}>Religar {anterior.name}</button>}
           <button className="adm-btn" onClick={() => entrada.current?.click()}>Abrir uma vez</button>
           {handle && <button className="adm-btn" onClick={desligar}>Desligar</button>}
+          {leitura && !soAqui && <button className="adm-btn perigo" onClick={remover}>Remover para todos</button>}
           <input
             ref={entrada} type="file" accept=".xlsx,.xlsm,.csv,.txt" hidden
             onChange={(e) => { const f = e.target.files?.[0]; if (f) abrirUmaVez(f.name, () => f.arrayBuffer()); e.target.value = ""; }}
