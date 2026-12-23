@@ -50,20 +50,22 @@ public/equipe/            fotos da equipe: lahel.jpg, bruno.jpg, kenni.jpg (veja
 
 Área administrativa do estúdio, aberta pelo botão **Admin** no cabeçalho da página inicial.
 
-- **Primeiro acesso:** quem abrir `/admin` num navegador sem acesso criado define o e-mail e a senha do administrador.
+- **Login:** e-mail e senha pelo Supabase Auth. Não há cadastro pelo site: as contas dos sócios são criadas no Supabase.
 - **Painel:** leads em aberto, valor em negociação, conversão, projetos ativos e atrasados, resultado do mês, gráfico de 6 meses e próximos prazos.
 - **Leads:** quadro por etapa (novo → em contato → proposta → fechado/perdido); lead fechado vira projeto com um clique.
 - **Projetos:** status, progresso, prazo, valor e responsável (Lahel, Bruno, Kenni).
 - **Financeiro:** receitas e despesas por mês.
-- **Configurações:** baixar e restaurar backup (JSON), trocar senha, apagar dados.
+- **Configurações:** baixar e restaurar backup (JSON), trocar senha, apagar dados, enviar ao banco os dados da versão antiga.
 
-**Limite importante:** o site é estático, sem servidor. Os dados ficam só no navegador de quem usa (localStorage) e não são compartilhados entre computadores, a não ser pelo backup. A senha (guardada como hash PBKDF2, nunca em texto) protege os dados daquele navegador, mas não é login de servidor. Para uso por toda a equipe com dados compartilhados, o próximo passo é um back-end com banco de dados e autenticação.
+**Back-end:** banco Postgres e login no **Supabase**. Os dados são os mesmos para os três sócios, em qualquer computador, e o acesso é protegido por RLS no banco (só quem está na tabela `admins`). Configuração passo a passo em [`supabase/LEIA-ME.md`](supabase/LEIA-ME.md); as tabelas estão em `supabase/migrations/`.
 
 | Arquivo | Para quê |
 |---|---|
 | `Admin.tsx` | telas |
-| `dados.ts` | tipos, validação, indicadores, dados de exemplo |
-| `acesso.ts` | criação de acesso, login e sessão (8 h) |
+| `dados.ts` | tipos, validação, conversão para as colunas do banco, indicadores, dados de exemplo |
+| `acesso.ts` | login, sessão e troca de senha (Supabase Auth) |
+| `banco.ts` | leitura e gravação no Postgres |
+| `supabase.ts` | cliente do Supabase (variáveis `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY`) |
 | `admin.css` | visual |
 
 ### Ferrus OS (`src/pages/ferrus/`)

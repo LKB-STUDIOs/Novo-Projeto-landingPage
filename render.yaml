@@ -12,8 +12,11 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "22"
-      # contas de /admin (gere com: npm run admin:hash -- email:senha ...)
-      - key: VITE_ADMIN_USERS
+      # Plataforma /admin: projeto do Supabase (veja supabase/LEIA-ME.md).
+      # Valores informados no painel do Render; a chave é a pública (publishable/anon).
+      - key: VITE_SUPABASE_URL
+        sync: false
+      - key: VITE_SUPABASE_PUBLISHABLE_KEY
         sync: false
     # todas as rotas do app (ex.: /projetos/ferrus) abrem o index.html
     routes:

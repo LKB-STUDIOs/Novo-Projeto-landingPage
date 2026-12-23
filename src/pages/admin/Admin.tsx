@@ -1,15 +1,16 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import "@fontsource-variable/saira/wdth.css";
 import "@fontsource-variable/jetbrains-mono";
 import "@fontsource-variable/sora";
 import "./admin.css";
 import * as acesso from "./acesso";
+import * as banco from "./banco";
 import {
   EQUIPE, ETAPAS, NOME_ETAPA, NOME_STATUS, SERVICOS, STATUS,
-  apagarDados, atrasado, carregar, exemplo, formatarData, formatarMoeda, hojeISO, novoId,
-  projetoDoLead, resumir, salvar, validarEstado,
-  type Estado, type Etapa, type Lancamento, type Lead, type Projeto,
+  VAZIO, atrasado, esquecerDadosLocais, exemplo, lerDadosLocais, formatarData, formatarMoeda, hojeISO, novoId,
+  projetoDoLead, resumir, validarEstado,
+  type Estado, type Etapa, type ItemDe, type Lancamento, type Lead, type Projeto, type Tabela,
 } from "./dados";
 
 const ABAS = [
@@ -26,7 +27,20 @@ type Aba = (typeof ABAS)[number][0];
    ============================================================ */
 
 export default function Admin() {
-  const [fase, setFase] = useState<"entrar" | "dentro">(() => (acesso.sessaoAtiva() ? "dentro" : "entrar"));
+  const [fase, setFase] = useState<"carregando" | "sem-config" | "entrar" | "dentro">(acesso.configurado ? "carregando" : "sem-config");
+  const [email, setEmail] = useState("");
+
+  const conferirSessao = useCallback(async () => {
+    const s = await acesso.sessaoAtual().catch(() => null);
+    setEmail(s?.email ?? "");
+    setFase(s ? "dentro" : "entrar");
+  }, []);
+
+  useEffect(() => {
+    if (!acesso.configurado) return;
+    void conferirSessao();
+    return acesso.aoSair(() => setFase("entrar"));
+  }, [conferirSessao]);
 
   useEffect(() => {
     const anterior = document.title;
@@ -39,8 +53,26 @@ export default function Admin() {
     return () => { document.title = anterior; meta.remove(); };
   }, []);
 
-  if (fase === "dentro") return <Plataforma aoSair={() => { acesso.sair(); setFase("entrar"); }} />;
-  return <Entrada aoEntrar={() => setFase("dentro")} />;
+  if (fase === "sem-config") return <SemConfiguracao />;
+  if (fase === "carregando") return <main className="adm adm-entrada"><p className="adm-sub" role="status">Carregando…</p></main>;
+  if (fase === "dentro") return <Plataforma email={email} aoSair={() => { void acesso.sair(); setFase("entrar"); }} />;
+  return <Entrada aoEntrar={conferirSessao} />;
+}
+
+function SemConfiguracao() {
+  return (
+    <main className="adm adm-entrada">
+      <div className="adm-cartao-entrada">
+        <p className="adm-marca">apice<span>plataforma</span></p>
+        <h1>Plataforma ainda não conectada</h1>
+        <p className="adm-sub">
+          Este deploy não tem as variáveis do Supabase (VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY).
+          Veja o passo a passo em supabase/LEIA-ME.md no repositório.
+        </p>
+        <Link to="/" className="adm-voltar">← Voltar ao site</Link>
+      </div>
+    </main>
+  );
 }
 
 function Entrada({ aoEntrar }: { aoEntrar: () => void }) {
@@ -55,8 +87,13 @@ function Entrada({ aoEntrar }: { aoEntrar: () => void }) {
     setErro("");
     setOcupado(true);
     try {
-      if (await acesso.entrar(email, senha)) {
+      const r = await acesso.entrar(email, senha);
+      if (r === "ok") {
         aoEntrar();
+      } else if (r === "sem-permissao") {
+        setErro("Esta conta não tem acesso à plataforma.");
+      } else if (r === "falha") {
+        setErro("Não foi possível falar com o servidor. Tente de novo em instantes.");
       } else {
         tentativas.current++;
         // espera crescente a cada erro, para dificultar tentativa e erro
@@ -96,26 +133,53 @@ function Entrada({ aoEntrar }: { aoEntrar: () => void }) {
    Plataforma
    ============================================================ */
 
-function Plataforma({ aoSair }: { aoSair: () => void }) {
+export type Ops = {
+  salvar: <T extends Tabela>(tabela: T, item: ItemDe<T>) => void;
+  excluir: (tabela: Tabela, id: string) => void;
+  substituirTudo: (e: Estado) => Promise<void>;
+};
+
+function Plataforma({ email, aoSair }: { email: string; aoSair: () => void }) {
   const { aba: abaUrl } = useParams();
   const aba: Aba = ABAS.some(([k]) => k === abaUrl) ? (abaUrl as Aba) : "painel";
-  const [estado, setEstado] = useState<Estado>(carregar);
+  const [estado, setEstado] = useState<Estado | null>(null);
+  const [erro, setErro] = useState("");
   const [menu, setMenu] = useState(false);
 
-  // grava a cada mudança
-  const primeira = useRef(true);
-  useEffect(() => {
-    if (primeira.current) { primeira.current = false; return; }
-    salvar(estado);
-  }, [estado]);
+  const recarregar = useCallback(async () => {
+    try {
+      // não limpa o aviso de erro aqui: ele some só quando a pessoa clica em "Tentar de novo"
+      setEstado(await banco.buscarTudo());
+    } catch (e) {
+      setErro(e instanceof Error ? e.message : "Não foi possível carregar os dados.");
+    }
+  }, []);
 
-  // a sessão expira: confere de tempos em tempos
+  // carrega ao abrir e de novo ao voltar para a aba (pega o que os sócios mudaram)
   useEffect(() => {
-    const t = setInterval(() => { if (!acesso.sessaoAtiva()) aoSair(); }, 60_000);
-    return () => clearInterval(t);
-  }, [aoSair]);
+    void recarregar();
+    let ultima = Date.now();
+    const foco = () => { if (document.visibilityState === "visible" && Date.now() - ultima > 15_000) { ultima = Date.now(); void recarregar(); } };
+    document.addEventListener("visibilitychange", foco);
+    window.addEventListener("focus", foco);
+    return () => { document.removeEventListener("visibilitychange", foco); window.removeEventListener("focus", foco); };
+  }, [recarregar]);
 
-  const atualizar = (f: (e: Estado) => Estado) => setEstado((e) => f(e));
+  // a tela muda na hora; se o banco recusar, mostra o erro e volta ao que está salvo
+  const ops: Ops = useMemo(() => ({
+    salvar: (tabela, item) => {
+      setEstado((e) => e && { ...e, [tabela]: substituir(e[tabela] as { id: string }[], item) });
+      banco.gravar(tabela, item).catch((err: Error) => { setErro(err.message); void recarregar(); });
+    },
+    excluir: (tabela, id) => {
+      setEstado((e) => e && { ...e, [tabela]: (e[tabela] as { id: string }[]).filter((x) => x.id !== id) });
+      banco.excluir(tabela, id).catch((err: Error) => { setErro(err.message); void recarregar(); });
+    },
+    substituirTudo: async (novo) => {
+      await banco.substituirTudo(novo);
+      await recarregar();
+    },
+  }), [recarregar]);
 
   return (
     <div className={`adm adm-app ${menu ? "menu-aberto" : ""}`}>
@@ -129,7 +193,7 @@ function Plataforma({ aoSair }: { aoSair: () => void }) {
           ))}
         </nav>
         <div className="adm-lateral-pe">
-          <span className="adm-usuario" title={acesso.emailAdmin()}>{acesso.emailAdmin()}</span>
+          <span className="adm-usuario" title={email}>{email}</span>
           <Link to="/" className="adm-link">Ver site</Link>
           <button className="adm-link" onClick={aoSair}>Sair</button>
         </div>
@@ -138,11 +202,23 @@ function Plataforma({ aoSair }: { aoSair: () => void }) {
         {menu ? "Fechar" : "Menu"}
       </button>
       <main className="adm-conteudo">
-        {aba === "painel" && <Painel estado={estado} preencher={() => setEstado(exemplo())} />}
-        {aba === "leads" && <Leads estado={estado} atualizar={atualizar} />}
-        {aba === "projetos" && <Projetos estado={estado} atualizar={atualizar} />}
-        {aba === "financeiro" && <Financeiro estado={estado} atualizar={atualizar} />}
-        {aba === "config" && <Configuracoes estado={estado} setEstado={setEstado} />}
+        {erro && (
+          <div className="adm-aviso adm-aviso-erro" role="alert">
+            <p>{erro}</p>
+            <button className="adm-btn" onClick={() => { setErro(""); void recarregar(); }}>Tentar de novo</button>
+          </div>
+        )}
+        {!estado ? (
+          !erro && <p className="adm-sub" role="status">Carregando dados…</p>
+        ) : (
+          <>
+            {aba === "painel" && <Painel estado={estado} preencher={() => ops.substituirTudo(exemplo()).catch((e: Error) => setErro(e.message))} />}
+            {aba === "leads" && <Leads estado={estado} ops={ops} />}
+            {aba === "projetos" && <Projetos estado={estado} ops={ops} />}
+            {aba === "financeiro" && <Financeiro estado={estado} ops={ops} />}
+            {aba === "config" && <Configuracoes estado={estado} ops={ops} />}
+          </>
+        )}
       </main>
     </div>
   );
@@ -377,11 +453,11 @@ function FormLancamento({ inicial, aoSalvar, aoFechar }: { inicial?: Lancamento;
 const substituir = <T extends { id: string }>(lista: T[], item: T) =>
   lista.some((x) => x.id === item.id) ? lista.map((x) => (x.id === item.id ? item : x)) : [item, ...lista];
 
-type PropsAba = { estado: Estado; atualizar: (f: (e: Estado) => Estado) => void };
+type PropsAba = { estado: Estado; ops: Ops };
 
 /* ---------- Leads (quadro por etapa) ---------- */
 
-function Leads({ estado, atualizar }: PropsAba) {
+function Leads({ estado, ops }: PropsAba) {
   const [editando, setEditando] = useState<Lead | "novo" | null>(null);
   const [busca, setBusca] = useState("");
   const navegar = useNavigate();
@@ -391,13 +467,13 @@ function Leads({ estado, atualizar }: PropsAba) {
   const mover = (l: Lead, passo: number) => {
     const etapa = ETAPAS[ETAPAS.indexOf(l.etapa) + passo];
     if (!etapa) return;
-    atualizar((e) => ({ ...e, leads: substituir(e.leads, { ...l, etapa }) }));
+    ops.salvar("leads", { ...l, etapa });
   };
   const remover = (l: Lead) => {
-    if (confirm(`Excluir o lead "${l.nome}"?`)) atualizar((e) => ({ ...e, leads: e.leads.filter((x) => x.id !== l.id) }));
+    if (confirm(`Excluir o lead "${l.nome}"?`)) ops.excluir("leads", l.id);
   };
   const virarProjeto = (l: Lead) => {
-    atualizar((e) => ({ ...e, projetos: [projetoDoLead(l), ...e.projetos] }));
+    ops.salvar("projetos", projetoDoLead(l));
     navegar("/admin/projetos");
   };
 
@@ -439,7 +515,7 @@ function Leads({ estado, atualizar }: PropsAba) {
         <FormLead
           inicial={editando === "novo" ? undefined : editando}
           aoFechar={() => setEditando(null)}
-          aoSalvar={(l) => { atualizar((e) => ({ ...e, leads: substituir(e.leads, l) })); setEditando(null); }}
+          aoSalvar={(l) => { ops.salvar("leads", l); setEditando(null); }}
         />
       )}
     </>
@@ -448,7 +524,7 @@ function Leads({ estado, atualizar }: PropsAba) {
 
 /* ---------- Projetos ---------- */
 
-function Projetos({ estado, atualizar }: PropsAba) {
+function Projetos({ estado, ops }: PropsAba) {
   const [editando, setEditando] = useState<Projeto | "novo" | null>(null);
   const [filtro, setFiltro] = useState<"ativos" | "todos" | Projeto["status"]>("ativos");
   const hoje = hojeISO();
@@ -457,7 +533,7 @@ function Projetos({ estado, atualizar }: PropsAba) {
     .sort((a, b) => (a.prazo || "9999").localeCompare(b.prazo || "9999"));
 
   const remover = (p: Projeto) => {
-    if (confirm(`Excluir o projeto "${p.nome}"?`)) atualizar((e) => ({ ...e, projetos: e.projetos.filter((x) => x.id !== p.id) }));
+    if (confirm(`Excluir o projeto "${p.nome}"?`)) ops.excluir("projetos", p.id);
   };
 
   return (
@@ -501,7 +577,7 @@ function Projetos({ estado, atualizar }: PropsAba) {
         <FormProjeto
           inicial={editando === "novo" ? undefined : editando}
           aoFechar={() => setEditando(null)}
-          aoSalvar={(p) => { atualizar((e) => ({ ...e, projetos: substituir(e.projetos, p) })); setEditando(null); }}
+          aoSalvar={(p) => { ops.salvar("projetos", p); setEditando(null); }}
         />
       )}
     </>
@@ -510,7 +586,7 @@ function Projetos({ estado, atualizar }: PropsAba) {
 
 /* ---------- Financeiro ---------- */
 
-function Financeiro({ estado, atualizar }: PropsAba) {
+function Financeiro({ estado, ops }: PropsAba) {
   const [editando, setEditando] = useState<Lancamento | "novo" | null>(null);
   const [mes, setMes] = useState(hojeISO().slice(0, 7));
   const doMes = estado.lancamentos.filter((f) => f.data.startsWith(mes)).sort((a, b) => b.data.localeCompare(a.data));
@@ -518,7 +594,7 @@ function Financeiro({ estado, atualizar }: PropsAba) {
   const despesa = doMes.filter((f) => f.tipo === "despesa").reduce((s, f) => s + f.valor, 0);
 
   const remover = (f: Lancamento) => {
-    if (confirm(`Excluir "${f.descricao}"?`)) atualizar((e) => ({ ...e, lancamentos: e.lancamentos.filter((x) => x.id !== f.id) }));
+    if (confirm(`Excluir "${f.descricao}"?`)) ops.excluir("lancamentos", f.id);
   };
 
   return (
@@ -559,7 +635,7 @@ function Financeiro({ estado, atualizar }: PropsAba) {
         <FormLancamento
           inicial={editando === "novo" ? undefined : editando}
           aoFechar={() => setEditando(null)}
-          aoSalvar={(f) => { atualizar((e) => ({ ...e, lancamentos: substituir(e.lancamentos, f) })); setEditando(null); }}
+          aoSalvar={(f) => { ops.salvar("lancamentos", f); setEditando(null); }}
         />
       )}
     </>
@@ -568,18 +644,32 @@ function Financeiro({ estado, atualizar }: PropsAba) {
 
 /* ---------- Configurações ---------- */
 
-function Configuracoes({ estado, setEstado }: { estado: Estado; setEstado: (e: Estado) => void }) {
+function Configuracoes({ estado, ops }: { estado: Estado; ops: Ops }) {
   const [aviso, setAviso] = useState("");
+  const [ocupado, setOcupado] = useState(false);
   const [atual, setAtual] = useState("");
   const [nova, setNova] = useState("");
+  const [locais, setLocais] = useState(lerDadosLocais);
   const arquivo = useRef<HTMLInputElement>(null);
+
+  const executar = async (acao: () => Promise<void>, ok: string) => {
+    setOcupado(true);
+    try {
+      await acao();
+      setAviso(ok);
+    } catch (err) {
+      setAviso(err instanceof Error ? err.message : "Não foi possível concluir.");
+    } finally {
+      setOcupado(false);
+    }
+  };
 
   const exportar = () => {
     const blob = new Blob([JSON.stringify(estado, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `lbk-plataforma-${hojeISO()}.json`;
+    a.download = `apice-plataforma-${hojeISO()}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     setAviso("Backup baixado.");
@@ -587,56 +677,76 @@ function Configuracoes({ estado, setEstado }: { estado: Estado; setEstado: (e: E
 
   const importar = async (f: File) => {
     if (f.size > 5_000_000) return setAviso("Arquivo grande demais (limite de 5 MB).");
+    let e: Estado;
     try {
-      const e = validarEstado(JSON.parse(await f.text()));
-      if (!confirm(`Substituir os dados atuais por ${e.leads.length} leads, ${e.projetos.length} projetos e ${e.lancamentos.length} lançamentos?`)) return;
-      setEstado(e);
-      setAviso("Backup restaurado.");
+      e = validarEstado(JSON.parse(await f.text()));
     } catch {
-      setAviso("Esse arquivo não é um backup válido.");
+      return setAviso("Esse arquivo não é um backup válido.");
     }
+    if (!confirm(`Substituir TODOS os dados do banco por ${e.leads.length} leads, ${e.projetos.length} projetos e ${e.lancamentos.length} lançamentos?`)) return;
+    await executar(() => ops.substituirTudo(e), "Backup restaurado no banco.");
+  };
+
+  const enviarLocais = async () => {
+    if (!locais) return;
+    const junto: Estado = {
+      ...VAZIO,
+      leads: [...estado.leads, ...locais.leads.filter((l) => !estado.leads.some((x) => x.id === l.id))],
+      projetos: [...estado.projetos, ...locais.projetos.filter((p) => !estado.projetos.some((x) => x.id === p.id))],
+      lancamentos: [...estado.lancamentos, ...locais.lancamentos.filter((f) => !estado.lancamentos.some((x) => x.id === f.id))],
+    };
+    await executar(async () => {
+      await ops.substituirTudo(junto);
+      esquecerDadosLocais();
+      setLocais(null);
+    }, "Dados deste navegador enviados ao banco.");
   };
 
   const mudarSenha = async (e: FormEvent) => {
     e.preventDefault();
-    try {
+    await executar(async () => {
       await acesso.trocarSenha(atual, nova);
       setAtual(""); setNova("");
-      setAviso("Senha alterada neste navegador.");
-    } catch (err) {
-      setAviso(err instanceof Error ? err.message : "Não foi possível trocar a senha.");
-    }
+    }, "Senha alterada. Vale em todos os computadores.");
   };
 
   return (
     <>
       <Cabecalho titulo="Configurações" />
       {aviso && <p className="adm-aviso" role="status">{aviso}</p>}
+      {locais && (
+        <div className="adm-aviso">
+          <p>
+            Este navegador tem dados da versão antiga da plataforma ({locais.leads.length} leads, {locais.projetos.length} projetos,{" "}
+            {locais.lancamentos.length} lançamentos), que ainda não estão no banco.
+          </p>
+          <button className="adm-btn adm-btn-primario" disabled={ocupado} onClick={enviarLocais}>Enviar ao banco</button>
+        </div>
+      )}
       <div className="adm-grade-2">
         <section className="adm-bloco">
           <h2>Backup</h2>
-          <p className="adm-sub">Os dados ficam guardados só neste navegador. Baixe um backup com frequência e use-o para levar os dados a outro computador.</p>
+          <p className="adm-sub">Os dados ficam no banco do Supabase e aparecem para todos os sócios. Baixe uma cópia de vez em quando, por segurança.</p>
           <div className="adm-acoes">
             <button className="adm-btn adm-btn-primario" onClick={exportar}>Baixar backup</button>
-            <button className="adm-btn" onClick={() => arquivo.current?.click()}>Restaurar backup</button>
-            <input ref={arquivo} type="file" accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) importar(f); e.target.value = ""; }} />
+            <button className="adm-btn" disabled={ocupado} onClick={() => arquivo.current?.click()}>Restaurar backup</button>
+            <input ref={arquivo} type="file" accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void importar(f); e.target.value = ""; }} />
           </div>
         </section>
         <section className="adm-bloco">
           <h2>Trocar senha</h2>
-          <p className="adm-sub">Vale para este navegador. Para mudar em todos os computadores, peça para atualizar as contas no deploy.</p>
           <form className="adm-form" onSubmit={mudarSenha}>
             <Campo rotulo="Senha atual"><input type="password" required autoComplete="current-password" value={atual} onChange={(e) => setAtual(e.target.value)} /></Campo>
             <Campo rotulo="Nova senha"><input type="password" required minLength={acesso.SENHA_MINIMA} autoComplete="new-password" value={nova} onChange={(e) => setNova(e.target.value)} /></Campo>
-            <div className="adm-form-acoes"><button className="adm-btn adm-btn-primario">Salvar senha</button></div>
+            <div className="adm-form-acoes"><button className="adm-btn adm-btn-primario" disabled={ocupado}>Salvar senha</button></div>
           </form>
         </section>
         <section className="adm-bloco perigo">
           <h2>Zona de perigo</h2>
           <div className="adm-acoes">
-            <button className="adm-btn perigo" onClick={() => {
-              if (confirm("Apagar todos os leads, projetos e lançamentos deste navegador? Isso não tem volta.")) {
-                apagarDados(); setEstado(validarEstado({})); setAviso("Dados apagados.");
+            <button className="adm-btn perigo" disabled={ocupado} onClick={() => {
+              if (confirm("Apagar todos os leads, projetos e lançamentos do banco, para todos os sócios? Isso não tem volta.")) {
+                void executar(() => ops.substituirTudo(VAZIO), "Dados apagados.");
               }
             }}>Apagar todos os dados</button>
           </div>
