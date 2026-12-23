@@ -48,7 +48,7 @@ test('lê .xlsx com várias abas, texto compartilhado e data do Excel', async ()
 
 test('exemplo: soma bate com as linhas pagas', async () => {
   const { vendas, rel } = L.limpar(await ler('exemplo.csv'));
-  const texto = fs.readFileSync(new URL('exemplo.csv', import.meta.url), 'utf8').split('\r\n');
+  const texto = fs.readFileSync(new URL('exemplo.csv', import.meta.url), 'utf8').split(/\r?\n/);
   const esperado = texto.map(l => l.split(';')).filter(c => c[7] === 'Pago' && c[4] !== 'a confirmar')
     .reduce((s, c) => s + L.lerNumero(c[4])! * L.lerNumero(c[5])!, 0);
   expect(Math.abs(L.resumir(vendas).faturamento - esperado) < 0.01).toBe(true);
