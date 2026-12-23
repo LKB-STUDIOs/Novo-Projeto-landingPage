@@ -65,7 +65,6 @@
 .adm-busca { width: auto !important; min-width: 160px; }
 
 .adm-aviso { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 18px; border-radius: 14px; border: 1px solid rgb(var(--acento-rgb) / 0.3); background: rgb(var(--acento-rgb) / 0.07); font-size: 0.9rem; }
-.adm-aviso-erro { border-color: rgb(255 90 95 / 0.45); background: rgb(255 90 95 / 0.08); }
 .adm-bloco { padding: 22px; border: 1px solid var(--line); border-radius: 18px; background: var(--bg-2); min-width: 0; }
 .adm-bloco.perigo { border-color: rgb(255 90 95 / 0.25); }
 .adm-bloco .adm-sub { margin-bottom: 16px; }
@@ -143,6 +142,12 @@
 .adm-status.status-entregue { background: rgb(95 227 161 / 0.14); color: #5fe3a1; }
 .adm-status.atrasado { background: rgb(255 90 95 / 0.15); color: #ff8a8e; }
 .adm-progresso { height: 6px; border-radius: 99px; background: rgb(var(--texto-rgb) / 0.06); overflow: hidden; }
+.adm-envio { flex-basis: 100%; }
+.adm-videos { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; max-height: 320px; overflow: auto; }
+.adm-videos button { width: 100%; display: flex; justify-content: space-between; gap: 12px; text-align: left; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: none; color: inherit; cursor: pointer; overflow-wrap: anywhere; }
+.adm-videos button[aria-pressed="true"] { border-color: var(--accent); background: rgb(var(--acento-rgb) / 0.1); }
+.adm-videos small { color: var(--muted); white-space: nowrap; }
+.adm-agendados { margin-top: 18px; }
 .adm-progresso i { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
 .adm-projeto dl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; margin: 4px 0 0; }
 .adm-projeto dt { font-size: 0.72rem; color: var(--muted); }
@@ -183,3 +188,14 @@
 @media (max-width: 480px) {
   .adm-indicadores { grid-template-columns: 1fr; }
 }
+
+/* revisor de abertura */
+.adm-veredito { font-family: var(--font-display); font-stretch: var(--display-largura); font-weight: 700; font-size: 1.4rem; margin-bottom: 14px !important; }
+.adm-veredito.cumpre { color: #4cd39a; }
+.adm-veredito.parcial { color: #e8b339; }
+.adm-veredito.nao { color: #ff6b70; }
+.adm-checagens { list-style: none; margin: 0 0 16px; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.adm-checagens li { display: flex; flex-direction: column; gap: 2px; font-size: 0.9rem; }
+.adm-checagens span { color: var(--muted); font-size: 0.84rem; }
+.adm-checagens .ok strong { color: #4cd39a; }
+.adm-checagens .falha strong { color: #ff6b70; }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { VAZIO, atrasado, deLinhas, exemplo, paraLinha, projetoDoLead, resumir, validarEstado, type Estado } from "./dados";
+import { derivar } from "./acesso";
+import { VAZIO, atrasado, exemplo, projetoDoLead, resumir, validarEstado, type Estado } from "./dados";
 
 describe("validarEstado", () => {
   it("devolve estado vazio para lixo", () => {
@@ -8,11 +9,11 @@ describe("validarEstado", () => {
   });
   it("corrige campos inválidos de um backup", () => {
     const e = validarEstado({
-      leads: [{ id: "AAAAAAAA-AAAA-4AAA-8AAA-AAAAAAAAAAAA", nome: 5, etapa: "inexistente", valor: "-30", criadoEm: "ontem" }],
+      leads: [{ id: "a1", nome: 5, etapa: "inexistente", valor: "-30", criadoEm: "ontem" }],
       projetos: [{ id: "<script>", progresso: 500, status: "entregue", prazo: "2026-13-99x" }],
       lancamentos: [{ tipo: "outro", valor: "1200.5", data: "2026-12-01" }],
     });
-    expect(e.leads[0]!).toMatchObject({ id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", nome: "", etapa: "novo", valor: 0 });
+    expect(e.leads[0]!).toMatchObject({ id: "a1", nome: "", etapa: "novo", valor: 0 });
     expect(e.leads[0]!.criadoEm).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(e.projetos[0]!.id).not.toBe("<script>");
     expect(e.projetos[0]).toMatchObject({ progresso: 100, status: "entregue", prazo: "" });
@@ -72,29 +73,10 @@ it("lead fechado vira projeto com os dados do cliente", () => {
   expect(projetoDoLead(lead!)).toMatchObject({ cliente: "Café X", servico: "Site", valor: 2000, status: "planejamento", notas: "urgente" });
 });
 
-describe("conversão para o banco", () => {
-  const ex = exemplo("2026-12-10");
-  it("ids não-UUID viram UUID (o banco só aceita UUID)", () => {
-    const [l] = validarEstado({ leads: [{ id: "a1" }] }).leads;
-    expect(l!.id).toMatch(/^[0-9a-f-]{36}$/);
-  });
-  it("lead usa criado_em e projeto sem prazo vai como null", () => {
-    const lead = paraLinha("leads", ex.leads[0]!);
-    expect(lead).toHaveProperty("criado_em", "2026-12-10");
-    expect(lead).not.toHaveProperty("criadoEm");
-    const semPrazo = paraLinha("projetos", { ...ex.projetos[0]!, prazo: "" });
-    expect(semPrazo.prazo).toBeNull();
-  });
-  it("ida e volta pelo banco não perde nada", () => {
-    // o Postgres devolve numeric como número e date como texto, igual a esta simulação
-    const volta = deLinhas({
-      leads: ex.leads.map((x) => ({ ...paraLinha("leads", x), criado_por: "x", atualizado_em: "2026-12-10T10:00:00Z" })),
-      projetos: ex.projetos.map((x) => paraLinha("projetos", x)),
-      lancamentos: ex.lancamentos.map((x) => paraLinha("lancamentos", x)),
-    });
-    expect(volta).toEqual(ex);
-  });
-  it("resposta vazia ou estranha do banco vira estado vazio", () => {
-    expect(deLinhas({ leads: null, projetos: undefined })).toEqual(VAZIO);
-  });
+it("PBKDF2 é determinístico para o mesmo sal e muda com a senha", async () => {
+  const sal = "00112233445566778899aabbccddeeff";
+  const a = await derivar("senha-forte-1", sal, 1000);
+  expect(a).toMatch(/^[0-9a-f]{64}$/);
+  expect(await derivar("senha-forte-1", sal, 1000)).toBe(a);
+  expect(await derivar("senha-forte-2", sal, 1000)).not.toBe(a);
 });

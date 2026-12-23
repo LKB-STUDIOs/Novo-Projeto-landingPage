@@ -50,22 +50,36 @@ public/equipe/            fotos da equipe: lahel.jpg, bruno.jpg, kenni.jpg (veja
 
 Área administrativa do estúdio, aberta pelo botão **Admin** no cabeçalho da página inicial.
 
-- **Login:** e-mail e senha pelo Supabase Auth. Não há cadastro pelo site: as contas dos sócios são criadas no Supabase.
+- **Primeiro acesso:** quem abrir `/admin` num navegador sem acesso criado define o e-mail e a senha do administrador.
 - **Painel:** leads em aberto, valor em negociação, conversão, projetos ativos e atrasados, resultado do mês, gráfico de 6 meses e próximos prazos.
 - **Leads:** quadro por etapa (novo → em contato → proposta → fechado/perdido); lead fechado vira projeto com um clique.
 - **Projetos:** status, progresso, prazo, valor e responsável (Lahel, Bruno, Kenni).
 - **Financeiro:** receitas e despesas por mês.
-- **Configurações:** baixar e restaurar backup (JSON), trocar senha, apagar dados, enviar ao banco os dados da versão antiga.
+- **Revisor:** confere se o começo do vídeo (primeiros 30 s) cumpre o que o título promete. Compara palavras, sem IA; há um botão que copia o pedido para revisar o sentido no Claude. Nada do que se cola ali é salvo.
+- **Vídeos:** escolhe um vídeo de uma pasta do Google Drive e envia ao YouTube já com título e data de publicação (veja abaixo).
+- **Configurações:** baixar e restaurar backup (JSON), trocar senha, apagar dados.
 
-**Back-end:** banco Postgres e login no **Supabase**. Os dados são os mesmos para os três sócios, em qualquer computador, e o acesso é protegido por RLS no banco (só quem está na tabela `admins`). Configuração passo a passo em [`supabase/LEIA-ME.md`](supabase/LEIA-ME.md); as tabelas estão em `supabase/migrations/`.
+#### Vídeos (Drive → YouTube)
+
+O envio é feito pelo próprio navegador: o arquivo é lido do Drive em pedaços e repassado ao YouTube como privado, com a data de publicação. A aba precisa ficar aberta até terminar, e o acesso ao Google vale cerca de 1 hora.
+
+Configuração (uma vez):
+
+1. No [Google Cloud](https://console.cloud.google.com/), crie um projeto e ative **Google Drive API** e **YouTube Data API v3**.
+2. Configure a tela de consentimento OAuth e adicione as contas da equipe como usuários de teste.
+3. Crie um ID de cliente OAuth do tipo **Aplicativo da Web** com o URI de redirecionamento `https://SEU-DOMINIO/admin/videos` (para testar: `http://localhost:5173/admin/videos`).
+4. Coloque o ID em `VITE_GOOGLE_CLIENT_ID` (`.env.local` ou variável do deploy) e gere o site de novo.
+
+A API do YouTube tem cota diária de envios por projeto.
+
+**Limite importante:** o site é estático, sem servidor. Os dados ficam só no navegador de quem usa (localStorage) e não são compartilhados entre computadores, a não ser pelo backup. A senha (guardada como hash PBKDF2, nunca em texto) protege os dados daquele navegador, mas não é login de servidor. Para uso por toda a equipe com dados compartilhados, o próximo passo é um back-end com banco de dados e autenticação.
 
 | Arquivo | Para quê |
 |---|---|
 | `Admin.tsx` | telas |
-| `dados.ts` | tipos, validação, conversão para as colunas do banco, indicadores, dados de exemplo |
-| `acesso.ts` | login, sessão e troca de senha (Supabase Auth) |
-| `banco.ts` | leitura e gravação no Postgres |
-| `supabase.ts` | cliente do Supabase (variáveis `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY`) |
+| `Revisor.tsx`, `abertura.ts` | tela e regras do revisor de abertura |
+| `dados.ts` | tipos, validação, indicadores, dados de exemplo |
+| `acesso.ts` | criação de acesso, login e sessão (8 h) |
 | `admin.css` | visual |
 
 ### Ferrus OS (`src/pages/ferrus/`)

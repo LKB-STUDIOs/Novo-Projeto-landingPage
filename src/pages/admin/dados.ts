@@ -1,7 +1,7 @@
 /**
  * Plataforma Ápice: dados internos do estúdio (leads, projetos de clientes e financeiro).
- * Os dados ficam no Postgres do Supabase (banco.ts); aqui estão os tipos, a validação,
- * a conversão para as colunas do banco e os indicadores do painel.
+ * O site não tem servidor: tudo fica no navegador de quem usa (localStorage) e sai
+ * por backup em JSON na aba Configurações.
  */
 
 export const ETAPAS = ["novo", "contato", "proposta", "fechado", "perdido"] as const;
@@ -65,8 +65,7 @@ export type Estado = { versao: 1; leads: Lead[]; projetos: Projeto[]; lancamento
 
 export const VAZIO: Estado = { versao: 1, leads: [], projetos: [], lancamentos: [] };
 
-/** Onde a versão antiga (só no navegador) guardava os dados. */
-const CHAVE_LOCAL = "lbk-admin-dados";
+const CHAVE = "lbk-admin-dados";
 
 export function novoId(): string {
   return typeof crypto !== "undefined" && "randomUUID" in crypto
@@ -97,8 +96,7 @@ const numero = (v: unknown, min = 0, max = 1e10) => {
 const data = (v: unknown) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : "");
 const umDe = <T extends string>(v: unknown, lista: readonly T[], padrao: T): T =>
   lista.includes(v as T) ? (v as T) : padrao;
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const id = (v: unknown) => (typeof v === "string" && UUID.test(v) ? v.toLowerCase() : novoId());
+const id = (v: unknown) => (typeof v === "string" && /^[\w-]{1,64}$/.test(v) ? v : novoId());
 const lista = (v: unknown) => (Array.isArray(v) ? v.slice(0, 5000) : []);
 const obj = (v: unknown): Record<string, unknown> => (v && typeof v === "object" ? (v as Record<string, unknown>) : {});
 
@@ -150,48 +148,21 @@ export function validarEstado(bruto: unknown): Estado {
   };
 }
 
-/** Dados da versão antiga, guardados só neste navegador (para enviar ao banco). */
-export function lerDadosLocais(): Estado | null {
+export function carregar(): Estado {
   try {
-    const bruto = localStorage.getItem(CHAVE_LOCAL);
-    if (!bruto) return null;
-    const e = validarEstado(JSON.parse(bruto));
-    return e.leads.length || e.projetos.length || e.lancamentos.length ? e : null;
+    const bruto = localStorage.getItem(CHAVE);
+    return bruto ? validarEstado(JSON.parse(bruto)) : VAZIO;
   } catch {
-    return null;
+    return VAZIO;
   }
 }
 
-export function esquecerDadosLocais(): void {
-  try { localStorage.removeItem(CHAVE_LOCAL); } catch { /* ok */ }
+export function salvar(e: Estado): void {
+  try { localStorage.setItem(CHAVE, JSON.stringify(e)); } catch { /* armazenamento cheio ou bloqueado */ }
 }
 
-// ---------- conversão para as colunas do banco ----------
-
-export type Tabela = "leads" | "projetos" | "lancamentos";
-export type ItemDe<T extends Tabela> = Estado[T][number];
-
-/** Item da tela → linha do Postgres (snake_case, prazo vazio vira null). */
-export function paraLinha<T extends Tabela>(tabela: T, item: ItemDe<T>): Record<string, unknown> {
-  if (tabela === "leads") {
-    const { criadoEm, ...resto } = item as Lead;
-    return { ...resto, criado_em: criadoEm };
-  }
-  if (tabela === "projetos") {
-    const p = item as Projeto;
-    return { ...p, prazo: p.prazo || null };
-  }
-  return { ...(item as Lancamento) };
-}
-
-/** Linhas do Postgres → estado validado da tela. */
-export function deLinhas(l: { leads?: unknown; projetos?: unknown; lancamentos?: unknown }): Estado {
-  const lista = (v: unknown) => (Array.isArray(v) ? v : []);
-  return validarEstado({
-    leads: lista(l.leads).map((x) => ({ ...obj(x), criadoEm: obj(x).criado_em })),
-    projetos: lista(l.projetos),
-    lancamentos: lista(l.lancamentos),
-  });
+export function apagarDados(): void {
+  try { localStorage.removeItem(CHAVE); } catch { /* ok */ }
 }
 
 // ---------- indicadores ----------

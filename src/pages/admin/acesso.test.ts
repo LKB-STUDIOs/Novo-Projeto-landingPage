@@ -1,61 +1,38 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-// cliente do Supabase simulado: o teste controla o que o servidor responde
-const sb = {
-  admin: true,
-  senhaCerta: "Senha@Forte1",
-  sessao: null as null | { user: { email: string } },
-  saiu: 0,
-  novaSenha: "",
-  auth: {
-    signInWithPassword: vi.fn(async ({ email, password }: { email: string; password: string }) => {
-      if (password !== sb.senhaCerta) return { data: { session: null }, error: { message: "Invalid login credentials" } };
-      sb.sessao = { user: { email } };
-      return { data: { session: sb.sessao }, error: null };
-    }),
-    signOut: vi.fn(async () => { sb.sessao = null; sb.saiu++; return { error: null }; }),
-    getSession: vi.fn(async () => ({ data: { session: sb.sessao } })),
-    getUser: vi.fn(async () => ({ data: { user: sb.sessao?.user ?? null } })),
-    updateUser: vi.fn(async ({ password }: { password: string }) => { sb.novaSenha = password; return { error: null }; }),
-  },
-  rpc: vi.fn(async () => ({ data: sb.sessao ? sb.admin : false, error: null })),
-};
-vi.mock("./supabase", () => ({ configurado: true, cliente: () => sb, supabase: sb }));
+const mem = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) }; };
 
-const acesso = await import("./acesso");
+describe("acesso", () => {
+  beforeEach(() => { vi.resetModules(); vi.stubGlobal("localStorage", mem()); vi.stubGlobal("sessionStorage", mem()); });
 
-describe("acesso pelo Supabase", () => {
-  beforeEach(() => { sb.admin = true; sb.sessao = null; sb.saiu = 0; sb.novaSenha = ""; });
+  async function carregar() {
+    const base = await import("./acesso");
+    const sal = "00112233445566778899aabbccddeeff";
+    const hash = await base.derivar("Senha@Forte1", sal);
+    vi.stubEnv("VITE_ADMIN_USERS", JSON.stringify([{ email: "A@lbk.com", sal, hash }]));
+    vi.resetModules();
+    return import("./acesso");
+  }
 
-  it("administrador entra", async () => {
-    expect(await acesso.entrar("socio@apice.com", "Senha@Forte1")).toBe("ok");
-    expect(await acesso.sessaoAtual()).toEqual({ email: "socio@apice.com" });
+  it("sem contas configuradas ninguém entra", async () => {
+    vi.stubEnv("VITE_ADMIN_USERS", "");
+    vi.resetModules();
+    const a = await import("./acesso");
+    expect(a.configurado()).toBe(false);
+    expect(await a.entrar("a@lbk.com", "qualquer")).toBe(false);
   });
 
-  it("senha errada não entra", async () => {
-    expect(await acesso.entrar("socio@apice.com", "errada")).toBe("invalido");
-    expect(await acesso.sessaoAtual()).toBeNull();
-  });
-
-  it("conta que não está em admins é desconectada na hora", async () => {
-    sb.admin = false;
-    expect(await acesso.entrar("estranho@x.com", "Senha@Forte1")).toBe("sem-permissao");
-    expect(sb.saiu).toBe(1);
-    expect(await acesso.sessaoAtual()).toBeNull();
-  });
-
-  it("sessão antiga de quem deixou de ser admin é encerrada", async () => {
-    await acesso.entrar("socio@apice.com", "Senha@Forte1");
-    sb.admin = false;
-    expect(await acesso.sessaoAtual()).toBeNull();
-    expect(sb.sessao).toBeNull();
-  });
-
-  it("troca de senha confere a senha atual", async () => {
-    await acesso.entrar("socio@apice.com", "Senha@Forte1");
-    await expect(acesso.trocarSenha("errada", "NovaSenha#2")).rejects.toThrow("não confere");
-    await expect(acesso.trocarSenha("Senha@Forte1", "curta")).rejects.toThrow("8 caracteres");
-    await acesso.trocarSenha("Senha@Forte1", "NovaSenha#2");
-    expect(sb.novaSenha).toBe("NovaSenha#2");
+  it("entra só com e-mail e senha corretos, troca a senha e sai", async () => {
+    const a = await carregar();
+    expect(await a.entrar("a@lbk.com", "errada")).toBe(false);
+    expect(await a.entrar("x@lbk.com", "Senha@Forte1")).toBe(false);
+    expect(a.sessaoAtiva()).toBe(false);
+    expect(await a.entrar(" A@lbk.com ", "Senha@Forte1")).toBe(true);
+    expect(a.emailAdmin()).toBe("a@lbk.com");
+    await expect(a.trocarSenha("errada", "NovaSenha@1")).rejects.toThrow();
+    await a.trocarSenha("Senha@Forte1", "NovaSenha@1");
+    a.sair();
+    expect(await a.entrar("a@lbk.com", "Senha@Forte1")).toBe(false);
+    expect(await a.entrar("a@lbk.com", "NovaSenha@1")).toBe(true);
   });
 });
