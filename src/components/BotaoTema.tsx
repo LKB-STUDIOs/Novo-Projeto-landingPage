@@ -1,11 +1,18 @@
+import { useIdioma } from "../lib/idioma";
 import { useState } from "react";
 import { salvarTema, temaSalvo, type Tema } from "../lib/tema";
+
+const ROTULOS = {
+  pt: { claro: "Usar tema claro", escuro: "Usar tema escuro" },
+  en: { claro: "Use light theme", escuro: "Use dark theme" },
+  es: { claro: "Usar tema claro", escuro: "Usar tema oscuro" },
+};
 
 /** Alterna entre a versão escura (principal) e a clara da identidade. */
 export function BotaoTema({ className = "botao-tema", comTexto = false }: { className?: string; comTexto?: boolean }) {
   const [tema, setTema] = useState<Tema>(temaSalvo);
   const proximo: Tema = tema === "claro" ? "escuro" : "claro";
-  const rotulo = proximo === "claro" ? "Usar tema claro" : "Usar tema escuro";
+  const rotulo = ROTULOS[useIdioma()][proximo];
   return (
     <button
       type="button"

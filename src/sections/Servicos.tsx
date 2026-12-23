@@ -1,16 +1,46 @@
+import { useIdioma } from "../lib/idioma";
 import { motion, useMotionTemplate, useMotionValue, useSpring } from "motion/react";
 import type { PointerEvent } from "react";
 
-const SERVICOS = [
-  { n: "01", t: "Sites institucionais", d: "Presença profissional, rápida e fácil de achar no Google.", c: "var(--accent)" },
-  { n: "02", t: "Landing pages", d: "Páginas focadas em conversão para campanhas e lançamentos.", c: "var(--accent)" },
-  { n: "03", t: "Lojas virtuais", d: "Catálogo, carrinho e pagamento, integrados ao WhatsApp.", c: "var(--accent)" },
-  { n: "04", t: "Sistemas sob medida", d: "Gestão, produção, estoque e relatórios do jeito da sua empresa.", c: "var(--accent)" },
-  { n: "05", t: "Automação e IA", d: "Atendimento, prospecção e tarefas repetitivas no piloto automático.", c: "var(--accent)" },
-  { n: "06", t: "Manutenção e SEO", d: "Seu site sempre atualizado, seguro e subindo nas buscas.", c: "var(--accent)" },
-];
+const T = {
+  pt: {
+    olho: "O que fazemos", a: "Tudo o que sua empresa precisa", b: "no digital.",
+    itens: [
+      ["Sites institucionais", "Presença profissional, rápida e fácil de achar no Google."],
+      ["Landing pages", "Páginas focadas em conversão para campanhas e lançamentos."],
+      ["Lojas virtuais", "Catálogo, carrinho e pagamento, integrados ao WhatsApp."],
+      ["Sistemas sob medida", "Gestão, produção, estoque e relatórios do jeito da sua empresa."],
+      ["Automação e IA", "Atendimento, prospecção e tarefas repetitivas no piloto automático."],
+      ["Manutenção e SEO", "Seu site sempre atualizado, seguro e subindo nas buscas."],
+    ],
+  },
+  en: {
+    olho: "What we do", a: "Everything your company needs", b: "in digital.",
+    itens: [
+      ["Company websites", "A professional presence, fast and easy to find on Google."],
+      ["Landing pages", "Conversion-focused pages for campaigns and launches."],
+      ["Online stores", "Catalog, cart and payment, integrated with WhatsApp."],
+      ["Custom systems", "Management, production, inventory and reports built around your company."],
+      ["Automation and AI", "Customer service, prospecting and repetitive tasks on autopilot."],
+      ["Maintenance and SEO", "Your site always up to date, secure and climbing in search."],
+    ],
+  },
+  es: {
+    olho: "Qué hacemos", a: "Todo lo que tu empresa necesita", b: "en lo digital.",
+    itens: [
+      ["Sitios corporativos", "Presencia profesional, rápida y fácil de encontrar en Google."],
+      ["Landing pages", "Páginas enfocadas en conversión para campañas y lanzamientos."],
+      ["Tiendas online", "Catálogo, carrito y pago, integrados con WhatsApp."],
+      ["Sistemas a medida", "Gestión, producción, inventario e informes a la manera de tu empresa."],
+      ["Automatización e IA", "Atención, prospección y tareas repetitivas en piloto automático."],
+      ["Mantenimiento y SEO", "Tu sitio siempre actualizado, seguro y subiendo en las búsquedas."],
+    ],
+  },
+};
 
-function Cartao({ s, i }: { s: (typeof SERVICOS)[number]; i: number }) {
+type Servico = { n: string; t: string; d: string; c: string };
+
+function Cartao({ s, i }: { s: Servico; i: number }) {
   const rx = useSpring(useMotionValue(0), { stiffness: 200, damping: 18 });
   const ry = useSpring(useMotionValue(0), { stiffness: 200, damping: 18 });
   const mx = useMotionValue(50);
@@ -48,16 +78,18 @@ function Cartao({ s, i }: { s: (typeof SERVICOS)[number]; i: number }) {
 }
 
 export function Servicos() {
+  const x = T[useIdioma()];
+  const servicos: Servico[] = x.itens.map(([t, d], i) => ({ n: `0${i + 1}`, t: t!, d: d!, c: "var(--accent)" }));
   return (
     <section className="servicos" id="servicos">
       <div className="cabeca">
-        <p className="eyebrow">O que fazemos</p>
+        <p className="eyebrow">{x.olho}</p>
         <h2>
-          Tudo o que sua empresa precisa <span className="destaque">no digital.</span>
+          {x.a} <span className="destaque">{x.b}</span>
         </h2>
       </div>
       <div className="servicos-grade">
-        {SERVICOS.map((s, i) => (
+        {servicos.map((s, i) => (
           <Cartao key={s.n} s={s} i={i} />
         ))}
       </div>

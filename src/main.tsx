@@ -4,8 +4,10 @@ import { createBrowserRouter, isRouteErrorResponse, Outlet, RouterProvider, Scro
 import { Esqueleto } from "./components/Esqueleto";
 import "./styles/global.css";
 import { aplicarTema, temaSalvo } from "./lib/tema";
+import { aplicarIdioma, useIdioma } from "./lib/idioma";
 
 aplicarTema(temaSalvo());
+aplicarIdioma();
 
 /*
  * Depois de uma atualização do site, quem estava com a página aberta pode pedir um arquivo
@@ -24,17 +26,24 @@ window.addEventListener("load", () => {
   setTimeout(() => { try { sessionStorage.removeItem(CHAVE_RECARGA); } catch { /* ok */ } }, 10000);
 });
 
+const ERRO = {
+  pt: { nao: "Página não encontrada.", falha: "Algo não carregou direito.", confira: "Confira o endereço ou volte ao início.", conexao: "Pode ter sido a conexão. Tente recarregar a página.", recarregar: "Recarregar", voltar: "Voltar ao início" },
+  en: { nao: "Page not found.", falha: "Something didn't load properly.", confira: "Check the address or go back to the home page.", conexao: "It may have been the connection. Try reloading the page.", recarregar: "Reload", voltar: "Back to home" },
+  es: { nao: "Página no encontrada.", falha: "Algo no se cargó bien.", confira: "Revisa la dirección o vuelve al inicio.", conexao: "Puede haber sido la conexión. Intenta recargar la página.", recarregar: "Recargar", voltar: "Volver al inicio" },
+};
+
 function Erro() {
   const erro = useRouteError();
+  const t = ERRO[useIdioma()];
   const pagina = isRouteErrorResponse(erro) && erro.status === 404;
   return (
     <main className="erro-app">
       <p className="erro-marca">apice</p>
-      <h1>{pagina ? "Página não encontrada." : "Algo não carregou direito."}</h1>
-      <p>{pagina ? "Confira o endereço ou volte ao início." : "Pode ter sido a conexão. Tente recarregar a página."}</p>
+      <h1>{pagina ? t.nao : t.falha}</h1>
+      <p>{pagina ? t.confira : t.conexao}</p>
       <div className="erro-acoes">
-        {!pagina && <button onClick={() => window.location.reload()}>Recarregar</button>}
-        <a href={import.meta.env.BASE_URL}>Voltar ao início</a>
+        {!pagina && <button onClick={() => window.location.reload()}>{t.recarregar}</button>}
+        <a href={import.meta.env.BASE_URL}>{t.voltar}</a>
       </div>
     </main>
   );

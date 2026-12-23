@@ -1,3 +1,4 @@
+import { idiomaAtual, type Idioma } from "./idioma";
 /** Contato oficial. O site não coleta nem guarda dados: tudo vira um link para o WhatsApp. */
 export const WHATSAPP_NUMERO = "5547999687738";
 export const WHATSAPP_EXIBICAO = "(47) 9 9968-7738";
@@ -16,7 +17,19 @@ export function limparTexto(texto: string, limite = LIMITE): string {
 }
 
 /** Link seguro para o WhatsApp com a mensagem já escrita. */
-export function linkWhatsApp(mensagem = "Olá! Vim pelo site da Ápice e quero um orçamento."): string {
+const SAUDACAO: Record<Idioma, string> = {
+  pt: "Olá! Vim pelo site da Ápice e quero um orçamento.",
+  en: "Hi! I came from the Ápice website and would like a quote.",
+  es: "¡Hola! Vengo del sitio de Ápice y quiero un presupuesto.",
+};
+
+const PEDIDO: Record<Idioma, { nome: (n: string) => string; empresa: string; interesse: string }> = {
+  pt: { nome: (n) => `Olá! Meu nome é ${n}.`, empresa: "Empresa", interesse: "Tenho interesse em" },
+  en: { nome: (n) => `Hi! My name is ${n}.`, empresa: "Company", interesse: "I'm interested in" },
+  es: { nome: (n) => `¡Hola! Mi nombre es ${n}.`, empresa: "Empresa", interesse: "Me interesa" },
+};
+
+export function linkWhatsApp(mensagem = SAUDACAO[idiomaAtual()]): string {
   const url = new URL(`https://wa.me/${WHATSAPP_NUMERO}`);
   url.searchParams.set("text", limparTexto(mensagem));
   return url.toString();
@@ -24,11 +37,12 @@ export function linkWhatsApp(mensagem = "Olá! Vim pelo site da Ápice e quero u
 
 export type Pedido = { nome: string; empresa: string; servico: string; detalhes: string };
 
-export function mensagemPedido(p: Pedido): string {
+export function mensagemPedido(p: Pedido, idioma: Idioma = "pt"): string {
+  const t = PEDIDO[idioma];
   const linhas = [
-    `Olá! Meu nome é ${limparTexto(p.nome, 80) || "—"}.`,
-    p.empresa && `Empresa: ${limparTexto(p.empresa, 100)}`,
-    `Tenho interesse em: ${limparTexto(p.servico, 80)}`,
+    t.nome(limparTexto(p.nome, 80) || "—"),
+    p.empresa && `${t.empresa}: ${limparTexto(p.empresa, 100)}`,
+    `${t.interesse}: ${limparTexto(p.servico, 80)}`,
     p.detalhes && `\n${limparTexto(p.detalhes, 400)}`,
   ].filter(Boolean);
   return linhas.join("\n");

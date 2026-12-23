@@ -1,12 +1,13 @@
+import { useIdioma } from "../lib/idioma";
 import { animate, useInView, useReducedMotion } from "motion/react";
 import { useEffect, useRef } from "react";
 
-const NUMEROS = [
-  { v: 6, s: "", l: "nichos atendidos" },
-  { v: 100, s: "%", l: "responsivo e acessível" },
-  { v: 90, s: "+", l: "nota de desempenho que buscamos no Lighthouse" },
-  { v: 24, s: "h", l: "para responder seu contato" },
-];
+const VALORES = [{ v: 6, s: "" }, { v: 100, s: "%" }, { v: 90, s: "+" }, { v: 24, s: "h" }];
+const T = {
+  pt: { aria: "Números", rotulos: ["nichos atendidos", "responsivo e acessível", "nota de desempenho que buscamos no Lighthouse", "para responder seu contato"] },
+  en: { aria: "Numbers", rotulos: ["niches served", "responsive and accessible", "Lighthouse performance score we aim for", "to reply to your message"] },
+  es: { aria: "Cifras", rotulos: ["nichos atendidos", "adaptable y accesible", "puntuación de rendimiento que buscamos en Lighthouse", "para responder tu mensaje"] },
+};
 
 function Contador({ v, s }: { v: number; s: string }) {
   const ref = useRef<HTMLElement>(null);
@@ -29,13 +30,14 @@ function Contador({ v, s }: { v: number; s: string }) {
 }
 
 export function Numeros() {
+  const t = T[useIdioma()];
   return (
-    <section className="numeros-faixa" aria-label="Números">
+    <section className="numeros-faixa" aria-label={t.aria}>
       <div className="numeros">
-      {NUMEROS.map((n) => (
-        <div className="numero" key={n.l}>
+      {VALORES.map((n, i) => (
+        <div className="numero" key={n.s + n.v}>
           <Contador v={n.v} s={n.s} />
-          <span>{n.l}</span>
+          <span>{t.rotulos[i]}</span>
         </div>
       ))}
       </div>

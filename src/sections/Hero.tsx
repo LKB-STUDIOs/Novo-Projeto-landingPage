@@ -1,12 +1,18 @@
+import { useIdioma } from "../lib/idioma";
 import { motion } from "motion/react";
 import { Magnetico } from "../components/Magnetico";
 import { Seta } from "../components/Icones";
 import { rolarPara } from "../lib/scroll";
 
-const LINHAS = ["Sites e sistemas", "que levam sua", "empresa adiante."];
+const T = {
+  pt: { linhas: ["Sites e sistemas", "que levam sua", "empresa adiante."], local: "Tecnologia sob medida · Joinville/SC · atendemos todo o Brasil", sub: "Do pequeno comércio à indústria: criamos sites que vendem, sistemas que organizam a operação e experiências que fazem o cliente lembrar da sua marca.", ver: "Ver projetos", noAr: "Projetos no ar", role: "Role para explorar" },
+  en: { linhas: ["Websites and", "systems that move", "you forward."], local: "Custom technology · Joinville, Brazil · serving all of Brazil", sub: "From small shops to industry: we build websites that sell, systems that organize your operation and experiences that make customers remember your brand.", ver: "View projects", noAr: "Projects live", role: "Scroll to explore" },
+  es: { linhas: ["Sitios y sistemas", "que impulsan", "tu empresa."], local: "Tecnología a medida · Joinville, Brasil · atendemos todo Brasil", sub: "Del pequeño comercio a la industria: creamos sitios que venden, sistemas que organizan la operación y experiencias que hacen que el cliente recuerde tu marca.", ver: "Ver proyectos", noAr: "Proyectos en línea", role: "Desliza para explorar" },
+};
 const TELA = (pasta: string) => `${import.meta.env.BASE_URL}telas-projetos/${pasta}/1.webp`;
 
 export function Hero({ pronto }: { pronto: boolean }) {
+  const t = T[useIdioma()];
   return (
     <section className="hero" id="topo">
       <div className="hero-inner">
@@ -16,10 +22,10 @@ export function Hero({ pronto }: { pronto: boolean }) {
           animate={pronto ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.8, delay: 0.1 }}
         >
-          <span className="ponto-vivo" /> Tecnologia sob medida · Joinville/SC · atendemos todo o Brasil
+          <span className="ponto-vivo" /> {t.local}
         </motion.p>
-        <h1 className="hero-titulo" aria-label={LINHAS.join(" ")}>
-          {LINHAS.map((linha, i) => (
+        <h1 className="hero-titulo" aria-label={t.linhas.join(" ")}>
+          {t.linhas.map((linha, i) => (
             <span className="linha" key={i} aria-hidden="true">
               <motion.span
                 className={i === 2 ? "destaque" : ""}
@@ -38,8 +44,7 @@ export function Hero({ pronto }: { pronto: boolean }) {
           animate={pronto ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.9, delay: 0.6 }}
         >
-          Do pequeno comércio à indústria: criamos sites que vendem, sistemas que organizam a operação e
-          experiências que fazem o cliente lembrar da sua marca.
+          {t.sub}
         </motion.p>
         <motion.div
           className="hero-ctas"
@@ -55,7 +60,7 @@ export function Hero({ pronto }: { pronto: boolean }) {
               rolarPara("#projetos");
             }}
           >
-            Ver projetos <Seta />
+            {t.ver} <Seta />
           </Magnetico>
         </motion.div>
       </div>
@@ -79,7 +84,7 @@ export function Hero({ pronto }: { pronto: boolean }) {
           <div className="hv-celular">
             <div className="hv-cel-tela"><img src={`${import.meta.env.BASE_URL}telas-projetos/brisa/celular.webp`} alt="" loading="eager" decoding="async" /></div>
           </div>
-          <div className="hv-selo"><span className="ponto-vivo" /> Projetos no ar</div>
+          <div className="hv-selo"><span className="ponto-vivo" /> {t.noAr}</div>
         </div>
       </motion.div>
       <motion.div
@@ -88,7 +93,7 @@ export function Hero({ pronto }: { pronto: boolean }) {
         animate={pronto ? { opacity: 1 } : {}}
         transition={{ delay: 1.1, duration: 1 }}
       >
-        <span>Role para explorar</span>
+        <span>{t.role}</span>
         <i className="rolar-linha" aria-hidden="true" />
         <span>2026 ©</span>
       </motion.div>
