@@ -56,6 +56,18 @@ export const PROJETOS: Projeto[] = [
     telas: 4,
   },
   {
+    id: "atendente",
+    nome: "Atendente de WhatsApp",
+    tipo: "Automação · Atendimento",
+    descricao:
+      "Simulação de um atendente que responde na hora, mostra só os horários livres e deixa o cliente marcado na agenda. Também remarca e cancela pela conversa. Teste como cliente de uma barbearia, clínica ou estética.",
+    chips: ["Resposta na hora", "Agenda", "Remarcar e cancelar", "Simulação"],
+    cor: "#25d366",
+    endereco: "whatsapp / atendente",
+    rota: "/projetos/atendente",
+    telas: 4,
+  },
+  {
     id: "brisa",
     nome: "Brisa Temporadas",
     tipo: "Site · Imobiliário",
