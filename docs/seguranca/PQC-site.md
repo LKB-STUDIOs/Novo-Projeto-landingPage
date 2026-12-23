@@ -2,13 +2,13 @@
 
 O site é estático: a proteção pós-quântica dele é a **troca de chaves híbrida X25519MLKEM768 no HTTPS**, que acontece entre o navegador e a hospedagem. Não há nada a mudar no código para isso; o que fica no código é a trava contra criptografia clássica (`src/lib/cripto.test.ts`) e o selo (`src/lib/pqc.ts`).
 
-## Hoje: Render (`lbk-studio.onrender.com`)
+## Hoje: Render (`apice-studio.onrender.com`)
 
 O TLS é do Render e não tem configuração de grupos de chave do nosso lado. Ou ele já negocia X25519MLKEM768, ou não negocia.
 
 **Verificar (30 segundos):**
 
-1. Abra `https://lbk-studio.onrender.com` no Chrome ou Edge atualizado.
+1. Abra `https://apice-studio.onrender.com` no Chrome ou Edge atualizado.
 2. F12 → aba **Privacy and security** (em versões antigas, **Security**) → seção **Connection**.
 3. Leia a linha da troca de chaves (Key exchange):
    - **X25519MLKEM768** → pós-quântico ativo. Ligue o selo (abaixo).
