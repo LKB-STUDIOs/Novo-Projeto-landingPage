@@ -9,6 +9,8 @@
     "build": "tsc --noEmit && vite build && node scripts/postbuild.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "atendente": "node --env-file=servidor/.env servidor/atendente.ts",
+    "metricas": "node --env-file=servidor/.env servidor/metricas.ts",
     "admin:hash": "node scripts/admin-hash.mjs",
     "test": "vitest run",
     "audit": "npm audit --omit=dev"

@@ -1,14 +1,16 @@
 import { useIdioma } from "../lib/idioma";
+import { Link } from "react-router";
 import { motion } from "motion/react";
 import { useId, useState, type FormEvent } from "react";
 import { Magnetico } from "../components/Magnetico";
 import { IconeWhats } from "../components/Icones";
+import { registrarContato } from "../lib/metricas";
 import { linkWhatsApp, mensagemPedido, WHATSAPP_EXIBICAO } from "../lib/contato";
 
 const T = {
-  pt: { servicos: ["Site", "Landing page", "Loja virtual", "Sistema", "Automação / IA", "Ainda não sei"], a: "Vamos construir", b: "o seu?", precisa: "O que você precisa?", nome: "Seu nome", nomeDica: "Como podemos te chamar?", empresa: "Empresa", opcional: "(opcional)", empresaDica: "Nome do negócio", conte: "Conte um pouco", conteDica: "Ex.: quero um site para minha clínica com agendamento", enviar: "Enviar pelo WhatsApp", privacidade: "Seus dados não ficam salvos neste site: o botão só abre o WhatsApp com a mensagem pronta para você enviar.", previa: "Prévia da mensagem", direto: "Prefere ligar ou chamar direto?" },
-  en: { servicos: ["Website", "Landing page", "Online store", "System", "Automation / AI", "Not sure yet"], a: "Shall we build", b: "yours?", precisa: "What do you need?", nome: "Your name", nomeDica: "What should we call you?", empresa: "Company", opcional: "(optional)", empresaDica: "Business name", conte: "Tell us a bit more", conteDica: "E.g. I want a website with booking for my clinic", enviar: "Send on WhatsApp", privacidade: "Your data isn't saved on this site: the button only opens WhatsApp with the message ready for you to send.", previa: "Message preview", direto: "Prefer to call or message us directly?" },
-  es: { servicos: ["Sitio web", "Landing page", "Tienda online", "Sistema", "Automatización / IA", "Aún no lo sé"], a: "¿Construimos", b: "el tuyo?", precisa: "¿Qué necesitas?", nome: "Tu nombre", nomeDica: "¿Cómo te llamamos?", empresa: "Empresa", opcional: "(opcional)", empresaDica: "Nombre del negocio", conte: "Cuéntanos un poco", conteDica: "Ej.: quiero un sitio para mi clínica con reservas", enviar: "Enviar por WhatsApp", privacidade: "Tus datos no se guardan en este sitio: el botón solo abre WhatsApp con el mensaje listo para que lo envíes.", previa: "Vista previa del mensaje", direto: "¿Prefieres llamar o escribir directo?" },
+  pt: { agendar: "Agendar um horário com a gente", servicos: ["Site", "Landing page", "Loja virtual", "Sistema", "Automação / IA", "Ainda não sei"], a: "Vamos construir", b: "o seu?", precisa: "O que você precisa?", nome: "Seu nome", nomeDica: "Como podemos te chamar?", empresa: "Empresa", opcional: "(opcional)", empresaDica: "Nome do negócio", conte: "Conte um pouco", conteDica: "Ex.: quero um site para minha clínica com agendamento", enviar: "Enviar pelo WhatsApp", privacidade: "Seus dados não ficam salvos neste site: o botão só abre o WhatsApp com a mensagem pronta para você enviar.", previa: "Prévia da mensagem", direto: "Prefere ligar ou chamar direto?" },
+  en: { agendar: "Book a time with us", servicos: ["Website", "Landing page", "Online store", "System", "Automation / AI", "Not sure yet"], a: "Shall we build", b: "yours?", precisa: "What do you need?", nome: "Your name", nomeDica: "What should we call you?", empresa: "Company", opcional: "(optional)", empresaDica: "Business name", conte: "Tell us a bit more", conteDica: "E.g. I want a website with booking for my clinic", enviar: "Send on WhatsApp", privacidade: "Your data isn't saved on this site: the button only opens WhatsApp with the message ready for you to send.", previa: "Message preview", direto: "Prefer to call or message us directly?" },
+  es: { agendar: "Agendar un horario con nosotros", servicos: ["Sitio web", "Landing page", "Tienda online", "Sistema", "Automatización / IA", "Aún no lo sé"], a: "¿Construimos", b: "el tuyo?", precisa: "¿Qué necesitas?", nome: "Tu nombre", nomeDica: "¿Cómo te llamamos?", empresa: "Empresa", opcional: "(opcional)", empresaDica: "Nombre del negocio", conte: "Cuéntanos un poco", conteDica: "Ej.: quiero un sitio para mi clínica con reservas", enviar: "Enviar por WhatsApp", privacidade: "Tus datos no se guardan en este sitio: el botón solo abre WhatsApp con el mensaje listo para que lo envíes.", previa: "Vista previa del mensaje", direto: "¿Prefieres llamar o escribir directo?" },
 };
 
 export function Contato() {
@@ -22,9 +24,10 @@ export function Contato() {
 
   const mensagem = mensagemPedido({ nome, empresa, servico: t.servicos[servico]!, detalhes }, idioma);
 
-  // nada é enviado a servidor nenhum: o botão só abre o WhatsApp com a mensagem pronta
+  // os dados do formulário não vão a servidor nenhum: o botão só abre o WhatsApp com a mensagem pronta
   const abrir = (e: FormEvent) => {
     e.preventDefault();
+    registrarContato();
     window.open(linkWhatsApp(mensagem), "_blank", "noopener,noreferrer");
   };
 
@@ -74,6 +77,7 @@ export function Contato() {
               {mensagem}
             </motion.pre>
           </div>
+          <Link className="btn btn-fantasma" to="/agendar">{t.agendar}</Link>
           <p className="contato-direto">
             {t.direto}
             <Magnetico className="contato-numero" href={linkWhatsApp()} target="_blank" rel="noopener noreferrer">

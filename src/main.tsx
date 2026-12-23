@@ -5,9 +5,11 @@ import { Esqueleto } from "./components/Esqueleto";
 import "./styles/global.css";
 import { aplicarTema, temaSalvo } from "./lib/tema";
 import { aplicarIdioma, useIdioma } from "./lib/idioma";
+import { iniciarMetricas } from "./lib/metricas";
 
 aplicarTema(temaSalvo());
 aplicarIdioma();
+iniciarMetricas();
 
 /*
  * Depois de uma atualização do site, quem estava com a página aberta pode pedir um arquivo
@@ -56,6 +58,8 @@ const Brisa = lazy(() => import("./pages/brisa/Brisa"));
 const TodosProjetos = lazy(() => import("./pages/TodosProjetos"));
 const NaoEncontrada = lazy(() => import("./pages/NaoEncontrada"));
 const Admin = lazy(() => import("./pages/admin/Admin"));
+const Atendente = lazy(() => import("./pages/atendente/Atendente"));
+const Agendar = lazy(() => import("./pages/agendar/Agendar"));
 
 function Layout() {
   return (
@@ -80,6 +84,8 @@ const router = createBrowserRouter(
         { path: "projetos/ferrus/:modulo?/:aba?", element: <Ferrus /> },
         { path: "projetos/brisa", element: <Brisa /> },
         { path: "admin/:aba?", element: <Admin /> },
+        { path: "projetos/atendente", element: <Atendente /> },
+        { path: "agendar", element: <Agendar /> },
         { path: "*", element: <NaoEncontrada /> },
       ],
     },

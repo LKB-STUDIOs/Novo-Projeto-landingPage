@@ -15,6 +15,12 @@ services:
       # contas de /admin (gere com: npm run admin:hash -- email:senha ...)
       - key: VITE_ADMIN_USERS
         sync: false
+      # endereço /evento do coletor de métricas (vazio = não mede)
+      - key: VITE_METRICAS_URL
+        sync: false
+      # ID de cliente OAuth da aba Vídeos de /admin (Drive → YouTube)
+      - key: VITE_GOOGLE_CLIENT_ID
+        sync: false
     # todas as rotas do app (ex.: /projetos/ferrus) abrem o index.html
     routes:
       - type: rewrite

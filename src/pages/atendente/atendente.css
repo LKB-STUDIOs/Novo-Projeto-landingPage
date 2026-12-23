@@ -1,0 +1,68 @@
+.at-pagina { min-height: 100vh; box-sizing: border-box; padding: 24px 16px 48px; background: #0f1e3d; color: #eef2fb; font-family: system-ui, sans-serif; }
+.at-pagina > * { max-width: 920px; margin-inline: auto; }
+.at-topo a { color: #9db7ff; }
+.at-topo h1 { margin: 8px 0; font-size: clamp(1.4rem, 4vw, 2.1rem); line-height: 1.2; }
+.at-selo { display: block; width: fit-content; margin: 20px 0 0; padding: 3px 12px; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; border: 1px solid #9db7ff; border-radius: 99px; }
+.at-ramos, .at-sugestoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.at-ramos { margin: 12px 0 20px; }
+.at-pagina button { padding: 8px 16px; font: inherit; color: inherit; background: transparent; border: 1px solid #5873b8; border-radius: 99px; cursor: pointer; }
+.at-pagina button[aria-pressed="true"] { color: #0f1e3d; background: #9db7ff; border-color: #9db7ff; }
+.at-pagina button:disabled { opacity: 0.5; cursor: default; }
+
+.at-grade { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; align-items: start; }
+
+/* o "telefone" imita o visual claro do WhatsApp nos dois temas do site */
+.at-telefone { display: flex; flex-direction: column; overflow: hidden; height: min(640px, 80vh); min-height: 440px; background: #efe7de; color: #111b21; border-radius: 20px; }
+.at-contato { display: flex; align-items: center; gap: 10px; padding: 12px 16px; background: #075e54; color: #fff; }
+.at-contato div { display: flex; flex-direction: column; }
+.at-contato small { opacity: 0.85; }
+.at-avatar { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #25d366; font-weight: 700; }
+.at-mensagens { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 14px; }
+.at-aviso { align-self: center; margin: 0; padding: 6px 12px; background: #fff3c4; border-radius: 8px; font-size: 0.85rem; text-align: center; }
+.at-balao { flex: none; margin: 0; max-width: 85%; padding: 7px 10px; border-radius: 10px; white-space: pre-line; overflow-wrap: anywhere; line-height: 1.4; box-shadow: 0 1px 1px rgb(0 0 0 / 0.12); }
+.at-balao time { display: block; text-align: right; font-size: 0.7rem; color: #667781; }
+.at-cliente { align-self: flex-end; background: #d9fdd3; }
+.at-atendente { align-self: flex-start; background: #fff; }
+.at-digitando { display: flex; gap: 4px; padding: 12px; }
+.at-digitando i { width: 7px; height: 7px; border-radius: 50%; background: #8696a0; animation: at-pisca 1s infinite; }
+.at-digitando i:nth-child(2) { animation-delay: 0.2s; }
+.at-digitando i:nth-child(3) { animation-delay: 0.4s; }
+@keyframes at-pisca { 50% { opacity: 0.3; } }
+.at-sugestoes { flex: none; padding: 0 12px 8px; max-height: 96px; overflow-y: auto; }
+.at-telefone .at-sugestoes button { background: #fff; border-color: #25a366; color: #075e54; font-size: 0.85rem; }
+.at-telefone .at-sugestoes .at-play { background: #075e54; color: #fff; }
+.at-telefone form { display: flex; gap: 8px; padding: 0 12px 12px; }
+.at-telefone input { flex: 1; min-width: 0; padding: 10px 14px; font: inherit; font-size: 16px; color: inherit; background: #fff; border: 0; border-radius: 99px; }
+.at-telefone form button { background: #075e54; border-color: #075e54; color: #fff; }
+
+.at-agenda { padding: 16px; background: #172a52; border-radius: 20px; }
+.at-agenda h2 { margin: 0 0 4px; font-size: 1.1rem; }
+.at-status { margin: 0 0 8px; font-size: 0.85rem; opacity: 0.7; }
+.at-ok { color: #6ee7a0; opacity: 1; }
+.at-agenda ul { list-style: none; margin: 0 0 16px; padding: 0; max-height: 440px; overflow-y: auto; }
+.at-agenda li { display: flex; flex-direction: column; padding: 8px 10px; border-bottom: 1px solid #2c447c; font-size: 0.9rem; }
+.at-agenda li.at-novo { background: #1f7a5a; border-radius: 10px; }
+
+.at-passos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 32px; }
+.at-passos article { padding: 16px; background: #172a52; border-radius: 16px; }
+.at-passos span { color: #9db7ff; font-weight: 700; }
+.at-passos h2 { margin: 4px 0; font-size: 1.05rem; }
+.at-passos p { margin: 0; opacity: 0.8; font-size: 0.9rem; }
+.at-contratar { margin-top: 32px; text-align: center; }
+.at-contratar a { display: inline-block; padding: 12px 26px; background: #25d366; color: #05331f; font-weight: 700; border-radius: 99px; text-decoration: none; }
+.at-contratar p { margin: 16px auto 0; max-width: 560px; font-size: 0.8rem; opacity: 0.65; }
+
+@media (max-width: 700px) {
+  .at-grade, .at-passos { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* agendamento da Ápice (/agendar) */
+.at-agendar > * { max-width: 680px; }
+.at-cartao { display: flex; flex-direction: column; gap: 20px; padding: 20px 16px; background: #172a52; border-radius: 20px; }
+.at-cartao fieldset { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; }
+.at-cartao legend { margin-bottom: 10px; padding: 0; font-weight: 600; }
+.at-cartao label { display: flex; flex-direction: column; gap: 8px; font-weight: 600; }
+.at-cartao input { padding: 10px 14px; font: inherit; font-size: 16px; color: inherit; background: #0f1e3d; border: 1px solid #5873b8; border-radius: 12px; }
+.at-enviar { padding: 14px; background: #25d366; color: #05331f; font-weight: 700; text-align: center; text-decoration: none; border-radius: 99px; }
+.at-falta { margin: 0; opacity: 0.7; text-align: center; }
+.at-nota { margin-top: 16px; font-size: 0.85rem; opacity: 0.7; text-align: center; }
