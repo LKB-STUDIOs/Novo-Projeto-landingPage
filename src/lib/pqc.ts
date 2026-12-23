@@ -7,7 +7,8 @@
  * ir ao ar sem esse registro. Ao trocar de hospedagem (ex.: domínio próprio), verifique de novo.
  */
 export const PQC = {
-  ativo: true,
+  // desligado na troca para o serviço "apice": verificar o endereço novo antes de religar
+  ativo: false,
   /** grupo de troca de chaves visto no navegador */
   grupo: "X25519MLKEM768",
   /** endereço testado, ex.: "lbk-studio.onrender.com" */

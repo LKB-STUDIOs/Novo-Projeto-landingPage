@@ -1,8 +1,8 @@
-# Render Blueprint: site estático da Ápice (nome do serviço mantido como lbk-studio)
+# Render Blueprint: site estático da Ápice
 # No Render: New → Blueprint → escolha este repositório → Apply.
 services:
   - type: web
-    name: lbk-studio
+    name: apice
     runtime: static
     branch: main
     autoDeployTrigger: commit
