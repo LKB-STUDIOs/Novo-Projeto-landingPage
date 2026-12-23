@@ -22,7 +22,7 @@ const T = {
 export default function TodosProjetos() {
   const idioma = useIdioma();
   const t = T[idioma];
-  useEffect(() => window.scrollTo(0, 0), []);
+  useEffect(() => { window.scrollTo(0, 0); }, []);
   useEffect(() => { document.title = t.titulo; }, [t]);
 
   return (
