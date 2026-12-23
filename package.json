@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit",
     "atendente": "node --env-file=servidor/.env servidor/atendente.ts",
     "metricas": "node --env-file=servidor/.env servidor/metricas.ts",
+    "plataforma": "node --env-file=servidor/.env servidor/plataforma.ts",
     "admin:hash": "node scripts/admin-hash.mjs",
     "test": "vitest run",
     "audit": "npm audit --omit=dev"

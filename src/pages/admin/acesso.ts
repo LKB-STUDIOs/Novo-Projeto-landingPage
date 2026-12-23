@@ -11,6 +11,8 @@
  * todos os computadores, gere um novo hash e atualize a variável no deploy.
  */
 
+import * as nuvem from "./nuvem";
+
 const SESSAO = "lbk-admin-sessao";
 const TROCAS = "lbk-admin-senhas";
 const ITERACOES = 310_000;
@@ -88,6 +90,8 @@ async function conferir(email: string, senha: string): Promise<boolean> {
 }
 
 export async function entrar(email: string, senha: string): Promise<boolean> {
+  // com servidor, quem confere a senha é ele
+  if (nuvem.COMPARTILHADO) return nuvem.entrar(email, senha);
   const ok = await conferir(email, senha);
   if (ok) abrirSessao(normalizar(email));
   return ok;
@@ -117,13 +121,14 @@ function lerSessao(): { ate: number; email: string } | null {
 }
 
 export function sessaoAtiva(): boolean {
-  return lerSessao() !== null;
+  return nuvem.COMPARTILHADO ? nuvem.sessao() !== null : lerSessao() !== null;
 }
 
 export function emailAdmin(): string {
-  return lerSessao()?.email ?? "";
+  return (nuvem.COMPARTILHADO ? nuvem.sessao() : lerSessao())?.email ?? "";
 }
 
 export function sair(): void {
+  if (nuvem.COMPARTILHADO) return nuvem.sair();
   try { sessionStorage.removeItem(SESSAO); } catch { /* ok */ }
 }

@@ -55,6 +55,7 @@ public/equipe/            fotos da equipe: lahel.jpg, bruno.jpg, kenni.jpg (veja
 - **Leads:** quadro por etapa (novo → em contato → proposta → fechado/perdido); lead fechado vira projeto com um clique.
 - **Projetos:** status, progresso, prazo, valor e responsável (Lahel, Bruno, Kenni).
 - **Financeiro:** receitas e despesas por mês.
+- **Vendas:** transforma uma planilha de vendas bagunçada (`.xlsx` ou `.csv`) em painel. No Chrome e no Edge, "Ligar planilha" relê o arquivo sempre que ele é salvo. A planilha é lida no navegador; só vai para o servidor se a plataforma compartilhada estiver ligada (`servidor/PLATAFORMA.md`). Código em `src/pages/admin/vendas/`.
 - **Revisor:** confere se o começo do vídeo (primeiros 30 s) cumpre o que o título promete. Compara palavras, sem IA; há um botão que copia o pedido para revisar o sentido no Claude. Nada do que se cola ali é salvo.
 - **Vídeos:** escolhe um vídeo de uma pasta do Google Drive e envia ao YouTube já com título e data de publicação (veja abaixo).
 - **Configurações:** baixar e restaurar backup (JSON), trocar senha, apagar dados.

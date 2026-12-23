@@ -5,8 +5,12 @@ import "@fontsource-variable/jetbrains-mono";
 import "@fontsource-variable/sora";
 import "./admin.css";
 import * as acesso from "./acesso";
+import { COMPARTILHADO, documento } from "./nuvem";
+import { sincronizar } from "./sincronia";
 import Videos from "./VideosAba";
 import { Revisor } from "./Revisor";
+import Vendas from "./vendas/Vendas";
+import { esquecer as esquecerPlanilha } from "./vendas/planilha";
 import {
   EQUIPE, ETAPAS, NOME_ETAPA, NOME_STATUS, SERVICOS, STATUS,
   apagarDados, atrasado, carregar, exemplo, formatarData, formatarMoeda, hojeISO, novoId,
@@ -19,6 +23,7 @@ const ABAS = [
   ["leads", "Leads"],
   ["projetos", "Projetos"],
   ["financeiro", "Financeiro"],
+  ["vendas", "Vendas"],
   ["videos", "Vídeos"],
   ["revisor", "Revisor"],
   ["config", "Configurações"],
@@ -67,8 +72,8 @@ function Entrada({ aoEntrar }: { aoEntrar: () => void }) {
         await new Promise((r) => setTimeout(r, Math.min(8000, 400 * 2 ** tentativas.current)));
         setErro("E-mail ou senha incorretos.");
       }
-    } catch {
-      setErro("Não foi possível continuar.");
+    } catch (err) {
+      setErro(COMPARTILHADO && err instanceof Error && !(err instanceof TypeError) ? err.message : "Não foi possível continuar.");
     } finally {
       setOcupado(false);
     }
@@ -103,19 +108,48 @@ function Entrada({ aoEntrar }: { aoEntrar: () => void }) {
 function Plataforma({ aoSair }: { aoSair: () => void }) {
   const { aba: abaUrl } = useParams();
   const aba: Aba = ABAS.some(([k]) => k === abaUrl) ? (abaUrl as Aba) : "painel";
-  const [estado, setEstado] = useState<Estado>(carregar);
+  const [estado, setEstado] = useState<Estado>(() => (COMPARTILHADO ? validarEstado({}) : carregar()));
   const [menu, setMenu] = useState(false);
+  const [pronto, setPronto] = useState(!COMPARTILHADO);
+  const [avisoRede, setAvisoRede] = useState("");
+  const sincronia = useRef<ReturnType<typeof sincronizar> | null>(null);
+  const doServidor = useRef<Estado | null>(null);
+
+  // com servidor: busca o que a equipe mudou
+  useEffect(() => {
+    if (!COMPARTILHADO) return;
+    const s = sincronizar(documento("estado"), {
+      aplicar: (d) => {
+        const e = validarEstado(d.dados ?? {});
+        doServidor.current = e;
+        setEstado(e);
+        setPronto(true);
+      },
+      avisar: setAvisoRede,
+    });
+    sincronia.current = s;
+    s.atualizar();
+    const t = setInterval(s.atualizar, 5000);
+    const segurar = (ev: BeforeUnloadEvent) => { if (s.temPendencia()) ev.preventDefault(); };
+    addEventListener("beforeunload", segurar);
+    return () => { s.parar(); clearInterval(t); removeEventListener("beforeunload", segurar); };
+  }, []);
 
   // grava a cada mudança
   const primeira = useRef(true);
   useEffect(() => {
+    if (COMPARTILHADO) {
+      // o que acabou de chegar do servidor não precisa voltar para ele
+      if (doServidor.current && estado !== doServidor.current) sincronia.current?.enviar(estado);
+      return;
+    }
     if (primeira.current) { primeira.current = false; return; }
     salvar(estado);
   }, [estado]);
 
   // a sessão expira: confere de tempos em tempos
   useEffect(() => {
-    const t = setInterval(() => { if (!acesso.sessaoAtiva()) aoSair(); }, 60_000);
+    const t = setInterval(() => { if (!acesso.sessaoAtiva()) aoSair(); }, COMPARTILHADO ? 5000 : 60_000);
     return () => clearInterval(t);
   }, [aoSair]);
 
@@ -142,13 +176,16 @@ function Plataforma({ aoSair }: { aoSair: () => void }) {
         {menu ? "Fechar" : "Menu"}
       </button>
       <main className="adm-conteudo">
-        {aba === "painel" && <Painel estado={estado} preencher={() => setEstado(exemplo())} />}
-        {aba === "leads" && <Leads estado={estado} atualizar={atualizar} />}
-        {aba === "projetos" && <Projetos estado={estado} atualizar={atualizar} />}
-        {aba === "financeiro" && <Financeiro estado={estado} atualizar={atualizar} />}
+        {avisoRede && <p className="adm-aviso" role="alert">{avisoRede}</p>}
+        {!pronto && !["vendas", "videos", "revisor"].includes(aba) && <p className="adm-vazio">Carregando os dados da equipe…</p>}
+        {pronto && aba === "painel" && <Painel estado={estado} preencher={COMPARTILHADO ? undefined : () => setEstado(exemplo())} />}
+        {pronto && aba === "leads" && <Leads estado={estado} atualizar={atualizar} />}
+        {pronto && aba === "projetos" && <Projetos estado={estado} atualizar={atualizar} />}
+        {pronto && aba === "financeiro" && <Financeiro estado={estado} atualizar={atualizar} />}
+        {aba === "vendas" && <Vendas />}
         {aba === "revisor" && <Revisor />}
         {aba === "videos" && <Videos />}
-        {aba === "config" && <Configuracoes estado={estado} setEstado={setEstado} />}
+        {pronto && aba === "config" && <Configuracoes estado={estado} setEstado={setEstado} />}
       </main>
     </div>
   );
@@ -178,7 +215,7 @@ function Indicador({ rotulo, valor, detalhe, tom }: { rotulo: string; valor: str
 
 /* ---------- Painel ---------- */
 
-function Painel({ estado, preencher }: { estado: Estado; preencher: () => void }) {
+function Painel({ estado, preencher }: { estado: Estado; preencher?: () => void }) {
   const hoje = hojeISO();
   const r = useMemo(() => resumir(estado, hoje), [estado, hoje]);
   const vazio = !estado.leads.length && !estado.projetos.length && !estado.lancamentos.length;
@@ -194,7 +231,7 @@ function Painel({ estado, preencher }: { estado: Estado; preencher: () => void }
       {vazio && (
         <div className="adm-aviso">
           <p>A plataforma ainda está vazia. Cadastre leads, projetos e lançamentos nas abas ao lado, ou carregue dados de exemplo para conhecer.</p>
-          <button className="adm-btn" onClick={preencher}>Carregar exemplo</button>
+          {preencher && <button className="adm-btn" onClick={preencher}>Carregar exemplo</button>}
         </div>
       )}
       <section className="adm-indicadores">
@@ -621,14 +658,16 @@ function Configuracoes({ estado, setEstado }: { estado: Estado; setEstado: (e: E
       <div className="adm-grade-2">
         <section className="adm-bloco">
           <h2>Backup</h2>
-          <p className="adm-sub">Os dados ficam guardados só neste navegador. Baixe um backup com frequência e use-o para levar os dados a outro computador.</p>
+          <p className="adm-sub">{COMPARTILHADO
+            ? "Os dados ficam no servidor e são os mesmos para toda a equipe. Restaurar um backup substitui os dados de todos."
+            : "Os dados ficam guardados só neste navegador. Baixe um backup com frequência e use-o para levar os dados a outro computador."}</p>
           <div className="adm-acoes">
             <button className="adm-btn adm-btn-primario" onClick={exportar}>Baixar backup</button>
             <button className="adm-btn" onClick={() => arquivo.current?.click()}>Restaurar backup</button>
             <input ref={arquivo} type="file" accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) importar(f); e.target.value = ""; }} />
           </div>
         </section>
-        <section className="adm-bloco">
+        {!COMPARTILHADO && <section className="adm-bloco">
           <h2>Trocar senha</h2>
           <p className="adm-sub">Vale para este navegador. Para mudar em todos os computadores, peça para atualizar as contas no deploy.</p>
           <form className="adm-form" onSubmit={mudarSenha}>
@@ -636,13 +675,13 @@ function Configuracoes({ estado, setEstado }: { estado: Estado; setEstado: (e: E
             <Campo rotulo="Nova senha"><input type="password" required minLength={acesso.SENHA_MINIMA} autoComplete="new-password" value={nova} onChange={(e) => setNova(e.target.value)} /></Campo>
             <div className="adm-form-acoes"><button className="adm-btn adm-btn-primario">Salvar senha</button></div>
           </form>
-        </section>
+        </section>}
         <section className="adm-bloco perigo">
           <h2>Zona de perigo</h2>
           <div className="adm-acoes">
             <button className="adm-btn perigo" onClick={() => {
-              if (confirm("Apagar todos os leads, projetos e lançamentos deste navegador? Isso não tem volta.")) {
-                apagarDados(); setEstado(validarEstado({})); setAviso("Dados apagados.");
+              if (confirm(COMPARTILHADO ? "Apagar os leads, projetos e lançamentos de TODA A EQUIPE?" : "Apagar todos os leads, projetos e lançamentos deste navegador? Isso não tem volta.")) {
+                apagarDados(); esquecerPlanilha(); setEstado(validarEstado({})); setAviso("Dados apagados.");
               }
             }}>Apagar todos os dados</button>
           </div>

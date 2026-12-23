@@ -11,13 +11,15 @@ import react from "@vitejs/plugin-react";
  */
 const METRICAS = process.env.VITE_METRICAS_URL ? ` ${new URL(process.env.VITE_METRICAS_URL).origin}` : "";
 
+const API = process.env.VITE_API_URL ? ` ${new URL(process.env.VITE_API_URL).origin}` : "";
+
 const CSP = [
   "default-src 'self'",
   "script-src 'self'",
   "style-src 'self'",
   "img-src 'self' data: blob: https://images.unsplash.com",
   "font-src 'self'",
-  `connect-src 'self' https://www.googleapis.com${METRICAS}`,
+  `connect-src 'self' https://www.googleapis.com${METRICAS}${API}`,
   "media-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
