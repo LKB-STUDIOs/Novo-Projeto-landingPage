@@ -65,6 +65,7 @@
 .adm-busca { width: auto !important; min-width: 160px; }
 
 .adm-aviso { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 18px; border-radius: 14px; border: 1px solid rgb(var(--acento-rgb) / 0.3); background: rgb(var(--acento-rgb) / 0.07); font-size: 0.9rem; }
+.adm-aviso-erro { border-color: rgb(255 90 95 / 0.45); background: rgb(255 90 95 / 0.08); }
 .adm-bloco { padding: 22px; border: 1px solid var(--line); border-radius: 18px; background: var(--bg-2); min-width: 0; }
 .adm-bloco.perigo { border-color: rgb(255 90 95 / 0.25); }
 .adm-bloco .adm-sub { margin-bottom: 16px; }
@@ -199,3 +200,5 @@
 .adm-checagens span { color: var(--muted); font-size: 0.84rem; }
 .adm-checagens .ok strong { color: #4cd39a; }
 .adm-checagens .falha strong { color: #ff6b70; }
+
+.adm-link-centro { text-align: center; align-self: center; }

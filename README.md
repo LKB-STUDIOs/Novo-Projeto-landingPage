@@ -50,14 +50,14 @@ public/equipe/            fotos da equipe: lahel.jpg, bruno.jpg, kenni.jpg (veja
 
 Área administrativa do estúdio, aberta pelo botão **Admin** no cabeçalho da página inicial.
 
-- **Primeiro acesso:** quem abrir `/admin` num navegador sem acesso criado define o e-mail e a senha do administrador.
+- **Login:** pela API própria. Só entram os e-mails liberados, e cada sócio cria a senha no **Primeiro acesso**, com o código de convite.
 - **Painel:** leads em aberto, valor em negociação, conversão, projetos ativos e atrasados, resultado do mês, gráfico de 6 meses e próximos prazos.
 - **Leads:** quadro por etapa (novo → em contato → proposta → fechado/perdido); lead fechado vira projeto com um clique.
 - **Projetos:** status, progresso, prazo, valor e responsável (Lahel, Bruno, Kenni).
 - **Financeiro:** receitas e despesas por mês.
 - **Revisor:** confere se o começo do vídeo (primeiros 30 s) cumpre o que o título promete. Compara palavras, sem IA; há um botão que copia o pedido para revisar o sentido no Claude. Nada do que se cola ali é salvo.
 - **Vídeos:** escolhe um vídeo de uma pasta do Google Drive e envia ao YouTube já com título e data de publicação (veja abaixo).
-- **Configurações:** baixar e restaurar backup (JSON), trocar senha, apagar dados.
+- **Configurações:** baixar e restaurar backup (JSON), trocar senha, apagar dados, enviar ao banco os dados da versão antiga.
 
 #### Vídeos (Drive → YouTube)
 
@@ -72,14 +72,15 @@ Configuração (uma vez):
 
 A API do YouTube tem cota diária de envios por projeto.
 
-**Limite importante:** o site é estático, sem servidor. Os dados ficam só no navegador de quem usa (localStorage) e não são compartilhados entre computadores, a não ser pelo backup. A senha (guardada como hash PBKDF2, nunca em texto) protege os dados daquele navegador, mas não é login de servidor. Para uso por toda a equipe com dados compartilhados, o próximo passo é um back-end com banco de dados e autenticação.
+**Back-end:** leads, projetos e financeiro ficam num **Postgres no Render**, acessado pela API `servidor/plataforma.ts`, e são os mesmos para os três sócios. Senhas com Argon2id e sessão opaca. Vídeos e Revisor continuam só no navegador. Como colocar no ar: [`servidor/PLATAFORMA.md`](servidor/PLATAFORMA.md).
 
 | Arquivo | Para quê |
 |---|---|
 | `Admin.tsx` | telas |
 | `Revisor.tsx`, `abertura.ts` | tela e regras do revisor de abertura |
-| `dados.ts` | tipos, validação, indicadores, dados de exemplo |
-| `acesso.ts` | criação de acesso, login e sessão (8 h) |
+| `dados.ts` | tipos, validação (usada também pelo servidor), conversão para as colunas do banco, indicadores, dados de exemplo |
+| `acesso.ts`, `api.ts` | login, primeiro acesso, sessão e troca de senha pela API |
+| `banco.ts` | leitura e gravação dos dados pela API |
 | `admin.css` | visual |
 
 ### Ferrus OS (`src/pages/ferrus/`)

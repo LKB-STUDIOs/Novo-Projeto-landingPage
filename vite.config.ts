@@ -5,11 +5,13 @@ import react from "@vitejs/plugin-react";
 /**
  * Content-Security-Policy injetada só no build (o servidor de desenvolvimento usa scripts inline).
  * O site não tem formulário que envie dados. Destinos externos: o WhatsApp, o coletor de métricas
- * (se VITE_METRICAS_URL estiver definida) e, só na aba Vídeos de /admin, as APIs do Google em
+ * (se VITE_METRICAS_URL estiver definida), a API da Plataforma /admin (VITE_API_URL) e, só na aba
+ * Vídeos de /admin, as APIs do Google em
  * www.googleapis.com.
  * frame-ancestors e HSTS não funcionam via <meta>: ficam em public/_headers e vercel.json.
  */
 const METRICAS = process.env.VITE_METRICAS_URL ? ` ${new URL(process.env.VITE_METRICAS_URL).origin}` : "";
+const API_PLATAFORMA = process.env.VITE_API_URL ? ` ${new URL(process.env.VITE_API_URL).origin}` : "";
 
 const CSP = [
   "default-src 'self'",
@@ -17,7 +19,7 @@ const CSP = [
   "style-src 'self'",
   "img-src 'self' data: blob: https://images.unsplash.com",
   "font-src 'self'",
-  `connect-src 'self' https://www.googleapis.com${METRICAS}`,
+  `connect-src 'self' https://www.googleapis.com${METRICAS}${API_PLATAFORMA}`,
   "media-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
