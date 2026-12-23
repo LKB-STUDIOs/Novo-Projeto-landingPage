@@ -2,7 +2,7 @@
 # No Render: New → Blueprint → escolha este repositório → Apply.
 services:
   - type: web
-    name: apice
+    name: apice-studio
     runtime: static
     branch: main
     autoDeployTrigger: commit
