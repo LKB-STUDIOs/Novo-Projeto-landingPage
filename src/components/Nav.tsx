@@ -5,6 +5,8 @@ import { Link } from "react-router";
 import { linkWhatsApp } from "../lib/contato";
 import { rolarPara, travarPagina } from "../lib/scroll";
 import { BotaoTema } from "./BotaoTema";
+import { SeletorIdioma } from "./SeletorIdioma";
+import { useIdioma } from "../lib/idioma";
 import { IconeCadeado, IconeWhats } from "./Icones";
 import { Logo, MARCA_CUBO } from "./Logo";
 
@@ -13,14 +15,17 @@ const ESCALA_CUBO = 0.85;
 /** Largura do botão do WhatsApp só com o ícone (18px + 12px de cada lado). */
 const ICONE_CTA = 42;
 
-const LINKS = [
-  ["#servicos", "Serviços"],
-  ["#projetos", "Projetos"],
-  ["#equipe", "Equipe"],
-  ["#contato", "Contato"],
-] as const;
+const T = {
+  pt: { links: ["Serviços", "Projetos", "Equipe", "Contato"], inicio: "Ápice, voltar ao início", principal: "Principal", area: "Área administrativa", falarAria: "Falar agora pelo WhatsApp", falar: "Falar agora", abrir: "Abrir menu", fechar: "Fechar menu" },
+  en: { links: ["Services", "Projects", "Team", "Contact"], inicio: "Ápice, back to top", principal: "Main", area: "Admin area", falarAria: "Chat now on WhatsApp", falar: "Chat now", abrir: "Open menu", fechar: "Close menu" },
+  es: { links: ["Servicios", "Proyectos", "Equipo", "Contacto"], inicio: "Ápice, volver al inicio", principal: "Principal", area: "Área administrativa", falarAria: "Hablar ahora por WhatsApp", falar: "Hablar ahora", abrir: "Abrir menú", fechar: "Cerrar menú" },
+};
+const ALVOS = ["#servicos", "#projetos", "#equipe", "#contato"];
 
 export function Nav({ pronto = true }: { pronto?: boolean }) {
+  const idioma = useIdioma();
+  const t = T[idioma];
+  const LINKS = ALVOS.map((href, i) => [href, t.links[i]!] as const);
   const { scrollY } = useScroll();
   const [escondida, setEscondida] = useState(false);
   const [solida, setSolida] = useState(false);
@@ -55,7 +60,7 @@ export function Nav({ pronto = true }: { pronto?: boolean }) {
     medir();
     window.addEventListener("resize", medir);
     return () => window.removeEventListener("resize", medir);
-  }, []);
+  }, [idioma]);
   const lateral = medidas.marcaX !== 0;
   const avanco = useTransform(scrollY, [0, 320], [0, 1]);
   const nomeOpacidade = useTransform(avanco, [0, 0.7], [1, 0]);
@@ -110,14 +115,14 @@ export function Nav({ pronto = true }: { pronto?: boolean }) {
         className="nav-marca"
         href="#topo"
         onClick={(e) => { e.preventDefault(); ir("#topo"); }}
-        aria-label="Ápice, voltar ao início"
+        aria-label={t.inicio}
         style={{ x: marcaX, scale: marcaEscala, "--nome": nomeOpacidade } as never}
         animate={{ y: lateral ? descer : 0 }}
         transition={fixar}
       >
         <Logo desenhar={pronto} />
       </motion.a>
-      <nav className="nav-links" aria-label="Principal">
+      <nav className="nav-links" aria-label={t.principal}>
         {LINKS.map(([href, label]) => (
           <a key={href} href={href} onClick={(e) => { e.preventDefault(); ir(href); }}>
             <span data-texto={label}>{label}</span>
@@ -126,8 +131,9 @@ export function Nav({ pronto = true }: { pronto?: boolean }) {
       </nav>
       {/* acesso da equipe à Plataforma Ápice (/admin) */}
       <motion.div className="nav-admin" style={{ opacity: menuOpacidade, visibility: menuVisivel }}>
+        <SeletorIdioma />
         <BotaoTema />
-        <Link to="/admin" aria-label="Área administrativa">
+        <Link to="/admin" aria-label={t.area}>
           <IconeCadeado size={15} /><span>Admin</span>
         </Link>
       </motion.div>
@@ -137,12 +143,12 @@ export function Nav({ pronto = true }: { pronto?: boolean }) {
         href={linkWhatsApp()}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Falar agora pelo WhatsApp"
+        aria-label={t.falarAria}
         style={{ x: ctaX, "--cta": nomeOpacidade } as never}
         animate={{ y: descer }}
         transition={fixar}
       >
-        <IconeWhats size={18} /><span>Falar agora</span>
+        <IconeWhats size={18} /><span>{t.falar}</span>
       </motion.a>
       {/* no celular o botão do menu some ao rolar a página e o WhatsApp fica sozinho no canto */}
       <motion.button
@@ -152,7 +158,7 @@ export function Nav({ pronto = true }: { pronto?: boolean }) {
         onClick={() => setAberto((v) => !v)}
         style={aberto ? undefined : { opacity: menuOpacidade, visibility: menuVisivel }}
       >
-        <span className="sr-only">{aberto ? "Fechar menu" : "Abrir menu"}</span>
+        <span className="sr-only">{aberto ? t.fechar : t.abrir}</span>
         <i /><i />
       </motion.button>
       {/* o menu vai para fora do cabeçalho: o cabeçalho usa transform, o que
@@ -185,9 +191,10 @@ export function Nav({ pronto = true }: { pronto?: boolean }) {
               <IconeWhats /> WhatsApp
             </a>
             <Link className="menu-admin" to="/admin" onClick={() => setAberto(false)}>
-              <IconeCadeado size={16} /> Área administrativa
+              <IconeCadeado size={16} /> {t.area}
             </Link>
             <BotaoTema className="menu-tema" comTexto />
+            <SeletorIdioma />
           </motion.nav>
         )}
       </AnimatePresence>,

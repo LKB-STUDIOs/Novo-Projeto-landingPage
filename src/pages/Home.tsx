@@ -18,16 +18,27 @@ import { Projetos } from "../sections/Projetos";
 import { Rodape } from "../sections/Rodape";
 import { Seguranca } from "../sections/Seguranca";
 import { Servicos } from "../sections/Servicos";
+import { useIdioma } from "../lib/idioma";
 import "./home.css";
+
+const T = {
+  pt: { titulo: "Ápice — Sites e sistemas que levam sua empresa adiante", descricao: "Criamos sites, sistemas e experiências digitais sob medida para empresas de todos os tamanhos. Fale com a Ápice pelo WhatsApp.", pular: "Pular para o conteúdo" },
+  en: { titulo: "Ápice — Websites and systems that move your company forward", descricao: "We build custom websites, systems and digital experiences for companies of every size. Talk to Ápice on WhatsApp.", pular: "Skip to content" },
+  es: { titulo: "Ápice — Sitios y sistemas que impulsan tu empresa", descricao: "Creamos sitios, sistemas y experiencias digitales a medida para empresas de todos los tamaños. Habla con Ápice por WhatsApp.", pular: "Saltar al contenido" },
+};
 
 export default function Home() {
   const raiz = useRef<HTMLDivElement>(null);
   const [pronto, setPronto] = useState(false);
 
+  const idioma = useIdioma();
+  const t = T[idioma];
+
+  useEffect(() => iniciarScrollSuave(), []);
   useEffect(() => {
-    document.title = "Ápice — Sites e sistemas que levam sua empresa adiante";
-    return iniciarScrollSuave();
-  }, []);
+    document.title = t.titulo;
+    document.querySelector('meta[name="description"]')?.setAttribute("content", t.descricao);
+  }, [t]);
 
   useGSAP(
     () => {
@@ -94,7 +105,7 @@ export default function Home() {
 
       });
     },
-    { scope: raiz },
+    { scope: raiz, dependencies: [idioma], revertOnUpdate: true },
   );
 
   // recalcula as posições depois que as fontes terminam de carregar
@@ -103,15 +114,16 @@ export default function Home() {
     const t = setTimeout(() => ScrollTrigger.refresh(), 300);
     document.fonts?.ready.then(() => ScrollTrigger.refresh());
     return () => clearTimeout(t);
-  }, [pronto]);
+  }, [pronto, idioma]);
 
   return (
     <div ref={raiz} className="home">
-      <a className="skip" href="#conteudo">Pular para o conteúdo</a>
+      <a className="skip" href="#conteudo">{t.pular}</a>
       <Preloader aoTerminar={() => setPronto(true)} />
       <Progresso />
       <Nav pronto={pronto} />
-      <main id="conteudo">
+      {/* a troca de idioma remonta o conteúdo, para as animações valerem para o texto novo */}
+      <main id="conteudo" key={idioma}>
         <FundoCircuito />
         <Hero pronto={pronto} />
         <Manifesto />
