@@ -7,12 +7,11 @@
  * ir ao ar sem esse registro. Ao trocar de hospedagem (ex.: domínio próprio), verifique de novo.
  */
 export const PQC = {
-  // desligado na troca para apice-studio.onrender.com: verificar o endereço novo antes de religar
-  ativo: false,
-  /** grupo de troca de chaves visto no navegador */
+  ativo: true,
+  /** grupo de troca de chaves negociado no TLS */
   grupo: "X25519MLKEM768",
-  /** endereço testado, ex.: "apice-studio.onrender.com" */
-  host: "",
+  /** endereço testado */
+  host: "apice-studio.onrender.com",
   /** data da verificação, AAAA-MM-DD */
-  verificadoEm: "",
+  verificadoEm: "2026-12-23",
 } as const;

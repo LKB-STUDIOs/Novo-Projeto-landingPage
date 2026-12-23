@@ -2,7 +2,7 @@
 
 Inventário de criptografia (Cryptography Bill of Materials) do site `apice-studio.onrender.com` e dos microsites publicados com ele. Atualizar a cada entrega que mexa em hospedagem, dependências ou dados.
 
-- **Revisado em:** 07/12/2026
+- **Revisado em:** 23/12/2026 (só a verificação do TLS e o endereço)
 - **Dono:** Lahel
 - **Resumo:** o site não tem back-end, login, sessão, senha nem banco de dados. A única criptografia de proteção é o TLS da hospedagem; a aplicação não usa criptografia assimétrica, e isso é verificado no build.
 
@@ -10,7 +10,7 @@ Inventário de criptografia (Cryptography Bill of Materials) do site `apice-stud
 
 | # | Onde | Algoritmo | Biblioteca / quem opera | Resiste a ataque quântico? | Situação |
 |---|---|---|---|---|---|
-| 1 | HTTPS do navegador até o Render | TLS 1.3, troca de chaves híbrida **X25519MLKEM768**, cifra AES_128_GCM (verificado no Chrome em 07/12/2026); certificado emitido por WE1, com assinatura clássica | Borda do Render | Troca de chaves: sim. Certificado: não (aguardando certificados PQC das autoridades, fora do escopo do PRD) | Ativo |
+| 1 | HTTPS do navegador até o Render | TLS 1.3, troca de chaves híbrida **X25519MLKEM768**, cifra TLS_AES_256_GCM_SHA384 (verificado com OpenSSL em 23/12/2026); certificado com assinatura clássica | Borda do Render | Troca de chaves: sim. Certificado: não (aguardando certificados PQC das autoridades, fora do escopo do PRD) | Ativo |
 | 2 | HSTS, `nosniff`, anti-clickjacking, Permissions-Policy | Não é criptografia: obriga o uso de HTTPS | `render.yaml` e `public/_headers` | — | Ativo |
 | 3 | Microsite Mensura: código de acesso aos cursos | SHA-256 no navegador (`crypto.subtle`), em `apps/mensura/src/lib/aluno.ts` | Web Crypto do navegador | Sim (hash simétrico de 256 bits) | Ver "Pontos de atenção" |
 | 4 | Integridade das dependências | SHA-512 no `package-lock.json` (campo `integrity`) | npm | Sim | Ativo |
@@ -24,7 +24,7 @@ Dados guardados no navegador (`localStorage`/`sessionStorage`) pelos demos (Ferr
 
 | Requisito | Aplica? | Situação neste site |
 |---|---|---|
-| RF01 HTTPS com troca de chaves híbrida | Sim | **Atendido:** o Render negocia X25519MLKEM768 com o Chrome (verificado em 07/12/2026) |
+| RF01 HTTPS com troca de chaves híbrida | Sim | **Atendido:** o Render negocia X25519MLKEM768 (verificado com OpenSSL em 23/12/2026) |
 | RF02 Borda → origem com PQC | Não | Site estático servido direto pelo Render, sem servidor de origem próprio |
 | RF03 SSH administrativo | Não | Não há servidor nosso; o deploy é feito pelo Render |
 | RF04 Tráfego interno | Não | Não há API nem banco |
@@ -39,7 +39,7 @@ Dados guardados no navegador (`localStorage`/`sessionStorage`) pelos demos (Ferr
 
 ## Verificação do TLS (RF01)
 
-Última verificação: 07/12/2026, Chrome, `lbk-studio.onrender.com` → TLS 1.3, X25519MLKEM768, AES_128_GCM. O site mudou para `apice-studio.onrender.com` em 23/12/2026 e o endereço novo ainda não foi verificado. Para verificar:
+Última verificação: 23/12/2026, OpenSSL 4.1.0, `apice-studio.onrender.com` → TLS 1.3, X25519MLKEM768, TLS_AES_256_GCM_SHA384 (não conferido no painel do Chrome). Para repetir:
 
 1. Abrir `https://apice-studio.onrender.com` no Chrome atualizado.
 2. Abrir as Ferramentas do desenvolvedor (F12) → **Privacy and security** (ou **Security**) → **Connection**.
@@ -51,7 +51,7 @@ Dados guardados no navegador (`localStorage`/`sessionStorage`) pelos demos (Ferr
 
 Se aparecer só X25519, o caminho do PRD é colocar o domínio próprio da Ápice atrás da Cloudflare, que negocia X25519MLKEM768 com os navegadores em todos os planos, e manter o Render como origem. Passo a passo e como ligar o selo: [`PQC-site.md`](PQC-site.md).
 
-**Selo "Pós-quântico" no site:** desligado desde 23/12/2026, na troca para `apice-studio.onrender.com` (`src/lib/pqc.ts`). Tinha sido ligado em 07/12/2026, verificado no endereço antigo. Ao mudar de hospedagem ou domínio, verificar de novo e atualizar `host` e `verificadoEm`.
+**Selo "Pós-quântico" no site:** ligado em 23/12/2026 após a verificação em `apice-studio.onrender.com` (`src/lib/pqc.ts`). Ao mudar de hospedagem ou domínio, verificar de novo e atualizar `host` e `verificadoEm`.
 
 ## Pontos de atenção
 
