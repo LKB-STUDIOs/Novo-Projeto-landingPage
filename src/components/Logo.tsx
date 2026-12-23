@@ -88,3 +88,18 @@ export function Logo({ desenhar = true }: { desenhar?: boolean }) {
     </span>
   );
 }
+
+/** Logo Ápice parada, já desenhada (para telas sem a animação, como a Plataforma). */
+export function LogoEstatica({ className = "" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox={`0 0 ${MARCA_W} ${MARCA_H}`} role="img" aria-label="Ápice">
+      <g fill="none" stroke="currentColor" strokeWidth="10">
+        <path d={circulo(ANEL)} strokeWidth="4.5" />
+        <path d={circulo(ORBITA)} strokeWidth="3.6" stroke="var(--accent)" />
+        {LETRAS.map((d, i) => <path key={i} d={d} />)}
+      </g>
+      <circle {...NUCLEO} fill="currentColor" />
+      <circle {...PINGO} fill="currentColor" />
+    </svg>
+  );
+}

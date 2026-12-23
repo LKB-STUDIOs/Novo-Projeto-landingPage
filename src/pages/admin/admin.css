@@ -9,8 +9,9 @@
 .adm p { margin: 0; }
 .adm-sub { color: var(--muted); font-size: 0.9rem; }
 .adm-vazio { color: var(--muted); font-size: 0.88rem; }
-.adm-marca { font-family: var(--font-display); font-stretch: var(--display-largura); font-weight: 800; font-size: 1.3rem; }
-.adm-marca span { color: var(--accent); font-weight: 400; margin-left: 6px; font-size: 0.8em; }
+.adm-marca { display: flex; align-items: center; gap: 10px; color: var(--text); margin: 0; }
+.adm-logo { display: block; height: 30px; width: auto; aspect-ratio: 346 / 100; flex: none; }
+.adm-marca span { color: var(--accent); font-size: 0.95rem; letter-spacing: 0.02em; padding-left: 10px; border-left: 1px solid var(--line-2); line-height: 1.2; }
 
 /* botões */
 .adm-btn {

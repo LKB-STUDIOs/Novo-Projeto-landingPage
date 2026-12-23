@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { LogoEstatica } from "../../components/Logo";
 import { Link, useNavigate, useParams } from "react-router";
 import "@fontsource-variable/saira/wdth.css";
 import "@fontsource-variable/jetbrains-mono";
@@ -73,7 +74,7 @@ export default function Admin() {
     return (
       <main className="adm adm-entrada">
         <div className="adm-cartao-entrada">
-          <p className="adm-marca">apice<span>plataforma</span></p>
+          <p className="adm-marca"><LogoEstatica className="adm-logo" /><span>plataforma</span></p>
           {erroInicial ? (
             <>
               <p className="adm-erro" role="alert">{erroInicial}</p>
@@ -96,7 +97,7 @@ function SemConfiguracao() {
   return (
     <main className="adm adm-entrada">
       <div className="adm-cartao-entrada">
-        <p className="adm-marca">apice<span>plataforma</span></p>
+        <p className="adm-marca"><LogoEstatica className="adm-logo" /><span>plataforma</span></p>
         <h1>Plataforma ainda não conectada</h1>
         <p className="adm-sub">
           Este deploy não tem o endereço da API (variável VITE_API_URL). O passo a passo está em
@@ -136,7 +137,7 @@ function Entrada({ aoEntrar }: { aoEntrar: (s: acesso.Sessao) => void }) {
   return (
     <main className="adm adm-entrada">
       <form className="adm-cartao-entrada" onSubmit={enviar}>
-        <p className="adm-marca">apice<span>plataforma</span></p>
+        <p className="adm-marca"><LogoEstatica className="adm-logo" /><span>plataforma</span></p>
         <h1>{primeiro ? "Primeiro acesso" : "Entrar no Ápice"}</h1>
         <p className="adm-sub">
           {primeiro
@@ -244,7 +245,7 @@ function Plataforma({ sessao, aoSair }: { sessao: acesso.Sessao; aoSair: () => v
   return (
     <div className={`adm adm-app ${menu ? "menu-aberto" : ""}`}>
       <aside className="adm-lateral">
-        <p className="adm-marca">apice<span>plataforma</span></p>
+        <p className="adm-marca"><LogoEstatica className="adm-logo" /><span>plataforma</span></p>
         <nav aria-label="Seções da plataforma">
           {ABAS.map(([k, nome]) => (
             <Link key={k} to={k === "painel" ? "/admin" : `/admin/${k}`} className={aba === k ? "ativo" : ""} onClick={() => setMenu(false)}>
