@@ -75,7 +75,7 @@
 
 /* indicadores */
 .adm-indicadores { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
-.adm-indicadores.tres { grid-template-columns: repeat(3, 1fr); }
+.adm-indicadores.tres { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 .adm-indicador { display: flex; flex-direction: column; gap: 6px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--bg-2); min-width: 0; }
 .adm-indicador span { color: var(--muted); font-size: 0.8rem; }
 .adm-indicador strong { font-family: var(--font-display); font-stretch: var(--display-largura); font-size: 1.6rem; line-height: 1.1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }

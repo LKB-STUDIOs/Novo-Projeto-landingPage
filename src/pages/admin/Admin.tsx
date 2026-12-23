@@ -652,7 +652,10 @@ function Projetos({ estado, ops }: PropsAba) {
 function Financeiro({ estado, ops }: PropsAba) {
   const [editando, setEditando] = useState<Lancamento | "novo" | null>(null);
   const [mes, setMes] = useState(hojeISO().slice(0, 7));
-  const doMes = estado.lancamentos.filter((f) => f.data.startsWith(mes)).sort((a, b) => b.data.localeCompare(a.data));
+  const [anoTodo, setAnoTodo] = useState(false);
+  const ano = mes.slice(0, 4);
+  const anos = [...new Set([ano, hojeISO().slice(0, 4), ...estado.lancamentos.map((f) => f.data.slice(0, 4))])].sort().reverse();
+  const doMes = estado.lancamentos.filter((f) => f.data.startsWith(anoTodo ? ano : mes)).sort((a, b) => b.data.localeCompare(a.data));
   const receita = doMes.filter((f) => f.tipo === "receita").reduce((s, f) => s + f.valor, 0);
   const despesa = doMes.filter((f) => f.tipo === "despesa").reduce((s, f) => s + f.valor, 0);
 
@@ -663,7 +666,18 @@ function Financeiro({ estado, ops }: PropsAba) {
   return (
     <>
       <Cabecalho titulo="Financeiro" sub="Entradas e saídas do estúdio.">
-        <input className="adm-busca" type="month" value={mes} onChange={(e) => e.target.value && setMes(e.target.value)} aria-label="Mês" />
+        <select className="adm-busca" value={anoTodo ? "ano" : "mes"} onChange={(e) => setAnoTodo(e.target.value === "ano")} aria-label="Período">
+          <option value="mes">Por mês</option>
+          <option value="ano">Ano todo</option>
+        </select>
+        {anoTodo ? (
+          // trocar o ano mantém o mês, para voltar a "Por mês" no mesmo lugar
+          <select className="adm-busca" value={ano} onChange={(e) => setMes(e.target.value + mes.slice(4))} aria-label="Ano">
+            {anos.map((a) => <option key={a}>{a}</option>)}
+          </select>
+        ) : (
+          <input className="adm-busca" type="month" value={mes} onChange={(e) => e.target.value && setMes(e.target.value)} aria-label="Mês" />
+        )}
         <button className="adm-btn adm-btn-primario" onClick={() => setEditando("novo")}>+ Lançamento</button>
       </Cabecalho>
       <section className="adm-indicadores tres">
@@ -692,7 +706,7 @@ function Financeiro({ estado, ops }: PropsAba) {
               </tbody>
             </table>
           </div>
-        ) : <p className="adm-vazio">Nenhum lançamento neste mês.</p>}
+        ) : <p className="adm-vazio">Nenhum lançamento neste {anoTodo ? "ano" : "mês"}.</p>}
       </section>
       {editando && (
         <FormLancamento
