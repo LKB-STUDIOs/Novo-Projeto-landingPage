@@ -1,0 +1,25 @@
+/* Aba Vendas de /admin — complementa admin.css */
+.adm-v { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+.adm .adm-indicadores.adm-v-indicadores { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.adm-v summary { cursor: pointer; font-weight: 600; font-size: 0.9rem; }
+
+.adm-v-rolagem { overflow-x: auto; }
+.adm-v-meses { display: flex; gap: 2px; height: 210px; min-width: min-content; }
+.adm-v-mes { flex: 1 0 40px; display: grid; grid-template-rows: 1fr auto; justify-items: center; }
+.adm-v-mes:hover { background: rgb(var(--acento-rgb) / 0.08); }
+.adm-v-haste { width: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; border-bottom: 1px solid var(--line-2); }
+.adm-v-haste i { width: min(70%, 40px); background: var(--accent); border-radius: 4px 4px 0 0; }
+.adm-v-haste b { font-size: 0.75rem; font-weight: 600; white-space: nowrap; }
+.adm-v-mes span { font-size: 0.75rem; color: var(--muted); white-space: nowrap; padding-top: 6px; }
+.adm-v-tabela { margin-top: 16px; }
+.adm-v-tabela table { margin-top: 12px; }
+
+.adm-v-ranking { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.adm-v-ranking li { display: grid; grid-template-columns: minmax(70px, 130px) 1fr auto; align-items: center; gap: 10px; font-size: 0.85rem; }
+.adm-v-ranking span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm-v-ranking div { height: 14px; border-left: 1px solid var(--line-2); }
+.adm-v-ranking i { display: block; height: 100%; background: var(--accent); border-radius: 0 4px 4px 0; }
+.adm-v-ranking b { font-weight: 500; font-variant-numeric: tabular-nums; text-align: right; }
+
+.adm-v-notas { margin: 0; padding-left: 18px; color: var(--muted); font-size: 0.88rem; }
+.adm-v-colunas { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 16px; }

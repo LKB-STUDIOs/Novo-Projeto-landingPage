@@ -344,6 +344,36 @@ export function criarServidor(op: Opcoes) {
       return [200, { ok: true }];
     }
 
+    if (caminho === "/api/vendas") {
+      if (metodo === "GET") {
+        const r = await pool.query<{ dados: unknown; por: string; em: Date }>(
+          `select v.dados, coalesce(nullif(a.nome, ''), a.email, '') as por, v.atualizado_em as em
+           from vendas v left join admins a on a.id = v.publicado_por`,
+        );
+        const v = r.rows[0];
+        if (!v) return [200, { versao: "", dados: null }];
+        const versao = v.em.toISOString();
+        // a tela pergunta de tempos em tempos: só manda a planilha quando mudou
+        const desde = new URL(req.url ?? "/", "http://x").searchParams.get("desde");
+        return [200, desde === versao ? { versao } : { versao, dados: v.dados, por: v.por }];
+      }
+      if (metodo === "PUT") {
+        const corpo = (await lerCorpo(req, LIMITE_CORPO_DADOS)) as { abas?: unknown };
+        if (!Array.isArray(corpo.abas) || !corpo.abas.length) throw new ErroHttp(400, "Dados inválidos.");
+        const r = await pool.query<{ em: Date }>(
+          `insert into vendas (id, dados, publicado_por) values (1, $1, $2)
+           on conflict (id) do update set dados = excluded.dados, publicado_por = excluded.publicado_por, atualizado_em = clock_timestamp()
+           returning atualizado_em as em`,
+          [JSON.stringify(corpo), admin.id],
+        );
+        return [200, { versao: r.rows[0]!.em.toISOString() }];
+      }
+      if (metodo === "DELETE") {
+        await pool.query("delete from vendas");
+        return [200, { ok: true }];
+      }
+    }
+
     if (caminho === "/api/dados") {
       if (metodo === "GET") {
         const [l, p, f] = await Promise.all([

@@ -9,6 +9,7 @@ import * as acesso from "./acesso";
 import * as banco from "./banco";
 import Videos from "./VideosAba";
 import { Revisor } from "./Revisor";
+import Vendas from "./vendas/Vendas";
 import {
   EQUIPE, ETAPAS, NOME_ETAPA, NOME_STATUS, SERVICOS, STATUS,
   VAZIO, atrasado, esquecerDadosLocais, exemplo, lerDadosLocais, formatarData, formatarMoeda, hojeISO, novoId,
@@ -21,6 +22,7 @@ const ABAS = [
   ["leads", "Leads"],
   ["projetos", "Projetos"],
   ["financeiro", "Financeiro"],
+  ["vendas", "Vendas"],
   ["videos", "Vídeos"],
   ["revisor", "Revisor"],
   ["config", "Configurações"],
@@ -269,6 +271,7 @@ function Plataforma({ sessao, aoSair }: { sessao: acesso.Sessao; aoSair: () => v
             <button className="adm-btn" onClick={() => { setErro(""); void recarregar(); }}>Tentar de novo</button>
           </div>
         )}
+        {aba === "vendas" && <Vendas />}
         {aba === "revisor" && <Revisor />}
         {aba === "videos" && <Videos />}
         {aba !== "revisor" && aba !== "videos" && (!estado ? (

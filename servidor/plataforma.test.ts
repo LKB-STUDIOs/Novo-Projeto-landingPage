@@ -69,7 +69,7 @@ describe.skipIf(!URL_TESTE)("API com Postgres de verdade", () => {
   beforeAll(async () => {
     pool = new pg.Pool({ connectionString: URL_TESTE });
     await pool.query("drop schema public cascade; create schema public");
-    expect(await aplicarMigracoes(pool)).toEqual(["001_plataforma.sql"]);
+    expect(await aplicarMigracoes(pool)).toEqual(["001_plataforma.sql", "002_vendas.sql"]);
     expect(await aplicarMigracoes(pool)).toEqual([]); // segunda vez não faz nada
     await sincronizarContas(pool, lerContas("socio@apice.com:Lahel, outro@apice.com:Bruno"));
     const srv = criarServidor({ pool, origens: [SITE], codigoConvite: CODIGO }).listen(0);
@@ -179,5 +179,20 @@ describe.skipIf(!URL_TESTE)("API com Postgres de verdade", () => {
     const a = await pool.query("select nome, senha_hash, ativo from admins where email = 'socio@apice.com'");
     expect(a.rows[0]).toEqual({ nome: "Lahel", senha_hash: null, ativo: true }); // nome vazio na lista mantém o nome
     expect((await api("POST", "/api/primeiro-acesso", { email: "socio@apice.com", codigo: CODIGO, senha: "Recomeco@2026" })).status).toBe(200);
+  });
+
+  it("Vendas: um sócio publica, o outro vê, e sem sessão não sai nada", async () => {
+    const senha = "Outra@Senha-10";
+    // conta própria: os testes anteriores mexem nas senhas das outras
+    await sincronizarContas(pool, lerContas("vendas@apice.com:Vera"));
+    const token = (await api("POST", "/api/primeiro-acesso", { email: "vendas@apice.com", codigo: CODIGO, senha })).corpo.token as string;
+    expect((await api("GET", "/api/vendas")).status).toBe(401);
+    expect((await api("PUT", "/api/vendas", { abas: [] }, token)).status).toBe(400);
+    const planilha = { nome: "v.csv", abas: [{ nome: "CSV", linhas: [["Total"], ["1"]] }], ignoradas: [], aba: "", ajustes: {} };
+    const versao = (await api("PUT", "/api/vendas", planilha, token)).corpo.versao as string;
+    expect((await api("GET", "/api/vendas", undefined, token)).corpo).toEqual({ versao, por: "Vera", dados: planilha });
+    expect((await api("GET", `/api/vendas?desde=${versao}`, undefined, token)).corpo).toEqual({ versao });
+    expect((await api("DELETE", "/api/vendas", undefined, token)).status).toBe(200);
+    expect((await api("GET", "/api/vendas", undefined, token)).corpo).toEqual({ versao: "", dados: null });
   });
 });

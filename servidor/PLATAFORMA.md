@@ -18,6 +18,12 @@ site estático (apice-studio)  ──HTTPS──▶  API (apice-plataforma-api) 
 - **O banco não tem acesso pela internet:** só a API alcança o banco, pela rede interna do Render.
 - **Trocar a senha** desconecta os outros computadores em que a pessoa estava conectada.
 
+## Vendas
+
+A aba **Vendas** guarda no banco a última planilha publicada (tabela `vendas`), e quem publica por último vale.
+Vão para o servidor **todas as colunas** das abas com vendas: não use planilha com CPF ou dado que a equipe
+não precise ver. "Remover para todos" apaga a planilha do banco.
+
 ## Colocar no ar (uma vez só)
 
 1. **Aplicar o Blueprint.** No Render: **Blueprints** → o Blueprint deste repositório → **Manual Sync**.
