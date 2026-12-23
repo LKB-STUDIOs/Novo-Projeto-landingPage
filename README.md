@@ -55,13 +55,29 @@ public/equipe/            fotos da equipe: lahel.jpg, bruno.jpg, kenni.jpg (veja
 - **Leads:** quadro por etapa (novo → em contato → proposta → fechado/perdido); lead fechado vira projeto com um clique.
 - **Projetos:** status, progresso, prazo, valor e responsável (Lahel, Bruno, Kenni).
 - **Financeiro:** receitas e despesas por mês.
+- **Revisor:** confere se o começo do vídeo (primeiros 30 s) cumpre o que o título promete. Compara palavras, sem IA; há um botão que copia o pedido para revisar o sentido no Claude. Nada do que se cola ali é salvo.
+- **Vídeos:** escolhe um vídeo de uma pasta do Google Drive e envia ao YouTube já com título e data de publicação (veja abaixo).
 - **Configurações:** baixar e restaurar backup (JSON), trocar senha, apagar dados.
+
+#### Vídeos (Drive → YouTube)
+
+O envio é feito pelo próprio navegador: o arquivo é lido do Drive em pedaços e repassado ao YouTube como privado, com a data de publicação. A aba precisa ficar aberta até terminar, e o acesso ao Google vale cerca de 1 hora.
+
+Configuração (uma vez):
+
+1. No [Google Cloud](https://console.cloud.google.com/), crie um projeto e ative **Google Drive API** e **YouTube Data API v3**.
+2. Configure a tela de consentimento OAuth e adicione as contas da equipe como usuários de teste.
+3. Crie um ID de cliente OAuth do tipo **Aplicativo da Web** com o URI de redirecionamento `https://SEU-DOMINIO/admin/videos` (para testar: `http://localhost:5173/admin/videos`).
+4. Coloque o ID em `VITE_GOOGLE_CLIENT_ID` (`.env.local` ou variável do deploy) e gere o site de novo.
+
+A API do YouTube tem cota diária de envios por projeto.
 
 **Limite importante:** o site é estático, sem servidor. Os dados ficam só no navegador de quem usa (localStorage) e não são compartilhados entre computadores, a não ser pelo backup. A senha (guardada como hash PBKDF2, nunca em texto) protege os dados daquele navegador, mas não é login de servidor. Para uso por toda a equipe com dados compartilhados, o próximo passo é um back-end com banco de dados e autenticação.
 
 | Arquivo | Para quê |
 |---|---|
 | `Admin.tsx` | telas |
+| `Revisor.tsx`, `abertura.ts` | tela e regras do revisor de abertura |
 | `dados.ts` | tipos, validação, indicadores, dados de exemplo |
 | `acesso.ts` | criação de acesso, login e sessão (8 h) |
 | `admin.css` | visual |

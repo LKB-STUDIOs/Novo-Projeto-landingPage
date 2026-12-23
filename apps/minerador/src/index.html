@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Ápice Outliers</title>
+<link rel="stylesheet" href="/estilo.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%230f1e3d'/%3E%3Cg fill='none' stroke='%238fb4e8' stroke-width='6'%3E%3Ccircle cx='50' cy='50' r='40'/%3E%3Ccircle cx='34' cy='50' r='23'/%3E%3C/g%3E%3Ccircle cx='50' cy='50' r='10' fill='%238fb4e8'/%3E%3C/svg%3E">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header class="topo">
+  <div class="marca">
+    <svg viewBox="0 0 346 100" role="img" aria-label="Ápice">
+      <g fill="none" stroke="currentColor" stroke-width="10">
+        <circle cx="50" cy="50" r="47" stroke-width="4.5"/>
+        <g class="orbita"><circle cx="30.4" cy="50" r="27.3" stroke-width="4.5"/></g>
+        <path d="M165.5 51A19.5 19.5 0 1 1 126.5 51A19.5 19.5 0 1 1 165.5 51M165.5 27V75M184.5 27V97M223.5 51A19.5 19.5 0 1 1 184.5 51A19.5 19.5 0 1 1 223.5 51M242.5 27V75M284.79 37.21A19.5 19.5 0 1 0 284.79 64.79M301.5 51H340.5A19.5 19.5 0 1 0 335.94 63.53"/>
+      </g>
+      <circle cx="49.6" cy="50" r="11" fill="currentColor"/>
+      <circle cx="242.5" cy="12.5" r="5.8" fill="currentColor"/>
+    </svg>
+    <span class="produto">outliers</span>
+  </div>
+  <button type="button" id="tema" class="fantasma">Tema claro</button>
+</header>
+
+<main>
+  <section class="abertura">
+    <h1>Ache o que passou <em>do topo</em>.</h1>
+    <p>Os vídeos que fizeram várias vezes a mediana do próprio canal: o que vale estudar antes de gravar o próximo.</p>
+  </section>
+
+  <section class="painel">
+    <div class="abas">
+      <button type="button" id="aba-canal" aria-pressed="true">Buscar canal</button>
+      <button type="button" id="aba-colar" aria-pressed="false">Colar números</button>
+    </div>
+    <form id="form">
+      <label class="largo" id="campo-canal">Link do canal ou perfil (YouTube ou TikTok)
+        <input id="canal" placeholder="https://www.youtube.com/@canal" autocomplete="off">
+      </label>
+      <label class="largo" id="campo-colagem" hidden>Um vídeo por linha: link ou título, espaço, visualizações (serve para Instagram Reels)
+        <textarea id="colagem" placeholder="https://www.instagram.com/reel/abc  12,5 mil&#10;https://www.instagram.com/reel/def  1,2 mi"></textarea>
+      </label>
+      <label id="campo-plataforma">Se digitar só o @
+        <select id="plataforma">
+          <option value="youtube">YouTube</option>
+          <option value="tiktok">TikTok</option>
+          <option value="instagram">Instagram</option>
+        </select>
+      </label>
+      <label id="campo-limite">Vídeos por formato
+        <input id="limite" type="number" min="1" max="1000" value="100">
+      </label>
+      <label>Multiplicador
+        <input id="multiplicador" type="number" min="0.1" step="0.1" value="5">
+      </label>
+      <button class="acao" id="botao">Minerar</button>
+    </form>
+  </section>
+
+  <div id="status" role="status" hidden><span class="giro"></span>Minerando. Canais grandes podem levar um minuto.</div>
+  <div id="erro" role="alert"></div>
+
+  <section id="resultado" hidden>
+    <div class="cabecalho">
+      <h2 id="nome"></h2>
+      <button type="button" id="csv" class="fantasma">Baixar CSV</button>
+    </div>
+    <div id="avisos"></div>
+    <div id="grupos"></div>
+    <h3 id="titulo-lista">Outliers</h3>
+    <ol id="lista"></ol>
+  </section>
+</main>
+
+<footer>Ápice · dados coletados e analisados neste computador</footer>
+<div id="dica" role="tooltip" hidden></div>
+</body>
+</html>

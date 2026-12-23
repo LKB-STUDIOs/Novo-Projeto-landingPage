@@ -5,6 +5,8 @@ import "@fontsource-variable/jetbrains-mono";
 import "@fontsource-variable/sora";
 import "./admin.css";
 import * as acesso from "./acesso";
+import Videos from "./VideosAba";
+import { Revisor } from "./Revisor";
 import {
   EQUIPE, ETAPAS, NOME_ETAPA, NOME_STATUS, SERVICOS, STATUS,
   apagarDados, atrasado, carregar, exemplo, formatarData, formatarMoeda, hojeISO, novoId,
@@ -17,6 +19,8 @@ const ABAS = [
   ["leads", "Leads"],
   ["projetos", "Projetos"],
   ["financeiro", "Financeiro"],
+  ["videos", "Vídeos"],
+  ["revisor", "Revisor"],
   ["config", "Configurações"],
 ] as const;
 type Aba = (typeof ABAS)[number][0];
@@ -142,6 +146,8 @@ function Plataforma({ aoSair }: { aoSair: () => void }) {
         {aba === "leads" && <Leads estado={estado} atualizar={atualizar} />}
         {aba === "projetos" && <Projetos estado={estado} atualizar={atualizar} />}
         {aba === "financeiro" && <Financeiro estado={estado} atualizar={atualizar} />}
+        {aba === "revisor" && <Revisor />}
+        {aba === "videos" && <Videos />}
         {aba === "config" && <Configuracoes estado={estado} setEstado={setEstado} />}
       </main>
     </div>

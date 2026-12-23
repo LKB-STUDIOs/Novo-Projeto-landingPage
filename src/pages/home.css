@@ -224,6 +224,7 @@
 .home .servico:hover { border-color: color-mix(in oklab, var(--c) 55%, transparent); }
 .home .servico-brilho { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.4s; }
 .home .servico:hover .servico-brilho { opacity: 1; }
+.home .servico-demo { position: relative; display: inline-block; margin-top: 12px; color: var(--c); font-size: 0.9rem; font-weight: 600; transform: translateZ(40px); }
 .home .servico-num { font-family: var(--font-display); font-size: 0.85rem; color: var(--c); transform: translateZ(30px); }
 .home .servico h3 { font-size: 1.15rem; margin-top: 12px !important; transform: translateZ(50px); }
 .home .servico p { color: var(--muted); font-size: 0.9rem; line-height: 1.5; margin-top: 6px !important; transform: translateZ(30px); }

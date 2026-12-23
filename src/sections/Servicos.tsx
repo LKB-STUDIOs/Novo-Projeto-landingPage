@@ -1,10 +1,11 @@
 import { useIdioma } from "../lib/idioma";
+import { Link } from "react-router";
 import { motion, useMotionTemplate, useMotionValue, useSpring } from "motion/react";
 import type { PointerEvent } from "react";
 
 const T = {
   pt: {
-    olho: "O que fazemos", a: "Tudo o que sua empresa precisa", b: "no digital.",
+    olho: "O que fazemos", demo: "Ver o atendente em ação →", a: "Tudo o que sua empresa precisa", b: "no digital.",
     itens: [
       ["Sites institucionais", "Presença profissional, rápida e fácil de achar no Google."],
       ["Landing pages", "Páginas focadas em conversão para campanhas e lançamentos."],
@@ -15,7 +16,7 @@ const T = {
     ],
   },
   en: {
-    olho: "What we do", a: "Everything your company needs", b: "in digital.",
+    olho: "What we do", demo: "Try the WhatsApp demo (in Portuguese) →", a: "Everything your company needs", b: "in digital.",
     itens: [
       ["Company websites", "A professional presence, fast and easy to find on Google."],
       ["Landing pages", "Conversion-focused pages for campaigns and launches."],
@@ -26,7 +27,7 @@ const T = {
     ],
   },
   es: {
-    olho: "Qué hacemos", a: "Todo lo que tu empresa necesita", b: "en lo digital.",
+    olho: "Qué hacemos", demo: "Ver la demo de WhatsApp (en portugués) →", a: "Todo lo que tu empresa necesita", b: "en lo digital.",
     itens: [
       ["Sitios corporativos", "Presencia profesional, rápida y fácil de encontrar en Google."],
       ["Landing pages", "Páginas enfocadas en conversión para campañas y lanzamientos."],
@@ -38,7 +39,7 @@ const T = {
   },
 };
 
-type Servico = { n: string; t: string; d: string; c: string };
+type Servico = { n: string; t: string; d: string; c: string; demo?: string };
 
 function Cartao({ s, i }: { s: Servico; i: number }) {
   const rx = useSpring(useMotionValue(0), { stiffness: 200, damping: 18 });
@@ -73,13 +74,14 @@ function Cartao({ s, i }: { s: Servico; i: number }) {
       <span className="servico-num">{s.n}</span>
       <h3>{s.t}</h3>
       <p>{s.d}</p>
+      {s.demo && <Link className="servico-demo" to="/projetos/atendente">{s.demo}</Link>}
     </motion.article>
   );
 }
 
 export function Servicos() {
   const x = T[useIdioma()];
-  const servicos: Servico[] = x.itens.map(([t, d], i) => ({ n: `0${i + 1}`, t: t!, d: d!, c: "var(--accent)" }));
+  const servicos: Servico[] = x.itens.map(([t, d], i) => ({ n: `0${i + 1}`, t: t!, d: d!, c: "var(--accent)", demo: i === 4 ? x.demo : undefined }));
   return (
     <section className="servicos" id="servicos">
       <div className="cabeca">

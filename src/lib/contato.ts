@@ -1,5 +1,5 @@
 import { idiomaAtual, type Idioma } from "./idioma";
-/** Contato oficial. O site não coleta nem guarda dados: tudo vira um link para o WhatsApp. */
+/** Contato oficial. O site não coleta dados pessoais: tudo vira um link para o WhatsApp. */
 export const WHATSAPP_NUMERO = "5547999687738";
 export const WHATSAPP_EXIBICAO = "(47) 9 9968-7738";
 export const EMPRESA = "Ápice";
